@@ -27,7 +27,7 @@ export interface GlTarget {
 export interface GlSurfaceOptions {
   /** Device pixel ratio cap. The contract sets 2. */
   maxPixelRatio?: number;
-  /** Resolution scale from the frame-time monitor. */
+  /** Resolution scale from the frame-cost monitor. */
   scale?: number;
   /**
    * Give the context back while the surface is off screen for a second, so a page can hold more

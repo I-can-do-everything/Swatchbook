@@ -8,7 +8,7 @@ export interface Frame {
   time: number;
   /** Seconds since the previous frame, capped at 0.1. Zero on still frames. */
   delta: number;
-  /** Resolution scale from the frame-time monitor: 1, 0.75 or 0.5 by default. */
+  /** Resolution scale from the frame-cost monitor: 1, 0.75 or 0.5 by default. */
   quality: number;
   /** True for a single frame drawn while the piece is not animating. */
   still: boolean;
@@ -83,11 +83,14 @@ export function createLoop(element: Element, options: LoopOptions): Loop {
     if (shouldRun()) {
       const ms = last < 0 ? 0 : now - last;
       last = now;
-      const quality = ms > 0 && monitor ? monitor.sample(ms) : (monitor?.quality ?? 1);
       const delta = Math.min(ms / 1000, 0.1);
       elapsed += delta * settings.speed;
       dirty = false;
+      const quality = monitor?.quality ?? 1;
+      // The monitor judges the piece by its own drawing time, not by the display's refresh rate.
+      const started = performance.now();
       options.render({ time: elapsed, delta, quality, still: false, reducedMotion: false });
+      monitor?.sample(performance.now() - started, ms > 0 ? ms : undefined);
       return;
     }
     stop?.();

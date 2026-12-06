@@ -122,13 +122,49 @@ describe('createLoop', () => {
     loop.destroy();
   });
 
-  it('lowers quality when frames run long', () => {
+  /** A render callback that takes `ms` of the clock, the way a slow piece would. */
+  function costly(seen: Frame[], cost: { ms: number }) {
+    let clock = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => clock);
+    return (frame: Frame) => {
+      clock += cost.ms;
+      seen.push({ ...frame });
+    };
+  }
+
+  it("lowers quality when the piece's own drawing runs long", () => {
     const onChange = vi.fn();
-    const { loop, seen } = setup({ quality: { window: 5, onChange } });
+    const seen: Frame[] = [];
+    const loop = createLoop(element, {
+      render: costly(seen, { ms: 30 }),
+      quality: { window: 5, onChange },
+    });
     io.set(element, true);
     for (let index = 0; index < 10; index++) frames.step(40);
     expect(onChange).toHaveBeenCalledWith(0.75);
     expect(seen.at(-1)?.quality).toBeLessThan(1);
+    loop.destroy();
+  });
+
+  it('keeps full quality on a 30 Hz display when the piece draws quickly', () => {
+    const seen: Frame[] = [];
+    const loop = createLoop(element, { render: costly(seen, { ms: 3 }) });
+    io.set(element, true);
+    for (let index = 0; index < 200; index++) frames.step(1000 / 30);
+    expect(seen.at(-1)?.quality).toBe(1);
+    loop.destroy();
+  });
+
+  it('raises quality again on a 60 Hz display once the piece is fast again', () => {
+    const seen: Frame[] = [];
+    const cost = { ms: 30 };
+    const loop = createLoop(element, { render: costly(seen, cost) });
+    io.set(element, true);
+    for (let index = 0; index < 40; index++) frames.step(1000 / 30);
+    expect(seen.at(-1)?.quality).toBe(0.75);
+    cost.ms = 4;
+    for (let index = 0; index < 5000; index++) frames.step(1000 / 60);
+    expect(seen.at(-1)?.quality).toBe(1);
     loop.destroy();
   });
 
