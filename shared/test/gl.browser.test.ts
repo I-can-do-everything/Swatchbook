@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createGlSurface, type GlSurface } from '../gl/surface.ts';
+import { createGlTarget } from '../gl/target.ts';
 
 const surfaces: GlSurface[] = [];
 
@@ -85,7 +86,7 @@ describe('createGlSurface', () => {
 
   it('ping-pongs a double target so a pass can read its own output', async () => {
     const surface = make(container());
-    const target = surface.target({ double: true });
+    const target = createGlTarget(surface, { double: true });
     const accumulate = surface.program(`
       uniform sampler2D uPrevious;
       void main() { outColor = texture(uPrevious, vUv) + vec4(0.25); }
@@ -121,6 +122,35 @@ describe('createGlSurface', () => {
     expect(surface.ready).toBe(true);
     surface.draw(program);
     expect(pixel(surface)).toEqual([0, 255, 0, 255]);
+  });
+
+  it('rebuilds a target after a lost context', async () => {
+    const onRestore = vi.fn();
+    const surface = make(container(), { onRestore });
+    const target = createGlTarget(surface, { scale: 0.5 });
+    const fill = surface.program(SOLID).set('uColor', [0, 0, 1]);
+    const show = surface
+      .program(`
+        uniform sampler2D uSource;
+        void main() { outColor = texture(uSource, vUv); }
+      `)
+      .texture('uSource', target);
+    // The size observer first reports after the first frame. Drawing again after it means the
+    // target is not refitted later, so only the restore can rebuild it.
+    for (let frame = 0; frame < 2; frame++) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      surface.draw(fill, target);
+    }
+    const lose = surface.gl.getExtension('WEBGL_lose_context');
+    lose?.loseContext();
+    await nextEvent(surface.canvas, 'webglcontextlost');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    lose?.restoreContext();
+    await vi.waitFor(() => expect(onRestore).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    expect(target.width).toBe(Math.max(1, Math.round(surface.width * 0.5)));
+    surface.draw(fill, target);
+    surface.draw(show);
+    expect(pixel(surface)).toEqual([0, 0, 255, 255]);
   });
 
   it('releases its context while off screen and takes it back when visible', async () => {
