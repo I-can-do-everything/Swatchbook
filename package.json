@@ -25,7 +25,8 @@
     "playground": "node tools/playground/server.ts",
     "screenshots": "node tools/screenshot/cli.ts",
     "size": "node tools/size/cli.ts",
-    "registry": "node tools/registry/cli.ts"
+    "registry": "node tools/registry/cli.ts",
+    "readme": "node tools/readme/cli.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

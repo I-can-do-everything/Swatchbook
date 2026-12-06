@@ -6,6 +6,14 @@ The pieces are grouped by material as well as by category: paper, clay, line, pr
 
 The pieces are not built yet. This repository currently holds the foundations: the contract every piece follows, the shared runtime, and the tools that create, test and screenshot pieces.
 
+## Pieces
+
+<!-- catalog:start -->
+
+No pieces yet.
+
+<!-- catalog:end -->
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
