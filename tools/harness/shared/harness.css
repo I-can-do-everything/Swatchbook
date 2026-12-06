@@ -26,7 +26,7 @@ main {
   min-block-size: 100vh;
 }
 
-h1 {
+main > h1 {
   margin: 0;
   padding: 1.5rem 1.5rem 0;
   font-size: 1.25rem;
