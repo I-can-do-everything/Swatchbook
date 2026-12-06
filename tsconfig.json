@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": ["shared", "pieces", "types"],
+  "exclude": ["pieces/*/*/angular", "pieces/*/*/vue", "pieces/*/*/svelte", "shared/test"]
+}

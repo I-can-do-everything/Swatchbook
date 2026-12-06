@@ -15,11 +15,17 @@
   },
   "scripts": {
     "lint": "biome check .",
-    "format": "biome check --write ."
+    "format": "biome check --write .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --project runtime --project browser"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@types/node": "26.6.11",
-    "typescript": "7.0.2"
+    "@vitest/browser-playwright": "5.1.2",
+    "happy-dom": "21.0.4",
+    "playwright": "1.65.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   }
 }

@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+import { attributeName, observedAttributes, parseAttribute, propName } from '../runtime/element.ts';
+import { changedKeys, claimRoot, withDefaults } from '../runtime/options.ts';
+
+describe('withDefaults', () => {
+  it('keeps defaults for options that are undefined', () => {
+    const defaults = { speed: 1, seed: 1, label: 'a' };
+    expect(withDefaults(defaults, { speed: undefined, seed: 4 }, { label: 'b' })).toEqual({
+      speed: 1,
+      seed: 4,
+      label: 'b',
+    });
+    expect(defaults.seed).toBe(1);
+  });
+});
+
+describe('changedKeys', () => {
+  it('lists keys whose values differ', () => {
+    expect(changedKeys({ a: 1, b: 2, c: Number.NaN }, { a: 1, b: 3, c: Number.NaN })).toEqual([
+      'b',
+    ]);
+  });
+});
+
+describe('claimRoot', () => {
+  it('adds the class and removes it only if it added it', () => {
+    const element = document.createElement('div');
+    const release = claimRoot(element, 'sb-x');
+    expect(element.className).toBe('sb-x');
+    release();
+    expect(element.className).toBe('');
+    element.className = 'sb-x';
+    claimRoot(element, 'sb-x')();
+    expect(element.className).toBe('sb-x');
+  });
+});
+
+describe('attributes', () => {
+  it('maps camelCase props to hyphenated attributes and back', () => {
+    expect(attributeName('stillTime')).toBe('still-time');
+    expect(propName('still-time')).toBe('stillTime');
+    expect(observedAttributes({ seed: 'number', paused: 'boolean' })).toEqual(['seed', 'paused']);
+  });
+
+  it('parses attribute values the way HTML does', () => {
+    expect(parseAttribute('number', '2.5')).toBe(2.5);
+    expect(parseAttribute('number', 'fast')).toBeUndefined();
+    expect(parseAttribute('number', '')).toBeUndefined();
+    expect(parseAttribute('number', null)).toBeUndefined();
+    expect(parseAttribute('boolean', '')).toBe(true);
+    expect(parseAttribute('boolean', 'false')).toBe(false);
+    expect(parseAttribute('boolean', null)).toBe(false);
+    expect(parseAttribute('string', 'ink')).toBe('ink');
+  });
+});
