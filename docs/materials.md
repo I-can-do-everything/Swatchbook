@@ -273,6 +273,11 @@ Contrast, computed by `npm run materials` (WCAG 2 ratio, with the APCA Lc in bra
 
 <!-- palette:print:end -->
 
+### Print recipes
+
+- `print.ts`: `printPlate` (one plate of a print, screened, with dot gain, ragged edges and starved specks), `toneFromDrawing` (a plate from any canvas drawing, as from a film positive), `drawPlate`, `misregister`, `overprintStyle`, and the pieces they are built from: `halftoneCoverage`, `spot` and `spotThreshold` (the cosine dot with a fitted inverse so a tint covers the share it asks for), `screenCell`, `dotGain` and `SCREEN_ANGLES`.
+- `print-glsl.ts`: `printGlsl` (`sbHalftone`, `sbDotGain`, `sbInkStarve`, `sbPrintEdge`, `sbOverprint`).
+
 ## Ink
 
 Ink reads as ink when it shows pigment moving in water. A wash creeps past where the brush put it and stops raggedly, further along the fibers of the paper. As it dries, pigment is carried to the edge and leaves a darker rim. The body of a wash is uneven, pooled where the brush paused. Heavy pigments such as ultramarine and burnt sienna granulate: they settle into the hollows of the sheet in clumps, which shows most in a pale wash. Transparent washes laid over each other glaze, each darkening what is under it. A sumi brush lands, holds and lifts to a point, and on a fast stroke its hairs run dry one by one and leave white streaks, the flying white of Chinese and Japanese brushwork.
