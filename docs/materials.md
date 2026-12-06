@@ -377,3 +377,9 @@ Other tokens in the stylesheet:
 | `--sb-glass-shadow-far`  | A pane 48 px from the wall in window light: soft and pale |
 
 <!-- palette:glass:end -->
+
+### Glass and light recipes
+
+- `glass.ts`: `ribSource`, `ribShade` and `drawFluted` (reeded glass, one device column at a time, with rib shading); `lensSource` and `drawLens` (a magnifier with pincushion toward the rim); `stripeCoverage` (light through slats, exactly box filtered over the penumbra); `surfaceWaves`, `wavesUniform` and `causticField` (caustics by casting rays through a rippled surface and counting where they land).
+- `glass-glsl.ts`: `glassGlsl` (`sbRibSource`, `sbRibShade`, `sbLensSource`, `sbStripes`) and `causticGlsl` (`sbCaustic`, the inverse of the area change of the refraction map, as Evan Wallace's WebGL Water does).
+- `shadow.ts`: the shadow model shared with paper, with `WINDOW_LIGHT` for glass.
