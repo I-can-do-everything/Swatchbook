@@ -31,7 +31,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # Everything the apps and tools install, then what a published package would depend on,
+      # at any severity.
       - run: npm audit --audit-level=high
+      - run: npm audit --omit=dev
       - run: npm run lint
       - run: npm run typecheck
       - run: npx playwright install --with-deps chromium
@@ -41,6 +44,21 @@ jobs:
       - run: npm run ssr:build
       - name: Check that the generated READMEs are current
         run: npm run readme -- --check
+
+  scan:
+    # A second opinion on the lockfile from the OSV database, which also lists malicious
+    # packages and advisories that npm audit does not carry.
+    name: Scan the lockfile for known vulnerabilities
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          scan-args: |-
+            --lockfile=package-lock.json
 
   tools:
     # The library may hold no pieces yet, so this job runs every tool on pieces made by the

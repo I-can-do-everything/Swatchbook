@@ -39,6 +39,10 @@ const kinds: Record<Framework, Omit<Target, 'file' | 'framework'>> = {
   svelte: {
     importLine: (_, local, from) => `import ${local} from '${from}';`,
     typeImport: "import type { Component } from 'svelte';",
+    // As for React: the list holds pieces with different props, filled from piece.json at run
+    // time. A component with typed props is not assignable to Component<Record<string, unknown>>
+    // (unknown is not a number), so `any` is the one type every piece fits. The contract tests
+    // check the props themselves, in every framework.
     componentType: 'Component<any>',
   },
   angular: {
