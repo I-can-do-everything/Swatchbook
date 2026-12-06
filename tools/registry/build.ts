@@ -126,6 +126,14 @@ function pieceSources(piece: Piece): Map<string, string> {
   for (const relative of Object.values(piece.files)) {
     files.set(`${base}/${relative}`, readFileSync(path.join(piece.dir, relative), 'utf8'));
   }
+  // A core may be split over more files in core/, as the contract allows; they ship when imported.
+  for (const name of readdirSync(path.join(piece.dir, 'core')).sort()) {
+    const relative = `core/${name}`;
+    if (!/\.tsx?$/.test(name) || name.endsWith('.test.ts') || files.has(`${base}/${relative}`)) {
+      continue;
+    }
+    files.set(`${base}/${relative}`, readFileSync(path.join(piece.dir, relative), 'utf8'));
+  }
   return files;
 }
 

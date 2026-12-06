@@ -199,6 +199,38 @@ describe('buildRegistry', () => {
     }
   });
 
+  it('ships the other core files a core imports', () => {
+    const split = mkdtempSync(path.join(tmpdir(), 'sb-registry-split-'));
+    try {
+      const pieces = path.join(split, 'pieces');
+      generatePiece({
+        name: 'Test split',
+        category: 'backgrounds',
+        material: 'paper',
+        root: pieces,
+      });
+      const core = path.join(pieces, 'backgrounds', 'test-split', 'core');
+      writeFileSync(path.join(core, 'shape.ts'), 'export const SIDES = 6;\n');
+      writeFileSync(path.join(core, 'unused.ts'), 'export const NOTHING = 0;\n');
+      const entry = path.join(core, 'test-split.ts');
+      writeFileSync(
+        entry,
+        `import { SIDES } from './shape';\n${readFileSync(entry, 'utf8')}\nSIDES;\n`,
+      );
+      const target = path.join(split, 'registry');
+      buildRegistry({ piecesDir: pieces, out: target, jsrepo: false });
+      const record = JSON.parse(
+        readFileSync(path.join(target, 'pieces', 'test-split.json'), 'utf8'),
+      ) as PieceRecord;
+      for (const framework of FRAMEWORKS) {
+        expect(record.frameworks[framework].ts?.files).toContain('core/shape.ts');
+        expect(record.frameworks[framework].ts?.files).not.toContain('core/unused.ts');
+      }
+    } finally {
+      rmSync(split, { recursive: true, force: true });
+    }
+  });
+
   it('checks that a built registry is current, and names what changed', () => {
     const pieces = path.join(root, 'pieces');
     const options = { piecesDir: pieces, out, version: '1.2.3', jsrepo: false };
