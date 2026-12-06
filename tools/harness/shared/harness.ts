@@ -106,6 +106,19 @@ function declared(meta: PieceJson, props: Props): Props {
   return Object.fromEntries(Object.entries(props).filter(([name]) => names.has(name)));
 }
 
+/** The weights of the harness font that pages use; see fonts.css. */
+export const HARNESS_FONTS = ['400 1em "Hanken Grotesk"', '600 1em "Hanken Grotesk"'];
+
+/**
+ * Waits for the harness font, so that nothing is laid out, measured or photographed in a
+ * fallback font. A font that fails to load rejects, and the page reports the error.
+ */
+async function fontsLoaded(): Promise<void> {
+  await Promise.all(HARNESS_FONTS.map((font) => document.fonts.load(font)));
+  const missing = HARNESS_FONTS.filter((font) => !document.fonts.check(font));
+  if (missing.length > 0) throw new Error(`The harness font did not load: ${missing.join(', ')}.`);
+}
+
 function layout(stage: HTMLElement, meta: PieceJson): void {
   stage.className = 'harness-stage';
   stage.dataset.stage = meta.stage;
@@ -132,6 +145,7 @@ export async function startHarness<Component>(adapter: Adapter<Component>): Prom
   const zoom = Number(params.get('zoom'));
   if (zoom > 0) root.style.setProperty('--harness-zoom', String(zoom));
   if (params.get('reducedMotion') === '1') simulateReducedMotion();
+  await fontsLoaded();
 
   const main = document.createElement('main');
   document.body.append(main);

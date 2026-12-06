@@ -181,6 +181,14 @@ describe.each(pieces.map((piece) => [piece.id, piece] as const))('%s', (_, piece
     }
   });
 
+  it("ships no font and inherits the page's", () => {
+    const css = read(piece, piece.files.css).replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css, 'a piece declares no @font-face').not.toMatch(/@font-face/);
+    for (const match of css.matchAll(/(?<![\w-])font(-family)?\s*:\s*([^;}]+)/g)) {
+      expect((match[2] ?? '').trim(), 'fonts are inherited from the page').toBe('inherit');
+    }
+  });
+
   it('defines its custom properties on :root with the light and dark values from piece.json', () => {
     const css = read(piece, piece.files.css).replace(/\/\*[\s\S]*?\*\//g, '');
     // On :root, the defaults lose to a value set on the piece or on any parent.

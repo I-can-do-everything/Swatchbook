@@ -57,7 +57,13 @@ export async function capture(pieces: Piece[], quality = 82): Promise<Shot[]> {
         if (piece.stage === 'center') search.set('zoom', '2');
         await page.goto(`http://127.0.0.1:${port}/vanilla/index.html?${search}`);
         await page.locator('html[data-sb-ready]').waitFor({ state: 'attached' });
-        await page.evaluate(() => document.fonts.ready);
+        // The harness waits for its font before it reports ready; this confirms it.
+        const fonted = await page.evaluate(async () => {
+          await document.fonts.ready;
+          return document.fonts.check('400 1em "Hanken Grotesk"');
+        });
+        if (!fonted)
+          throw new Error('The harness font did not load, so the screenshot would vary.');
         // Shader pieces draw their first frame once the visibility observer reports.
         await page.waitForTimeout(500);
         const png = await page.screenshot({ type: 'png' });

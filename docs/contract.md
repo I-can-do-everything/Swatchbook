@@ -222,7 +222,8 @@ export function mount(
 - One `:root` rule holds the custom property defaults, each written as `--sb-<slug>-<role>: light-dark(<light>, <dark>);` with the exact values from piece.json, and nothing else.
 - Every other selector starts with `.sb-<slug>` (the root) or `.sb-<slug>__<part>` (a part). No element, id or global selectors.
 - Themes come from the page's `color-scheme`, which `light-dark()` follows. Never read a theme class.
-- No `@import`, no `url()` to another origin, no fonts.
+- No `@import` and no `url()` to another origin.
+- No fonts: no `@font-face`, and `font` or `font-family` only as `inherit`. Text takes the host page's font. Buttons and form fields, which browsers give a font of their own, set `font: inherit`.
 - Use logical properties (`inline-size`, `margin-inline-start`, `inset-inline-end`) so right to left works.
 - Components show a visible `:focus-visible` outline using one of their custom properties, keep text contrast at 4.5:1 and other contrast at 3:1 in both themes, and are at least 24 by 24 CSS pixels (44 is better).
 - Any CSS transition or animation has a `prefers-reduced-motion: reduce` rule that removes it.
@@ -303,6 +304,8 @@ Static checks (`tools/contract/static.test.ts`, Vitest):
 - Angular and Vue point at the shared stylesheet.
 
 Browser checks (`tools/contract/browser.spec.ts`, Playwright and Chromium, in all five framework harness apps):
+
+The harness pages, the playground and the screenshots set their text in Hanken Grotesk (SIL Open Font License), self-hosted from `@fontsource/hanken-grotesk` in its Latin subset and the two weights they use. A harness page waits for the font before it mounts a piece, so screenshots and pixel comparisons never depend on the fonts a machine has installed.
 
 - Fifty mounts and unmounts leave no extra listeners, observers, intervals, animation frames, live WebGL contexts or elements, measured by wrapping the browser APIs before the page loads.
 - Under reduced motion, an animated piece draws a still frame and requests no more frames.

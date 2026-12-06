@@ -1,3 +1,5 @@
+@import "../harness/shared/fonts.css";
+
 :root {
   --pg-ground: #f4f1ea;
   --pg-panel: #ebe6dc;
@@ -7,7 +9,7 @@
   --pg-accent: #1f5f99;
   --pg-current: #d9e2ea;
   color-scheme: light;
-  font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-family: "Hanken Grotesk", sans-serif;
   font-size: 0.9375rem;
   line-height: 1.45;
   background: var(--pg-ground);
