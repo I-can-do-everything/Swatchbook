@@ -1,0 +1,21 @@
+# Each ignore expires, so that it is looked at again rather than forgotten.
+
+[[IgnoredVulns]]
+id = "GHSA-f3x9-2chm-73c8"
+ignoreUntil = 2027-01-05
+reason = "Nuxt is used only by the never-deployed smoke-test app in tools/ssr/nuxt, which prerenders static HTML in CI and is never served. The advisory marks 4.x as fixed in 4.6.4; its open 3.x range is what matches 4.7.1, the latest release."
+
+[[IgnoredVulns]]
+id = "GHSA-hf59-9xwc-2g4p"
+ignoreUntil = 2027-01-05
+reason = "Nuxt is used only by the never-deployed smoke-test app in tools/ssr/nuxt, which prerenders static HTML in CI and is never served. The advisory marks 4.x as fixed in 4.6.4; its open 3.x range is what matches 4.7.1, the latest release."
+
+[[IgnoredVulns]]
+id = "GHSA-vjh5-4x84-xrqp"
+ignoreUntil = 2027-01-05
+reason = "Nuxt is used only by the never-deployed smoke-test app in tools/ssr/nuxt, which prerenders static HTML in CI and is never served. The advisory marks 4.x as fixed in 4.6.2; its open 3.x range is what matches 4.7.1, the latest release."
+
+[[IgnoredVulns]]
+id = "GHSA-96x6-fvhx-49hg"
+ignoreUntil = 2027-01-05
+reason = "Nuxt is used only by the never-deployed smoke-test app in tools/ssr/nuxt, which prerenders static HTML in CI and is never served. The advisory marks 4.x as fixed in 4.6.4; its open 3.x range is what matches 4.7.1, the latest release."
