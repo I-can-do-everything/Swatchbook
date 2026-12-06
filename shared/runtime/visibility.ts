@@ -4,6 +4,9 @@ const watchers = new Map<Element, Set<VisibilityCallback>>();
 const lastSeen = new WeakMap<Element, boolean>();
 let observer: IntersectionObserver | undefined;
 
+// A small margin starts pieces just before they scroll into view, so the first frame is ready.
+const MARGIN = 64;
+
 function getObserver(): IntersectionObserver {
   observer ??= new IntersectionObserver(
     (entries) => {
@@ -13,8 +16,7 @@ function getObserver(): IntersectionObserver {
         for (const callback of watchers.get(entry.target) ?? []) callback(visible);
       }
     },
-    // A small margin starts pieces just before they scroll into view, so the first frame is ready.
-    { rootMargin: '64px' },
+    { rootMargin: `${MARGIN}px` },
   );
   return observer;
 }
@@ -49,6 +51,36 @@ export function observeVisibility(element: Element, callback: VisibilityCallback
       observer = undefined;
     }
   };
+}
+
+/**
+ * True when `element`'s box lies wholly outside the viewport and the margin that
+ * `observeVisibility` uses. The observer reports such a move in a task after the next rendering
+ * update, and on a busy machine a frame or more later than that, so a piece that is about to
+ * draw checks this first. Where this says the element is inside but the observer says it is
+ * not, for example when a scrolling ancestor clips it, the observer's answer stands. Without
+ * IntersectionObserver nothing would report the element's return, so this is always false.
+ */
+export function isOutsideViewport(element: Element): boolean {
+  if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return false;
+  const box = element.getBoundingClientRect();
+  return (
+    box.bottom < -MARGIN ||
+    box.right < -MARGIN ||
+    box.top > window.innerHeight + MARGIN ||
+    box.left > window.innerWidth + MARGIN
+  );
+}
+
+/**
+ * Asks the observer to report on `element` again after the next rendering update, even if
+ * nothing changed in its own view. Call it after acting on `isOutsideViewport`: if the element
+ * came back before the observer looked, the observer would otherwise never report it.
+ */
+export function recheckVisibility(element: Element): void {
+  if (!observer || !watchers.has(element)) return;
+  observer.unobserve(element);
+  observer.observe(element);
 }
 
 type PageCallback = (hidden: boolean) => void;

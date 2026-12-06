@@ -1,7 +1,13 @@
 import { onReducedMotionChange, prefersReducedMotion } from './media';
 import { createQualityMonitor, type QualityOptions } from './quality';
 import { onFrame } from './ticker';
-import { isPageHidden, observeVisibility, onPageVisibility } from './visibility';
+import {
+  isOutsideViewport,
+  isPageHidden,
+  observeVisibility,
+  onPageVisibility,
+  recheckVisibility,
+} from './visibility';
 
 export interface Frame {
   /** Animation time in seconds. It advances only while the piece runs, scaled by `speed`. */
@@ -80,6 +86,15 @@ export function createLoop(element: Element, options: LoopOptions): Loop {
   }
 
   function frame(now: number): void {
+    if (onScreen && isOutsideViewport(element)) {
+      // The observer reports a move off screen only after the next rendering update, and later
+      // still on a busy machine, so the loop stops here instead of drawing for it. The recheck
+      // makes the observer report again in case the element returns before it noticed.
+      onScreen = false;
+      recheckVisibility(element);
+      update();
+      return;
+    }
     if (shouldRun()) {
       const ms = last < 0 ? 0 : now - last;
       last = now;
