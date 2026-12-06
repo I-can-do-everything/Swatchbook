@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Swatchbook playground</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./playground.css" />
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <h1>Swatchbook playground</h1>
+      <fieldset class="choice" id="framework">
+        <legend>Framework</legend>
+      </fieldset>
+      <fieldset class="choice" id="theme">
+        <legend>Theme</legend>
+      </fieldset>
+      <label class="field">
+        Viewport
+        <select id="viewport"></select>
+      </label>
+      <label class="check"><input type="checkbox" id="reduced" /> Reduced motion</label>
+      <label class="check"><input type="checkbox" id="rtl" /> Right to left</label>
+      <button type="button" id="reload">Reload</button>
+    </header>
+    <div class="layout">
+      <nav class="pieces" aria-labelledby="pieces-heading">
+        <h2 id="pieces-heading">Pieces</h2>
+        <div id="pieces"></div>
+      </nav>
+      <section class="preview" aria-label="Preview">
+        <div class="frame-wrap" id="frame-wrap">
+          <iframe id="frame" title="Piece preview"></iframe>
+        </div>
+      </section>
+      <aside class="controls" aria-label="Controls">
+        <h2>Props</h2>
+        <form id="props"></form>
+        <h2>Colors</h2>
+        <p class="hint">Empty fields use the piece's own light and dark values.</p>
+        <form id="colors"></form>
+        <h2>Events</h2>
+        <ol id="events" aria-live="polite"></ol>
+      </aside>
+    </div>
+  </body>
+</html>

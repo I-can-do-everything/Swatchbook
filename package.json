@@ -22,6 +22,7 @@
     "harness:generate": "node tools/harness/generate.ts",
     "harness:build": "npm run harness:generate && npm run build -w tools/harness/react -w tools/harness/vue -w tools/harness/svelte -w tools/harness/angular -w tools/harness/vanilla",
     "test:contract": "vitest run --project contract && playwright test --pass-with-no-tests",
+    "playground": "node tools/playground/server.ts",
     "screenshots": "node tools/screenshot/cli.ts"
   },
   "devDependencies": {
