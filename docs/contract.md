@@ -15,8 +15,9 @@ The working examples are the generator templates. Run `npm run new` (below) and 
 7. [Imports](#imports)
 8. [The five framework versions](#the-five-framework-versions)
 9. [The shared runtime and WebGL helper](#the-shared-runtime-and-webgl-helper)
-10. [What the tests check](#what-the-tests-check)
-11. [Done means](#done-means)
+10. [Materials](#materials)
+11. [What the tests check](#what-the-tests-check)
+12. [Done means](#done-means)
 
 ## The ten rules
 
@@ -296,6 +297,15 @@ Import these from `shared/runtime/<file>` and `shared/gl/<file>`. They are small
 | `observedAttributes`, `parseAttribute`, `propName`, `attributeName`        | `element`    | Attribute handling for the plain HTML version.                                                                                                                                                                                                                                                                                                                                                                              |
 | `createGlSurface(element, options)`                                        | `gl/surface` | A WebGL2 canvas that sizes itself, caps the pixel ratio, compiles fragment shaders (`program()`), sets uniforms by name, renders to targets made with `createGlTarget`, survives context loss (`onRestore`) and releases its context after a second off screen. Returns null without WebGL2, so keep a CSS background as the fallback. Fragment shaders get `vUv`, `uResolution` and write `outColor`.                      |
 | `createGlTarget(surface, { scale, float, double })`                        | `gl/target`  | An offscreen buffer that follows the surface's size and comes back after a lost context. Draw into it with `surface.draw(program, target)` and sample it with `program.texture(name, target)`. It is a separate module, so a piece that never draws offscreen does not ship it.                                                                                                                                             |
+
+## Materials
+
+Every piece is made of one of six materials: paper, clay, line, print, ink, or glass and light. [docs/materials.md](materials.md) says what each one needs in order to read as that material, the shortcuts that do not work, and the palette each starts from.
+
+- A piece's color defaults in piece.json start from its material's palette in `shared/materials/tokens.ts`. The piece still declares them as its own `--sb-<slug>-*` properties, as the stylesheet rules above require. Values that depart from the palette pass the same contrast checks.
+- Drawing code may import recipes from `shared/materials/<file>`: paper texture and cut layers, clay forms and motion, pen lines and hatching, halftone plates, washes and brush strokes, refraction, caustics and the shared shadow model, each with a GLSL twin. Like the runtime, they are safe to import on the server, use no files, and take their randomness from the piece's seed (`noiseSeed(createRandom(seed))` for noise).
+- An interface component checks every pair of colors it relies on in both themes: 4.5:1 for text, 3:1 for boundaries, focus rings and state colors. A pair built from material tokens is listed in `tools/materials/palettes.ts`, and `npm run materials -- --check` fails if it falls below its ratio.
+- A piece built on several recipes still fits the 12 kB budget. The recipes of two or three materials with their shaders fit; all six do not.
 
 ## What the tests check
 
