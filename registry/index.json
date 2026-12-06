@@ -1,0 +1,35 @@
+{
+  "formatVersion": 1,
+  "name": "swatchbook",
+  "version": "0.0.0",
+  "homepage": "https://github.com/I-can-do-everything/Swatchbook",
+  "license": "MIT",
+  "frameworks": [
+    "react",
+    "vue",
+    "svelte",
+    "angular",
+    "vanilla"
+  ],
+  "languages": [
+    "ts",
+    "js"
+  ],
+  "categories": [
+    "heroes",
+    "motion",
+    "components",
+    "backgrounds"
+  ],
+  "materials": [
+    "paper",
+    "clay",
+    "line",
+    "print",
+    "ink",
+    "glass-and-light"
+  ],
+  "installDir": "src/swatchbook",
+  "shared": "shared.json",
+  "pieces": []
+}

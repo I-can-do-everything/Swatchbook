@@ -7,6 +7,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -30,6 +31,9 @@ import { installPath, relativeReferences, resolveReference, rewriteForInstall } 
 
 /** Bumped when the shape of the files below changes in a way an installer must know about. */
 export const FORMAT_VERSION = 1;
+
+// The files and folders the builder owns inside the registry folder.
+const OWNED = ['index.json', 'shared.json', 'pieces', 'jsrepo', 'shadcn'];
 
 export const LANGUAGES = ['ts', 'js'] as const;
 export type Language = (typeof LANGUAGES)[number];
@@ -541,7 +545,7 @@ export function buildRegistry(options: BuildOptions = {}): BuildResult {
     const records = pieces.map((piece) => pieceRecord(piece, variants));
     const sharedJson = sharedRecord(variants);
 
-    for (const name of ['index.json', 'shared.json', 'pieces', 'jsrepo', 'shadcn']) {
+    for (const name of OWNED) {
       rmSync(path.join(out, name), { recursive: true, force: true });
     }
     const written: string[] = [];
@@ -569,5 +573,48 @@ export function buildRegistry(options: BuildOptions = {}): BuildResult {
     return { out, pieces: pieces.length, files: written };
   } finally {
     rmSync(stage, { recursive: true, force: true });
+  }
+}
+
+function listOwned(out: string): Map<string, Buffer> {
+  const files = new Map<string, Buffer>();
+  const walk = (relative: string): void => {
+    const full = path.join(out, relative);
+    if (!existsSync(full)) return;
+    if (statSync(full).isDirectory()) {
+      for (const name of readdirSync(full).sort()) walk(path.posix.join(relative, name));
+    } else {
+      files.set(relative, readFileSync(full));
+    }
+  };
+  for (const name of OWNED) walk(name);
+  return files;
+}
+
+/**
+ * Builds the registry into a temporary folder and compares it with the one in the repository.
+ * Returns what differs, empty when the committed registry is current.
+ */
+export function checkRegistry(
+  options: Omit<BuildOptions, 'out'> & { out?: string } = {},
+): string[] {
+  const committed = options.out ?? path.join(ROOT, 'registry');
+  const fresh = mkdtempSync(path.join(tmpdir(), 'sb-registry-check-'));
+  try {
+    buildRegistry({ ...options, out: fresh });
+    const want = listOwned(fresh);
+    const have = listOwned(committed);
+    const problems: string[] = [];
+    for (const [name, content] of want) {
+      const current = have.get(name);
+      if (!current) problems.push(`${name} is missing`);
+      else if (!current.equals(content)) problems.push(`${name} is out of date`);
+    }
+    for (const name of have.keys()) {
+      if (!want.has(name)) problems.push(`${name} should not be there`);
+    }
+    return problems;
+  } finally {
+    rmSync(fresh, { recursive: true, force: true });
   }
 }

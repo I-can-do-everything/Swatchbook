@@ -44,6 +44,8 @@ jobs:
       - run: npm run ssr:build
       - name: Check that the generated READMEs are current
         run: npm run readme -- --check
+      - name: Check that the committed registry is current
+        run: npm run registry -- --check
 
   scan:
     # A second opinion on the lockfile from the OSV database, which also lists malicious

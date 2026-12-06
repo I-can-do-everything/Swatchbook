@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -7,7 +7,7 @@ import { parseSync } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FRAMEWORKS } from '../lib/piece.ts';
 import { generatePiece } from '../new-piece/generate.ts';
-import { buildRegistry, type PieceRecord, type RegistryFile } from './build.ts';
+import { buildRegistry, checkRegistry, type PieceRecord, type RegistryFile } from './build.ts';
 import { relativeReferences } from './layout.ts';
 
 const require = createRequire(import.meta.url);
@@ -195,5 +195,26 @@ describe('buildRegistry', () => {
     } finally {
       rmSync(empty, { recursive: true, force: true });
     }
+  });
+
+  it('checks that a built registry is current, and names what changed', () => {
+    const pieces = path.join(root, 'pieces');
+    const options = { piecesDir: pieces, out, version: '1.2.3', jsrepo: false };
+    // The registry above was built with jsrepo; the check compares like with like.
+    buildRegistry(options);
+    expect(checkRegistry(options)).toEqual([]);
+    const shared = path.join(out, 'shared.json');
+    const before = readFileSync(shared, 'utf8');
+    writeFileSync(shared, `${before} `);
+    writeFileSync(path.join(out, 'pieces', 'gone.json'), '{}');
+    expect(checkRegistry(options)).toEqual([
+      'shared.json is out of date',
+      'pieces/gone.json should not be there',
+    ]);
+    rmSync(path.join(out, 'pieces', 'gone.json'));
+    writeFileSync(shared, before);
+    rmSync(path.join(out, 'index.json'));
+    expect(checkRegistry(options)).toEqual(['index.json is missing']);
+    buildRegistry({ piecesDir: pieces, out, version: '1.2.3' });
   });
 });

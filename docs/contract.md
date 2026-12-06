@@ -40,16 +40,16 @@ npm run new -- --name "Paper sea" --category backgrounds --material paper \
 
 Options: `--template effect` (a 2D canvas, the default for decorative pieces), `--template shader` (a WebGL2 fragment shader on the shared helper) or `--template component` (the default in the `components` category). The command writes a complete, passing piece. Then:
 
-| Command                   | What it does                                                                               |
-| ------------------------- | ------------------------------------------------------------------------------------------ |
-| `npm run harness:build`   | Builds the five framework test apps with every piece in them.                              |
-| `npm run playground`      | Opens every piece in every framework with controls from piece.json, at localhost:5170.     |
-| `npm run test:contract`   | Runs the contract tests below. Needs the harness apps built.                               |
-| `npm run screenshots`     | Writes `screenshot-light.webp` and `screenshot-dark.webp`, 1600 by 1000.                   |
-| `npm run size -- --write` | Measures the core and writes `performance.coreBytes`.                                      |
-| `npm run readme`          | Writes the piece's README.md from piece.json, and the catalog in the root README.          |
-| `npm run registry`        | Builds `registry/`, which installers read.                                                 |
-| `npm run ssr:build`       | Builds the Next.js, Nuxt, SvelteKit and Angular server-rendering apps and checks the HTML. |
+| Command                   | What it does                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `npm run harness:build`   | Builds the five framework test apps with every piece in them.                                          |
+| `npm run playground`      | Opens every piece in every framework with controls from piece.json, at localhost:5170.                 |
+| `npm run test:contract`   | Runs the contract tests below. Needs the harness apps built.                                           |
+| `npm run screenshots`     | Writes `screenshot-light.webp` and `screenshot-dark.webp`, 1600 by 1000.                               |
+| `npm run size -- --write` | Measures the core and writes `performance.coreBytes`.                                                  |
+| `npm run readme`          | Writes the piece's README.md from piece.json, and the catalog in the root README.                      |
+| `npm run registry`        | Builds `registry/`, which installers read. It is committed; `-- --check` fails when it is out of date. |
+| `npm run ssr:build`       | Builds the Next.js, Nuxt, SvelteKit and Angular server-rendering apps and checks the HTML.             |
 
 `npm run playground -- --built` uses the built harness apps instead of five dev servers.
 
@@ -327,4 +327,4 @@ The server-rendering apps (`npm run ssr:build`) render every piece in Next.js, N
 - `npm run lint`, `npm run typecheck`, `npm test` and `npm run test:contract` pass.
 - `npm run ssr:build` passes.
 - The piece looks right in the playground in both themes, at phone and desktop sizes, with reduced motion on, and with the CPU slowed four times.
-- `npm run size -- --write`, `npm run screenshots` and `npm run readme` have been run and their output committed.
+- `npm run size -- --write`, `npm run screenshots`, `npm run readme` and `npm run registry` have been run and their output committed.
