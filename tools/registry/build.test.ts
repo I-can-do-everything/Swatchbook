@@ -151,7 +151,9 @@ describe('buildRegistry', () => {
       if (framework !== 'angular') expect(jsNames).toContain(`test-wash-${framework}`);
     }
     expect(jsNames).not.toContain('test-wash-angular');
-    expect(tsNames).toEqual(expect.arrayContaining(['runtime', 'gl', 'test-wash-core']));
+    expect(tsNames).toEqual(
+      expect.arrayContaining(['runtime', 'gl', 'materials', 'test-wash-core']),
+    );
     const react = readJson<{
       registryDependencies: string[];
       dependencies: Array<{ name: string }>;

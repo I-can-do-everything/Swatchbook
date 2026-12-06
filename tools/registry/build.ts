@@ -110,7 +110,7 @@ function writeJson(file: string, value: unknown): void {
 /** Every shared file a piece may import, by repository path. Tests and test helpers stay out. */
 function sharedSources(): Map<string, string> {
   const files = new Map<string, string>();
-  for (const folder of ['shared/runtime', 'shared/gl']) {
+  for (const folder of ['shared/runtime', 'shared/gl', 'shared/materials']) {
     const dir = path.join(ROOT, folder);
     for (const name of readdirSync(dir).sort()) {
       if (!name.endsWith('.ts') || name.endsWith('.test.ts')) continue;
@@ -398,6 +398,12 @@ function buildJsrepo(
       files: [{ path: 'shared/runtime' }],
     },
     { name: 'gl', type: 'swatchbook', add: 'when-needed', files: [{ path: 'shared/gl' }] },
+    {
+      name: 'materials',
+      type: 'swatchbook',
+      add: 'when-needed',
+      files: [{ path: 'shared/materials' }],
+    },
   ];
   for (const piece of pieces) {
     const base = `pieces/${piece.category}/${piece.slug}`;
