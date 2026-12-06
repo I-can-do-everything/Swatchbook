@@ -34,6 +34,14 @@ export default defineConfig({
           },
         },
       },
+      {
+        test: {
+          name: 'tools',
+          include: ['tools/**/*.test.ts'],
+          exclude: ['tools/harness/**', 'tools/ssr/**', 'tools/contract/**'],
+          environment: 'node',
+        },
+      },
     ],
   },
 });
