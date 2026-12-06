@@ -1,0 +1,109 @@
+:root {
+  --harness-ground: #f4f1ea;
+  --harness-text: #23211d;
+  --harness-line: #cfc8ba;
+  color-scheme: light;
+  background: var(--harness-ground);
+  color: var(--harness-text);
+  font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+}
+
+:root[data-theme="dark"] {
+  --harness-ground: #1a1917;
+  --harness-text: #ece6da;
+  --harness-line: #3d3a35;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  min-block-size: 100vh;
+}
+
+h1 {
+  margin: 0;
+  padding: 1.5rem 1.5rem 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+main > p {
+  padding-inline: 1.5rem;
+}
+
+#sb-before,
+#sb-after {
+  position: absolute;
+  inset-inline-start: 0.5rem;
+  z-index: 10;
+  font: inherit;
+}
+
+#sb-before {
+  inset-block-start: 0.5rem;
+}
+
+#sb-after {
+  inset-block-end: 0.5rem;
+}
+
+:root[data-bare] #sb-before,
+:root[data-bare] #sb-after {
+  opacity: 0;
+}
+
+.harness-stage[data-stage="fill"] {
+  inline-size: 100vw;
+  block-size: 100vh;
+}
+
+.harness-stage[data-stage="center"] {
+  display: grid;
+  place-items: center;
+  min-block-size: 100vh;
+}
+
+.harness-stage[data-stage="center"] > * {
+  zoom: var(--harness-zoom, 1);
+}
+
+/* Page pieces sit between two spacers, so tests can scroll them in and out of view. */
+.harness-stage[data-stage="page"] {
+  inline-size: 100vw;
+  block-size: 100vh;
+  margin-block: 60vh 160vh;
+}
+
+:root[data-bare] .harness-stage[data-stage="page"] {
+  margin-block: 0;
+}
+
+.harness-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+.harness-grid figure {
+  margin: 0;
+}
+
+.harness-tile {
+  block-size: 12rem;
+  border: 1px solid var(--harness-line);
+}
+
+.harness-tile[data-stage="center"] {
+  display: grid;
+  place-items: center;
+}
+
+.harness-grid figcaption {
+  padding-block-start: 0.5rem;
+  font-size: 0.875rem;
+}
