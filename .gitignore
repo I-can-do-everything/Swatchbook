@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+out/
+.next/
+.nuxt/
+.output/
+.svelte-kit/
+.angular/
+*.tsbuildinfo
+
+# Files the tools generate on every run
+tools/harness/*/src/pieces.generated.*
+tools/ssr/*/pieces.generated.*
+tools/ssr/*/src/pieces.generated.*
+tools/ssr/*/app/pieces.generated.*
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Hosting tool state
+.vercel/
+.wrangler/
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Model checkpoints that are not release artifacts
+checkpoints/
+*.ckpt
+*.pt
+*.pth
+
+# Caches and OS files
+.cache/
+.DS_Store
+Thumbs.db
