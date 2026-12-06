@@ -1,0 +1,124 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "swatchbook",
+  "homepage": "https://github.com/I-can-do-everything/Swatchbook",
+  "items": [
+    {
+      "name": "diorama",
+      "type": "registry:component",
+      "title": "Diorama",
+      "description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+      "dependencies": [],
+      "categories": [
+        "heroes",
+        "paper"
+      ],
+      "meta": {
+        "swatchbook": "heroes/diorama",
+        "version": "0.0.0"
+      },
+      "files": [
+        {
+          "path": "swatchbook/Diorama.tsx",
+          "type": "registry:component",
+          "target": "components/swatchbook/Diorama.tsx"
+        },
+        {
+          "path": "swatchbook/core/diorama.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/core/diorama.ts"
+        },
+        {
+          "path": "swatchbook/core/diorama.css",
+          "type": "registry:lib",
+          "target": "components/swatchbook/core/diorama.css"
+        },
+        {
+          "path": "swatchbook/runtime/options.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/options.ts"
+        },
+        {
+          "path": "swatchbook/materials/noise.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/materials/noise.ts"
+        },
+        {
+          "path": "swatchbook/runtime/random.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/random.ts"
+        },
+        {
+          "path": "swatchbook/materials/paper.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/materials/paper.ts"
+        },
+        {
+          "path": "swatchbook/runtime/color.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/color.ts"
+        },
+        {
+          "path": "swatchbook/materials/field.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/materials/field.ts"
+        },
+        {
+          "path": "swatchbook/materials/shadow.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/materials/shadow.ts"
+        },
+        {
+          "path": "swatchbook/runtime/loop.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/loop.ts"
+        },
+        {
+          "path": "swatchbook/runtime/media.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/media.ts"
+        },
+        {
+          "path": "swatchbook/runtime/quality.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/quality.ts"
+        },
+        {
+          "path": "swatchbook/runtime/ticker.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/ticker.ts"
+        },
+        {
+          "path": "swatchbook/runtime/env.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/env.ts"
+        },
+        {
+          "path": "swatchbook/runtime/visibility.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/visibility.ts"
+        },
+        {
+          "path": "swatchbook/runtime/pointer.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/pointer.ts"
+        },
+        {
+          "path": "swatchbook/runtime/resize.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/resize.ts"
+        },
+        {
+          "path": "swatchbook/runtime/spring.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/spring.ts"
+        },
+        {
+          "path": "swatchbook/runtime/theme.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/theme.ts"
+        }
+      ]
+    }
+  ]
+}

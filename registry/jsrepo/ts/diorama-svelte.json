@@ -1,0 +1,64 @@
+{
+	"name": "diorama-svelte",
+	"title": "Diorama (svelte)",
+	"description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "<script lang=\"ts\">\nimport type { HTMLAttributes } from 'svelte/elements';\nimport type { PieceInstance } from '../../../../shared/runtime/options';\nimport { type DioramaOptions, mount } from '../core/diorama';\nimport '../core/diorama.css';\n\ninterface Props extends HTMLAttributes<HTMLDivElement> {\n  seed?: number;\n  time?: number;\n  paused?: boolean;\n  speed?: number;\n  intensity?: number;\n}\n\nlet { seed, time, paused, speed, intensity, class: className, children, ...rest }: Props = $props();\n\nlet root: HTMLDivElement;\nlet piece: PieceInstance<DioramaOptions> | undefined;\n\n$effect(() => {\n  const instance = mount(root);\n  piece = instance;\n  return () => {\n    instance.destroy();\n    piece = undefined;\n  };\n});\n\n// Declared after the mount effect, so it runs second and the first frame has these values.\n$effect(() => {\n  piece?.update({ seed, time, paused, speed, intensity });\n});\n</script>\n\n<div {...rest} bind:this={root} class={['sb-diorama', className]}>\n  {@render children?.()}\n</div>\n",
+			"path": "Diorama.svelte",
+			"_imports_": [
+				{
+					"import": "../../../../shared/runtime/options",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/options.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/diorama",
+					"item": "diorama-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/diorama.css"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/diorama.css",
+					"item": "diorama-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/diorama.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"runtime",
+		"diorama-core"
+	],
+	"dependencies": [
+		{
+			"ecosystem": "js",
+			"name": "svelte",
+			"version": "^5.0.0"
+		}
+	],
+	"devDependencies": [],
+	"categories": [
+		"heroes",
+		"paper",
+		"svelte"
+	]
+}

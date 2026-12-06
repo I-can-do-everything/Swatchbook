@@ -1,0 +1,54 @@
+{
+	"name": "diorama-svelte",
+	"title": "Diorama (svelte)",
+	"description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "<script>\nimport { mount } from '../core/diorama.js';\nimport '../core/diorama.css';\n\nlet { seed, time, paused, speed, intensity, class: className, children, ...rest } = $props();\n\nlet root;\nlet piece;\n\n$effect(() => {\n  const instance = mount(root);\n  piece = instance;\n  return () => {\n    instance.destroy();\n    piece = undefined;\n  };\n});\n\n// Declared after the mount effect, so it runs second and the first frame has these values.\n$effect(() => {\n  piece?.update({ seed, time, paused, speed, intensity });\n});\n</script>\n\n<div {...rest} bind:this={root} class={['sb-diorama', className]}>\n  {@render children?.()}\n</div>\n",
+			"path": "Diorama.svelte",
+			"_imports_": [
+				{
+					"import": "../core/diorama.js",
+					"item": "diorama-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/diorama.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/diorama.css",
+					"item": "diorama-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/diorama.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"diorama-core"
+	],
+	"dependencies": [
+		{
+			"ecosystem": "js",
+			"name": "svelte",
+			"version": "^5.0.0"
+		}
+	],
+	"devDependencies": [],
+	"categories": [
+		"heroes",
+		"paper",
+		"svelte"
+	]
+}

@@ -1,0 +1,560 @@
+{
+	"name": "swatchbook",
+	"authors": [
+		"Murtaza Qureshi"
+	],
+	"bugs": "https://github.com/I-can-do-everything/Swatchbook/issues",
+	"description": "Front-end pieces for React, Vue, Svelte, Angular and plain HTML.",
+	"homepage": "https://github.com/I-can-do-everything/Swatchbook",
+	"repository": "https://github.com/I-can-do-everything/Swatchbook",
+	"tags": [
+		"react",
+		"vue",
+		"svelte",
+		"angular",
+		"web-components",
+		"webgl"
+	],
+	"version": "0.0.0",
+	"type": "distributed",
+	"defaultPaths": {
+		"swatchbook": "src/swatchbook"
+	},
+	"items": [
+		{
+			"name": "runtime",
+			"type": "swatchbook",
+			"add": "when-needed",
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "runtime/animation.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "runtime/color.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "runtime/element.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "runtime/env.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "runtime/loop.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "runtime/media.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "runtime/options.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "runtime/pointer.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "runtime/quality.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "runtime/random.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "runtime/resize.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "runtime/scroll.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "runtime/spring.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "runtime/theme.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "runtime/ticker.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "runtime/visibility.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			]
+		},
+		{
+			"name": "gl",
+			"type": "swatchbook",
+			"add": "when-needed",
+			"registryDependencies": [
+				"runtime"
+			],
+			"dependencies": [],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "gl/surface.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "gl/target.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			]
+		},
+		{
+			"name": "materials",
+			"type": "swatchbook",
+			"add": "when-needed",
+			"registryDependencies": [
+				"runtime"
+			],
+			"dependencies": [],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "materials/clay-glsl.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "materials/clay-motion.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "materials/clay.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "materials/draw-on.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "materials/field.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "materials/glass-glsl.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "materials/glass.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "materials/glsl.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "materials/ink-glsl.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "materials/ink.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "materials/line-glsl.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "materials/line.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "materials/noise.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "materials/paper-glsl.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "materials/paper.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "materials/print-glsl.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "materials/print.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "materials/shadow.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "materials/tokens.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			]
+		},
+		{
+			"name": "diorama-core",
+			"title": "Diorama core",
+			"description": "The framework-free core of Diorama, used by every framework version.",
+			"type": "swatchbook",
+			"add": "when-needed",
+			"registryDependencies": [
+				"materials",
+				"runtime"
+			],
+			"dependencies": [],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "core/diorama.css",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "core/diorama.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			]
+		},
+		{
+			"name": "diorama-react",
+			"title": "Diorama (react)",
+			"description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"runtime",
+				"diorama-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "react",
+					"version": "^19.0.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "Diorama.tsx",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"heroes",
+				"paper",
+				"react"
+			]
+		},
+		{
+			"name": "diorama-vue",
+			"title": "Diorama (vue)",
+			"description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"runtime",
+				"diorama-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "vue",
+					"version": "^3.5.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "Diorama.vue",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"heroes",
+				"paper",
+				"vue"
+			]
+		},
+		{
+			"name": "diorama-svelte",
+			"title": "Diorama (svelte)",
+			"description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"runtime",
+				"diorama-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "svelte",
+					"version": "^5.0.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "Diorama.svelte",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"heroes",
+				"paper",
+				"svelte"
+			]
+		},
+		{
+			"name": "diorama-angular",
+			"title": "Diorama (angular)",
+			"description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"runtime",
+				"diorama-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "@angular/core",
+					"version": "^22.0.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "diorama.component.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"heroes",
+				"paper",
+				"angular"
+			]
+		},
+		{
+			"name": "diorama-vanilla",
+			"title": "Diorama (vanilla)",
+			"description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"runtime",
+				"diorama-core"
+			],
+			"dependencies": [],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "diorama.element.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "example",
+					"path": "usage.html",
+					"registryDependencies": [
+						"diorama-core"
+					],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"heroes",
+				"paper",
+				"vanilla"
+			]
+		}
+	]
+}

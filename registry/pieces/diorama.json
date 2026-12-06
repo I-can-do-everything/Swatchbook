@@ -1,0 +1,532 @@
+{
+  "formatVersion": 1,
+  "id": "heroes/diorama",
+  "name": "Diorama",
+  "slug": "diorama",
+  "category": "heroes",
+  "material": "paper",
+  "description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+  "added": "1.0.0",
+  "animated": true,
+  "template": "effect",
+  "stage": "fill",
+  "props": [
+    {
+      "name": "seed",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 9999,
+      "step": 1,
+      "description": "Seed for every random choice. The same seed always draws the same picture."
+    },
+    {
+      "name": "time",
+      "type": "number",
+      "optional": true,
+      "min": 0,
+      "max": 60,
+      "step": 0.1,
+      "unit": "s",
+      "description": "A fixed time in seconds. When set, the piece draws that frame and does not animate."
+    },
+    {
+      "name": "paused",
+      "type": "boolean",
+      "default": false,
+      "description": "Stops the animation on the current frame."
+    },
+    {
+      "name": "speed",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.05,
+      "description": "How fast the slow sway runs before a pointer is seen. 1 is the designed speed."
+    },
+    {
+      "name": "intensity",
+      "type": "number",
+      "default": 0.6,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "description": "How far the sheets slide apart with the pointer and the scroll. 0 holds them still."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "The headline and text of the hero. Give the headline the class sb-diorama__title and the paragraph sb-diorama__text for the designed type sizes, or style your own."
+    }
+  ],
+  "cssVars": [
+    {
+      "name": "--sb-diorama-sky",
+      "light": "#efe6d4",
+      "dark": "#161c24",
+      "description": "The back board: a warm evening sky, or ink-blue board at night. It is also the background of the text."
+    },
+    {
+      "name": "--sb-diorama-sun",
+      "light": "#e39a70",
+      "dark": "#ddd2ba",
+      "description": "The disc cut for the sun, or for the moon on dark board."
+    },
+    {
+      "name": "--sb-diorama-far",
+      "light": "#cdd3c3",
+      "dark": "#2b3742",
+      "description": "The far ridge, the palest sheet in daylight."
+    },
+    {
+      "name": "--sb-diorama-middle",
+      "light": "#a9bdaa",
+      "dark": "#26403b",
+      "description": "The middle hills."
+    },
+    {
+      "name": "--sb-diorama-near",
+      "light": "#7f9984",
+      "dark": "#1c2f29",
+      "description": "The near hill and its trees."
+    },
+    {
+      "name": "--sb-diorama-front",
+      "light": "#cf9a6c",
+      "dark": "#4a2a22",
+      "description": "The low bank in front."
+    },
+    {
+      "name": "--sb-diorama-ink",
+      "light": "#2a2621",
+      "dark": "#ece5d6",
+      "description": "The color of the text placed in the piece."
+    },
+    {
+      "name": "--sb-diorama-shadow",
+      "light": "#2e241a8c",
+      "dark": "#000000b3",
+      "description": "The cast shadows, with the darkest alpha they reach."
+    }
+  ],
+  "example": {
+    "props": {},
+    "children": "<h1 class=\"sb-diorama__title\">Walk the long way home</h1><p class=\"sb-diorama__text\">Thirty-two routes through the hill country, each one walked in every season, with the climbs, the stiles and the last bus back.</p>"
+  },
+  "screenshot": {
+    "seed": 1,
+    "time": 2
+  },
+  "accessibility": {
+    "role": "decorative",
+    "notes": "The paper scene is hidden from assistive technology and never takes focus. The headline and text passed in are ordinary content, read in order and kept above the scene. The text sits on the sky sheet, and the default ink has a contrast of 12.1:1 on it in the light theme and 13.7:1 in the dark, and at least 4.8:1 on every sheet should a long headline reach the hills. In right-to-left pages the landscape is mirrored so the sun stays across from the text. Under reduced motion the sheets rest in their composed positions and do not follow the pointer or the scroll."
+  },
+  "performance": {
+    "notes": "Each sheet is drawn once, with the shadows that fall on it, onto its own canvas; after that a frame only moves the five canvases with transforms, which the compositor does. The sheets are drawn again only when the size, theme, seed or pixel ratio changes.",
+    "coreBytes": 8298,
+    "frameMs": 16.7
+  },
+  "screenshots": {
+    "light": "pieces/heroes/diorama/screenshot-light.webp",
+    "dark": "pieces/heroes/diorama/screenshot-dark.webp"
+  },
+  "usage": {
+    "react": "import { Diorama } from './swatchbook/Diorama';\n\n<Diorama><h1 class=\"sb-diorama__title\">Walk the long way home</h1><p class=\"sb-diorama__text\">Thirty-two routes through the hill country, each one walked in every season, with the climbs, the stiles and the last bus back.</p></Diorama>",
+    "vue": "<script setup>\nimport Diorama from './swatchbook/Diorama.vue';\n</script>\n\n<template>\n  <Diorama><h1 class=\"sb-diorama__title\">Walk the long way home</h1><p class=\"sb-diorama__text\">Thirty-two routes through the hill country, each one walked in every season, with the climbs, the stiles and the last bus back.</p></Diorama>\n</template>",
+    "svelte": "<script>\n  import Diorama from './swatchbook/Diorama.svelte';\n</script>\n\n<Diorama><h1 class=\"sb-diorama__title\">Walk the long way home</h1><p class=\"sb-diorama__text\">Thirty-two routes through the hill country, each one walked in every season, with the climbs, the stiles and the last bus back.</p></Diorama>",
+    "angular": "import { Component } from '@angular/core';\nimport { DioramaComponent } from './swatchbook/diorama.component';\n\n@Component({\n  selector: 'app-example',\n  imports: [DioramaComponent],\n  template: `<sb-diorama><h1 class=\"sb-diorama__title\">Walk the long way home</h1><p class=\"sb-diorama__text\">Thirty-two routes through the hill country, each one walked in every season, with the climbs, the stiles and the last bus back.</p></sb-diorama>`,\n})\nexport class Example {}",
+    "vanilla": "<!-- A page without a build step needs the JavaScript files, from jsrepo/js. -->\n<link rel=\"stylesheet\" href=\"./swatchbook/core/diorama.css\" />\n<script type=\"module\" src=\"./swatchbook/diorama.element.js\"></script>\n\n<sb-diorama><h1 class=\"sb-diorama__title\">Walk the long way home</h1><p class=\"sb-diorama__text\">Thirty-two routes through the hill country, each one walked in every season, with the climbs, the stiles and the last bus back.</p></sb-diorama>"
+  },
+  "dependencies": {
+    "react": {
+      "react": "^19.0.0"
+    },
+    "vue": {
+      "vue": "^3.5.0"
+    },
+    "svelte": {
+      "svelte": "^5.0.0"
+    },
+    "angular": {
+      "@angular/core": "^22.0.0"
+    },
+    "vanilla": {}
+  },
+  "frameworks": {
+    "react": {
+      "ts": {
+        "entry": "Diorama.tsx",
+        "export": "Diorama",
+        "files": [
+          "Diorama.tsx",
+          "core/diorama.ts",
+          "core/diorama.css"
+        ],
+        "shared": [
+          "runtime/options.ts",
+          "materials/noise.ts",
+          "runtime/random.ts",
+          "materials/paper.ts",
+          "runtime/color.ts",
+          "materials/field.ts",
+          "materials/shadow.ts",
+          "runtime/loop.ts",
+          "runtime/media.ts",
+          "runtime/quality.ts",
+          "runtime/ticker.ts",
+          "runtime/env.ts",
+          "runtime/visibility.ts",
+          "runtime/pointer.ts",
+          "runtime/resize.ts",
+          "runtime/spring.ts",
+          "runtime/theme.ts"
+        ],
+        "examples": []
+      },
+      "js": {
+        "entry": "Diorama.jsx",
+        "export": "Diorama",
+        "files": [
+          "Diorama.jsx",
+          "core/diorama.js",
+          "core/diorama.css"
+        ],
+        "shared": [
+          "materials/noise.js",
+          "materials/paper.js",
+          "materials/field.js",
+          "materials/shadow.js",
+          "runtime/color.js",
+          "runtime/loop.js",
+          "runtime/media.js",
+          "runtime/quality.js",
+          "runtime/ticker.js",
+          "runtime/env.js",
+          "runtime/visibility.js",
+          "runtime/options.js",
+          "runtime/pointer.js",
+          "runtime/random.js",
+          "runtime/resize.js",
+          "runtime/spring.js",
+          "runtime/theme.js"
+        ],
+        "examples": []
+      }
+    },
+    "vue": {
+      "ts": {
+        "entry": "Diorama.vue",
+        "export": "Diorama",
+        "files": [
+          "Diorama.vue",
+          "core/diorama.ts",
+          "core/diorama.css"
+        ],
+        "shared": [
+          "runtime/options.ts",
+          "materials/noise.ts",
+          "runtime/random.ts",
+          "materials/paper.ts",
+          "runtime/color.ts",
+          "materials/field.ts",
+          "materials/shadow.ts",
+          "runtime/loop.ts",
+          "runtime/media.ts",
+          "runtime/quality.ts",
+          "runtime/ticker.ts",
+          "runtime/env.ts",
+          "runtime/visibility.ts",
+          "runtime/pointer.ts",
+          "runtime/resize.ts",
+          "runtime/spring.ts",
+          "runtime/theme.ts"
+        ],
+        "examples": []
+      },
+      "js": {
+        "entry": "Diorama.vue",
+        "export": "Diorama",
+        "files": [
+          "Diorama.vue",
+          "core/diorama.js",
+          "core/diorama.css"
+        ],
+        "shared": [
+          "materials/noise.js",
+          "materials/paper.js",
+          "materials/field.js",
+          "materials/shadow.js",
+          "runtime/color.js",
+          "runtime/loop.js",
+          "runtime/media.js",
+          "runtime/quality.js",
+          "runtime/ticker.js",
+          "runtime/env.js",
+          "runtime/visibility.js",
+          "runtime/options.js",
+          "runtime/pointer.js",
+          "runtime/random.js",
+          "runtime/resize.js",
+          "runtime/spring.js",
+          "runtime/theme.js"
+        ],
+        "examples": []
+      }
+    },
+    "svelte": {
+      "ts": {
+        "entry": "Diorama.svelte",
+        "export": "Diorama",
+        "files": [
+          "Diorama.svelte",
+          "core/diorama.ts",
+          "core/diorama.css"
+        ],
+        "shared": [
+          "runtime/options.ts",
+          "materials/noise.ts",
+          "runtime/random.ts",
+          "materials/paper.ts",
+          "runtime/color.ts",
+          "materials/field.ts",
+          "materials/shadow.ts",
+          "runtime/loop.ts",
+          "runtime/media.ts",
+          "runtime/quality.ts",
+          "runtime/ticker.ts",
+          "runtime/env.ts",
+          "runtime/visibility.ts",
+          "runtime/pointer.ts",
+          "runtime/resize.ts",
+          "runtime/spring.ts",
+          "runtime/theme.ts"
+        ],
+        "examples": []
+      },
+      "js": {
+        "entry": "Diorama.svelte",
+        "export": "Diorama",
+        "files": [
+          "Diorama.svelte",
+          "core/diorama.js",
+          "core/diorama.css"
+        ],
+        "shared": [
+          "materials/noise.js",
+          "materials/paper.js",
+          "materials/field.js",
+          "materials/shadow.js",
+          "runtime/color.js",
+          "runtime/loop.js",
+          "runtime/media.js",
+          "runtime/quality.js",
+          "runtime/ticker.js",
+          "runtime/env.js",
+          "runtime/visibility.js",
+          "runtime/options.js",
+          "runtime/pointer.js",
+          "runtime/random.js",
+          "runtime/resize.js",
+          "runtime/spring.js",
+          "runtime/theme.js"
+        ],
+        "examples": []
+      }
+    },
+    "angular": {
+      "ts": {
+        "entry": "diorama.component.ts",
+        "export": "DioramaComponent",
+        "files": [
+          "diorama.component.ts",
+          "core/diorama.ts",
+          "core/diorama.css"
+        ],
+        "shared": [
+          "runtime/options.ts",
+          "materials/noise.ts",
+          "runtime/random.ts",
+          "materials/paper.ts",
+          "runtime/color.ts",
+          "materials/field.ts",
+          "materials/shadow.ts",
+          "runtime/loop.ts",
+          "runtime/media.ts",
+          "runtime/quality.ts",
+          "runtime/ticker.ts",
+          "runtime/env.ts",
+          "runtime/visibility.ts",
+          "runtime/pointer.ts",
+          "runtime/resize.ts",
+          "runtime/spring.ts",
+          "runtime/theme.ts"
+        ],
+        "examples": []
+      }
+    },
+    "vanilla": {
+      "ts": {
+        "entry": "diorama.element.ts",
+        "export": "DioramaElement",
+        "files": [
+          "diorama.element.ts",
+          "core/diorama.ts",
+          "core/diorama.css"
+        ],
+        "shared": [
+          "runtime/element.ts",
+          "runtime/env.ts",
+          "runtime/options.ts",
+          "materials/noise.ts",
+          "runtime/random.ts",
+          "materials/paper.ts",
+          "runtime/color.ts",
+          "materials/field.ts",
+          "materials/shadow.ts",
+          "runtime/loop.ts",
+          "runtime/media.ts",
+          "runtime/quality.ts",
+          "runtime/ticker.ts",
+          "runtime/visibility.ts",
+          "runtime/pointer.ts",
+          "runtime/resize.ts",
+          "runtime/spring.ts",
+          "runtime/theme.ts"
+        ],
+        "examples": [
+          "usage.html"
+        ]
+      },
+      "js": {
+        "entry": "diorama.element.js",
+        "export": "DioramaElement",
+        "files": [
+          "diorama.element.js",
+          "core/diorama.js",
+          "core/diorama.css"
+        ],
+        "shared": [
+          "runtime/element.js",
+          "runtime/env.js",
+          "materials/noise.js",
+          "materials/paper.js",
+          "materials/field.js",
+          "materials/shadow.js",
+          "runtime/color.js",
+          "runtime/loop.js",
+          "runtime/media.js",
+          "runtime/quality.js",
+          "runtime/ticker.js",
+          "runtime/visibility.js",
+          "runtime/options.js",
+          "runtime/pointer.js",
+          "runtime/random.js",
+          "runtime/resize.js",
+          "runtime/spring.js",
+          "runtime/theme.js"
+        ],
+        "examples": [
+          "usage.html"
+        ]
+      }
+    }
+  },
+  "files": {
+    "ts": [
+      {
+        "path": "core/diorama.css",
+        "source": "pieces/heroes/diorama/core/diorama.css",
+        "sha256": "5a49e20dd5d3de76775607f1288b94af8539b1a91c23a9cf5ff9f2ee185262a0",
+        "content": "@layer swatchbook {\n  /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */\n  :root {\n    --sb-diorama-sky: light-dark(#efe6d4, #161c24);\n    --sb-diorama-sun: light-dark(#e39a70, #ddd2ba);\n    --sb-diorama-far: light-dark(#cdd3c3, #2b3742);\n    --sb-diorama-middle: light-dark(#a9bdaa, #26403b);\n    --sb-diorama-near: light-dark(#7f9984, #1c2f29);\n    --sb-diorama-front: light-dark(#cf9a6c, #4a2a22);\n    --sb-diorama-ink: light-dark(#2a2621, #ece5d6);\n    --sb-diorama-shadow: light-dark(#2e241a8c, #000000b3);\n  }\n\n  .sb-diorama {\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    align-items: flex-start;\n    box-sizing: border-box;\n    inline-size: 100%;\n    block-size: 100%;\n    padding-block: clamp(2rem, 7%, 7rem) 2rem;\n    padding-inline: clamp(1.25rem, 7%, 6.5rem);\n    overflow: hidden;\n    isolation: isolate;\n    container-type: size;\n    background: var(--sb-diorama-sky);\n    color: var(--sb-diorama-ink);\n  }\n\n  .sb-diorama__scene {\n    position: absolute;\n    inset: 0;\n    z-index: -1;\n    overflow: hidden;\n    pointer-events: none;\n  }\n\n  .sb-diorama__sheet {\n    position: absolute;\n    display: block;\n    will-change: transform;\n  }\n\n  .sb-diorama__title {\n    max-inline-size: 13ch;\n    margin: 0;\n    font-size: clamp(2.25rem, 1rem + 5.2cqi, 5rem);\n    font-weight: 600;\n    line-height: 1.02;\n    letter-spacing: -0.015em;\n    text-wrap: balance;\n  }\n\n  .sb-diorama__text {\n    max-inline-size: 34ch;\n    margin: clamp(0.75rem, 2.4cqb, 1.5rem) 0 0;\n    font-size: clamp(1rem, 0.85rem + 0.5cqi, 1.25rem);\n    line-height: 1.5;\n    text-wrap: pretty;\n  }\n}\n"
+      },
+      {
+        "path": "core/diorama.ts",
+        "source": "pieces/heroes/diorama/core/diorama.ts",
+        "sha256": "2a8bd862769fb33cc52092980e985d06a11a5620f45d89e3e085b52e7f7c3330",
+        "content": "import { noiseSeed } from '../materials/noise';\nimport {\n  cutEdgeColor,\n  drawCutFace,\n  fillPaper,\n  paperTexture,\n} from '../materials/paper';\nimport { castShadow, drawShadow, type Light } from '../materials/shadow';\nimport { type Rgba, readColors } from '../runtime/color';\nimport { createLoop, type Frame } from '../runtime/loop';\nimport {\n  claimRoot,\n  type OptionsInput,\n  type PieceInstance,\n  withDefaults,\n} from '../runtime/options';\nimport { trackPointer } from '../runtime/pointer';\nimport { createRandom, type Random } from '../runtime/random';\nimport { observeSize, pixelRatio, type Size } from '../runtime/resize';\nimport { createSpring } from '../runtime/spring';\nimport { onThemeChange } from '../runtime/theme';\n\nexport interface DioramaOptions {\n  /** Seed for every random choice: the same seed always cuts the same landscape. */\n  seed: number;\n  /** A fixed time in seconds. When set, the piece draws that frame and does not animate. */\n  time: number | undefined;\n  paused: boolean;\n  speed: number;\n  intensity: number;\n}\n\nexport const defaults: DioramaOptions = {\n  seed: 1,\n  time: undefined,\n  paused: false,\n  speed: 1,\n  intensity: 0.6,\n};\n\nconst ROLES = ['sky', 'sun', 'far', 'middle', 'near', 'front', 'shadow'] as const;\nconst COLORS = ROLES.map((role) => `var(--sb-diorama-${role})`);\n\n/*\n * A low lamp in front of the box and to the inline end, beside the sun: each sheet throws its\n * shadow up and away onto the sheet behind, where it shows as a dark band above the front\n * sheet's crest, which is how layered paper landscapes are lit and photographed.\n */\nconst LIGHT: Light = { direction: -2.1, elevation: 50, size: 30 };\n\n/** Distance of each sheet from the back board, in CSS pixels at a 900 px tall box. */\nconst DEPTH = [5, 18, 32, 50, 72];\n/** How far each sheet slides as the viewpoint moves, the back board being still. */\nconst SLIDE = [0.08, 0.22, 0.45, 0.7, 1];\n/** The most a sheet slides with the pointer, as a share of the width, at full intensity. */\nconst REACH = 0.035;\n/** How far the front sheet rises as the hero scrolls away, as a share of the scroll. */\nconst LIFT = 0.3;\n\ninterface Sheet {\n  path: Path2D;\n  /** The top of the sheet's shape, in CSS pixels from the top of the box. */\n  top: number;\n  color: Rgba;\n  /** A strip glued onto the sheet, such as a path, cut from another stock. */\n  inlay?: Path2D;\n}\n\ninterface Hump {\n  center: number;\n  width: number;\n  height: number;\n  /** Above 1 narrows the top into a peak; 1 is a rounded hill. */\n  peak: number;\n}\n\nfunction crest(x: number, base: number, humps: readonly Hump[]): number {\n  let y = base;\n  for (const hump of humps) {\n    const t = (x - hump.center) / hump.width;\n    if (t <= -1 || t >= 1) continue;\n    y -= hump.height * ((1 + Math.cos(Math.PI * t)) / 2) ** hump.peak;\n  }\n  return y;\n}\n\n/** A sheet cut along a crest line, from below the box's edges up to the crest. */\nfunction hillPath(\n  width: number,\n  bottom: number,\n  margin: number,\n  line: (x: number) => number,\n): { path: Path2D; top: number } {\n  const path = new Path2D();\n  path.moveTo(-margin, bottom);\n  let top = bottom;\n  const step = Math.max(2, width / 360);\n  for (let x = -margin; x <= width + margin + step; x += step) {\n    const y = line(x);\n    top = Math.min(top, y);\n    path.lineTo(x, y);\n  }\n  path.lineTo(width + margin, bottom);\n  path.closePath();\n  return { path, top };\n}\n\n/**\n * Cuts the landscape for a box: the sun on the back board, a far ridge of soft peaks, broad\n * middle hills, a near hill with a stand of trees, and a low bank in front. Every curve is a\n * sum of a few smooth humps placed by the seed, the way a paper artist cuts with long strokes.\n */\nfunction cut(size: Size, random: Random, colors: Record<(typeof ROLES)[number], Rgba>): Sheet[] {\n  const { width: w, height: h } = size;\n  // A tall box gets taller hills, so a phone's landscape fills its lower half.\n  const unit = Math.min(w * 1.3, h);\n  const margin = w * REACH + 8;\n  const bottom = h * (1 + LIFT) + 8;\n  // A tall box keeps the hills in its lower part, so a headline has the sky to itself.\n  const horizon = h * (h > w ? 0.52 : 0.6);\n  const sheets: Sheet[] = [];\n\n  const sunX = w * random.range(0.7, 0.8);\n  const sunR = unit * random.range(0.075, 0.09);\n  const sun = new Path2D();\n  sun.arc(sunX, horizon - unit * 0.075, sunR, 0, Math.PI * 2);\n  sheets.push({ path: sun, top: horizon - unit * 0.075 - sunR, color: colors.sun });\n\n  const far: Hump[] = [];\n  const peaks = Math.max(4, Math.round(w / 260));\n  for (let index = 0; index < peaks; index++) {\n    far.push({\n      center: (w * (index + random.range(0.2, 0.8))) / peaks,\n      width: (w / peaks) * random.range(0.8, 1.25),\n      height: unit * random.range(0.04, 0.095),\n      peak: random.range(1.4, 2.2),\n    });\n  }\n  // A dip under the sun lets it sit low without hiding behind a peak.\n  far.push({ center: sunX, width: w * 0.12, height: -unit * 0.035, peak: 1 });\n  sheets.push({\n    ...hillPath(w, bottom, margin, (x) => crest(x, horizon, far)),\n    color: colors.far,\n  });\n\n  const middleBase = horizon + unit * 0.08;\n  const middle: Hump[] = [0, 1, 2].map((index) => ({\n    center: w * (index * 0.45 + random.range(-0.08, 0.12)),\n    width: w * random.range(0.3, 0.42),\n    height: unit * random.range(0.05, 0.085),\n    peak: 1,\n  }));\n  sheets.push({\n    ...hillPath(w, bottom, margin, (x) => crest(x, middleBase, middle)),\n    color: colors.middle,\n  });\n\n  const nearBase = horizon + unit * 0.19;\n  const hillX = w * random.range(0.16, 0.3);\n  const near: Hump[] = [\n    { center: hillX, width: w * 0.42, height: unit * random.range(0.11, 0.14), peak: 1.15 },\n    { center: w * random.range(0.75, 0.95), width: w * 0.3, height: unit * 0.04, peak: 1 },\n  ];\n  const nearLine = (x: number) => crest(x, nearBase, near);\n  const nearSheet = hillPath(w, bottom, margin, nearLine);\n  // A stand of cypresses on the shoulder of the near hill, tallest nearest the top. Each is a\n  // flame-shaped crown on a short trunk, cut from the same sheet as the hill.\n  const trees = random.int(3, 5);\n  let x = hillX + w * random.range(0.02, 0.05);\n  for (let index = 0; index < trees; index++) {\n    const tall = unit * random.range(0.085, 0.12) * (1 - index * 0.08);\n    const wide = tall * random.range(0.26, 0.32);\n    const foot = nearLine(x) + 3;\n    const base = foot - tall * 0.14;\n    const tip = foot - tall;\n    const half = wide / 2;\n    const path = nearSheet.path;\n    path.moveTo(x - half * 0.16, foot + 2);\n    path.lineTo(x - half * 0.16, base);\n    path.bezierCurveTo(\n      x - half * 1.25,\n      base - tall * 0.08,\n      x - half * 1.05,\n      tip + tall * 0.45,\n      x,\n      tip,\n    );\n    path.bezierCurveTo(\n      x + half * 1.05,\n      tip + tall * 0.45,\n      x + half * 1.25,\n      base - tall * 0.08,\n      x + half * 0.16,\n      base,\n    );\n    path.lineTo(x + half * 0.16, foot + 2);\n    path.closePath();\n    nearSheet.top = Math.min(nearSheet.top, tip);\n    x += wide * random.range(1.15, 1.7);\n  }\n  // A footpath winds up the near hill to the trees, wide where it is close and fine at the\n  // top, cut from a paler stock and glued onto the hill.\n  const endX = hillX - w * 0.01;\n  const endY = nearLine(endX) + 2;\n  const startX = hillX + w * random.range(0.2, 0.28);\n  const controls = [\n    [startX, h + 10],\n    [startX + w * 0.1, h * 0.84],\n    [endX - w * 0.12, endY + unit * 0.1],\n    [endX, endY],\n  ] as const;\n  const left: Array<[number, number]> = [];\n  const right: Array<[number, number]> = [];\n  for (let step = 0; step <= 48; step++) {\n    const t = step / 48;\n    const u = 1 - t;\n    const weights = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];\n    const slopes = [-3 * u * u, 3 * u * u - 6 * u * t, 6 * u * t - 3 * t * t, 3 * t * t];\n    let px = 0;\n    let py = 0;\n    let dx = 0;\n    let dy = 0;\n    controls.forEach(([cx, cy], index) => {\n      px += cx * (weights[index] ?? 0);\n      py += cy * (weights[index] ?? 0);\n      dx += cx * (slopes[index] ?? 0);\n      dy += cy * (slopes[index] ?? 0);\n    });\n    const length = Math.hypot(dx, dy) || 1;\n    const half = (unit * (0.045 * (1 - t) ** 1.6 + 0.003)) / 2;\n    left.push([px - (dy / length) * half, py + (dx / length) * half]);\n    right.push([px + (dy / length) * half, py - (dx / length) * half]);\n  }\n  const inlay = new Path2D();\n  for (const [index, [px, py]] of [...left, ...right.reverse()].entries()) {\n    if (index === 0) inlay.moveTo(px, py);\n    else inlay.lineTo(px, py);\n  }\n  inlay.closePath();\n  sheets.push({ ...nearSheet, color: colors.near, inlay });\n\n  const frontBase = h * 0.97;\n  const front: Hump[] = [\n    { center: w * random.range(0.82, 0.98), width: w * 0.55, height: unit * 0.17, peak: 1 },\n    { center: w * random.range(0.05, 0.25), width: w * 0.3, height: unit * 0.035, peak: 1 },\n  ];\n  sheets.push({\n    ...hillPath(w, bottom, margin, (x) => crest(x, frontBase, front)),\n    color: colors.front,\n  });\n  return sheets;\n}\n\nconst lightness = ([r, g, b]: Rgba) => 0.2126 * r + 0.7152 * g + 0.0722 * b;\n\nconst mix = (a: Rgba, b: Rgba, t: number): Rgba => [\n  a[0] + (b[0] - a[0]) * t,\n  a[1] + (b[1] - a[1]) * t,\n  a[2] + (b[2] - a[2]) * t,\n  1,\n];\n\nexport function mount(\n  element: HTMLElement,\n  input: OptionsInput<DioramaOptions> = {},\n): PieceInstance<DioramaOptions> {\n  let options = withDefaults(defaults, input);\n  const releaseRoot = claimRoot(element, 'sb-diorama');\n  const scene = document.createElement('div');\n  scene.className = 'sb-diorama__scene';\n  scene.setAttribute('aria-hidden', 'true');\n  element.prepend(scene);\n  let size: Size = { width: element.clientWidth, height: element.clientHeight };\n  let colors = readColors(element, COLORS);\n  let canvases: HTMLCanvasElement[] = [];\n  let built = '';\n  let mirror = 1;\n  const pointer = trackPointer(element);\n  // One viewpoint for the whole box: the sheets are fixed in it, so they move as one.\n  const view = {\n    x: createSpring(0, { stiffness: 38, damping: 13 }),\n    y: createSpring(0, { stiffness: 38, damping: 13 }),\n  };\n\n  /**\n   * Draws every sheet once, on its own canvas, with the shadows of the sheets in front of it\n   * already on it. A shadow is fixed to the sheet it falls on, so when the viewpoint moves the\n   * sheets slide over each other and each shadow stays where the light put it.\n   */\n  function build(quality: number): void {\n    const ratio = pixelRatio(2) * quality;\n    const key = `${size.width}x${size.height}@${ratio}/${options.seed}/${colors.join()}`;\n    if (key === built || size.width < 1 || size.height < 1) return;\n    built = key;\n    // The landscape turns round with the text, so the sun stays across from it. This is set\n    // here rather than with :dir() in the stylesheet, which some CSS minifiers rewrite.\n    mirror = getComputedStyle(element).direction === 'rtl' ? -1 : 1;\n    scene.style.scale = mirror < 0 ? '-1 1' : '';\n    const named = Object.fromEntries(\n      ROLES.map((role, index) => [role, colors[index] ?? [0, 0, 0, 1]]),\n    ) as Record<(typeof ROLES)[number], Rgba>;\n    const random = createRandom(options.seed);\n    const dark = lightness(named.sky) < 0.3;\n    const texture = paperTexture({\n      seed: noiseSeed(random),\n      random: random.fork(),\n      ratio,\n      lightFibers: dark ? 0.7 : 0.35,\n      strength: dark ? 0.75 : 1,\n    });\n    const sheets = cut(size, random, named);\n    const scale = Math.min(size.width, size.height) / 900;\n    const depth = DEPTH.map((value) => value * Math.max(0.55, scale));\n    const board: Sheet = {\n      path: new Path2D(),\n      top: 0,\n      color: named.sky,\n    };\n    board.path.rect(0, 0, size.width, size.height);\n    const all = [board, ...sheets];\n    for (const canvas of canvases) canvas.remove();\n    canvases = all.map((sheet, index) => {\n      const z = index === 0 ? 0 : (depth[index - 1] ?? 0);\n      const margin = index === 0 ? 0 : size.width * REACH + 8;\n      const pad = index === 0 ? 0 : 3;\n      const left = -margin;\n      const top = Math.max(-margin, sheet.top - pad);\n      const width = size.width + margin * 2;\n      const height = index === 0 ? size.height : size.height * (1 + LIFT) + 8 - top;\n      const canvas = document.createElement('canvas');\n      canvas.className = 'sb-diorama__sheet';\n      canvas.width = Math.ceil(width * ratio);\n      canvas.height = Math.ceil(height * ratio);\n      canvas.style.left = `${left}px`;\n      canvas.style.top = `${top}px`;\n      canvas.style.width = `${canvas.width / ratio}px`;\n      canvas.style.height = `${canvas.height / ratio}px`;\n      const context = canvas.getContext('2d');\n      if (!context) return canvas;\n      context.setTransform(ratio, 0, 0, ratio, -left * ratio, -top * ratio);\n      const offset = [index * 97, index * 61] as const;\n      if (index === 0) {\n        fillPaper(context, sheet.path, sheet.color, texture, ratio, offset);\n      } else {\n        drawCutFace(context, sheet.path, {\n          face: sheet.color,\n          // A cut edge shows the sheet's core: pale on dyed black board, a lighter tint of the\n          // stock on light card.\n          edge: dark\n            ? cutEdgeColor(sheet.color, named.shadow)\n            : mix(sheet.color, [1, 0.98, 0.94, 1], 0.16),\n          thickness: 1.4,\n          texture,\n          ratio,\n          light: LIGHT,\n          offset,\n        });\n      }\n      if (sheet.inlay) {\n        const strip = dark ? mix(named.near, named.sun, 0.2) : mix(named.sky, named.front, 0.35);\n        drawShadow(context, sheet.inlay, castShadow(1.5, LIGHT), named.shadow);\n        drawCutFace(context, sheet.inlay, {\n          face: strip,\n          edge: dark ? cutEdgeColor(strip, named.shadow) : mix(strip, [1, 0.98, 0.94, 1], 0.2),\n          thickness: 0.8,\n          texture,\n          ratio,\n          light: LIGHT,\n          offset: [31, 17],\n        });\n      }\n      // Each sheet in front throws its shadow here, softer and wider the further away it is.\n      // Only the next two count: anything further is hidden behind them.\n      context.save();\n      context.clip(sheet.path);\n      for (let caster = index + 1; caster <= Math.min(all.length - 1, index + 2); caster++) {\n        const other = all[caster] as Sheet;\n        const gap = (depth[caster - 1] ?? 0) - z;\n        drawShadow(context, other.path, castShadow(gap, LIGHT), named.shadow);\n      }\n      context.restore();\n      scene.append(canvas);\n      return canvas;\n    });\n  }\n\n  function draw(frame: Frame): void {\n    build(frame.quality);\n    let tx = 0;\n    let ty = 0;\n    let lift = 0;\n    if (!frame.reducedMotion) {\n      // Before a pointer is seen, the viewpoint sways slowly, so a phone still shows depth.\n      tx = Math.sin((frame.time * Math.PI * 2) / 13) * 0.6;\n      ty = Math.sin((frame.time * Math.PI * 2) / 17 + 0.8) * 0.35;\n      const seen = pointer.read();\n      if (!frame.still && seen.inside) {\n        tx = seen.u * 2 - 1;\n        ty = seen.v * 2 - 1;\n      }\n      if (!frame.still) {\n        const box = element.getBoundingClientRect();\n        lift = Math.min(size.height * 0.5, Math.max(-size.height, box.top));\n      }\n    }\n    view.x.target = tx;\n    view.y.target = ty;\n    if (frame.still) {\n      view.x.snap();\n      view.y.snap();\n    } else {\n      view.x.step(frame.delta);\n      view.y.step(frame.delta);\n    }\n    const reach = size.width * REACH * options.intensity;\n    for (const [index, canvas] of canvases.entries()) {\n      if (index === 0) continue;\n      const slide = SLIDE[index - 1] ?? 0;\n      const x = -view.x.value * reach * slide * mirror;\n      const y = -view.y.value * reach * slide * 0.5 + lift * LIFT * options.intensity * slide;\n      canvas.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;\n    }\n  }\n\n  const loop = createLoop(element, {\n    time: options.time,\n    paused: options.paused,\n    speed: options.speed,\n    stillTime: 0,\n    render: draw,\n  });\n\n  const stops = [\n    // The scene fills the padding box, around the text's padding, not the content box.\n    observeSize(element, () => {\n      size = { width: element.clientWidth, height: element.clientHeight };\n      loop.invalidate();\n    }),\n    onThemeChange(() => {\n      colors = readColors(element, COLORS);\n      built = '';\n      loop.invalidate();\n    }),\n  ];\n\n  return {\n    update(next) {\n      const previous = options;\n      options = withDefaults(defaults, next);\n      if (options.seed !== previous.seed || options.intensity !== previous.intensity) {\n        loop.invalidate();\n      }\n      loop.set({ time: options.time, paused: options.paused, speed: options.speed });\n    },\n    destroy() {\n      loop.destroy();\n      pointer.destroy();\n      for (const stop of stops) stop();\n      scene.remove();\n      releaseRoot();\n    },\n  };\n}\n"
+      },
+      {
+        "path": "diorama.component.ts",
+        "source": "pieces/heroes/diorama/angular/diorama.component.ts",
+        "sha256": "5f3813adb861b3c8a5ec91da4ecc05deabc594f79da92b271ea3138d457c7edb",
+        "content": "import {\n  afterNextRender,\n  booleanAttribute,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  DestroyRef,\n  ElementRef,\n  effect,\n  inject,\n  input,\n  ViewEncapsulation,\n} from '@angular/core';\nimport type { PieceInstance } from './runtime/options';\nimport { type DioramaOptions, mount } from './core/diorama';\n\n@Component({\n  selector: 'sb-diorama',\n  template: '<ng-content />',\n  styleUrl: './core/diorama.css',\n  // The stylesheet is already scoped by its sb- class prefix and cascade layer.\n  encapsulation: ViewEncapsulation.None,\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: { class: 'sb-diorama' },\n})\nexport class DioramaComponent {\n  readonly seed = input<number>();\n  readonly time = input<number>();\n  readonly paused = input(false, { transform: booleanAttribute });\n  readonly speed = input<number>();\n  readonly intensity = input<number>();\n\n  private readonly options = computed(() => ({\n    seed: this.seed(),\n    time: this.time(),\n    paused: this.paused(),\n    speed: this.speed(),\n    intensity: this.intensity(),\n  }));\n\n  constructor() {\n    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;\n    let piece: PieceInstance<DioramaOptions> | undefined;\n    // afterNextRender never runs during server rendering, so the piece only mounts in a browser.\n    afterNextRender(() => {\n      piece = mount(host, this.options());\n    });\n    effect(() => {\n      const options = this.options();\n      piece?.update(options);\n    });\n    inject(DestroyRef).onDestroy(() => {\n      piece?.destroy();\n      piece = undefined;\n    });\n  }\n}\n"
+      },
+      {
+        "path": "diorama.element.ts",
+        "source": "pieces/heroes/diorama/vanilla/diorama.element.ts",
+        "sha256": "9e5b4789c649423ca92decc5c2109bb56f1de23c04a69ecdda4511b1184e8120",
+        "content": "import {\n  type AttributeType,\n  observedAttributes,\n  parseAttribute,\n  propName,\n} from './runtime/element';\nimport { defineElement, ElementBase } from './runtime/env';\nimport type { OptionsInput, PieceInstance } from './runtime/options';\nimport { type DioramaOptions, mount } from './core/diorama';\n\nconst types = {\n  seed: 'number',\n  time: 'number',\n  paused: 'boolean',\n  speed: 'number',\n  intensity: 'number',\n} satisfies Record<keyof DioramaOptions, AttributeType>;\n\ntype Key = keyof DioramaOptions;\n\n/** `<sb-diorama>`: the plain HTML version. Set options as attributes or as properties. */\nexport class DioramaElement extends ElementBase {\n  static readonly observedAttributes = observedAttributes(types);\n\n  #options: OptionsInput<DioramaOptions> = {};\n  #piece: PieceInstance<DioramaOptions> | undefined;\n\n  connectedCallback(): void {\n    // A property set before the element was defined hides the setter; move it through the setter.\n    for (const key of Object.keys(types) as Key[]) {\n      if (!Object.hasOwn(this, key)) continue;\n      const value = this[key];\n      Reflect.deleteProperty(this, key);\n      this.#set(key, value);\n    }\n    this.#piece ??= mount(this, this.#options);\n  }\n\n  disconnectedCallback(): void {\n    this.#piece?.destroy();\n    this.#piece = undefined;\n  }\n\n  attributeChangedCallback(name: string, _previous: string | null, value: string | null): void {\n    const key = propName(name) as Key;\n    this.#set(key, parseAttribute(types[key], value));\n  }\n\n  #set(key: Key, value: unknown): void {\n    this.#options = { ...this.#options, [key]: value };\n    this.#piece?.update(this.#options);\n  }\n\n  get seed(): number | undefined {\n    return this.#options.seed;\n  }\n  set seed(value: number | undefined) {\n    this.#set('seed', value);\n  }\n\n  get time(): number | undefined {\n    return this.#options.time;\n  }\n  set time(value: number | undefined) {\n    this.#set('time', value);\n  }\n\n  get paused(): boolean | undefined {\n    return this.#options.paused;\n  }\n  set paused(value: boolean | undefined) {\n    this.#set('paused', value);\n  }\n\n  get speed(): number | undefined {\n    return this.#options.speed;\n  }\n  set speed(value: number | undefined) {\n    this.#set('speed', value);\n  }\n\n  get intensity(): number | undefined {\n    return this.#options.intensity;\n  }\n  set intensity(value: number | undefined) {\n    this.#set('intensity', value);\n  }\n}\n\ndefineElement('sb-diorama', DioramaElement);\n\ndeclare global {\n  interface HTMLElementTagNameMap {\n    'sb-diorama': DioramaElement;\n  }\n}\n"
+      },
+      {
+        "path": "Diorama.svelte",
+        "source": "pieces/heroes/diorama/svelte/Diorama.svelte",
+        "sha256": "74dcea289336467feee54c25fd617a24371c6363ebf02fda5193a3f6817df66c",
+        "content": "<script lang=\"ts\">\nimport type { HTMLAttributes } from 'svelte/elements';\nimport type { PieceInstance } from './runtime/options';\nimport { type DioramaOptions, mount } from './core/diorama';\nimport './core/diorama.css';\n\ninterface Props extends HTMLAttributes<HTMLDivElement> {\n  seed?: number;\n  time?: number;\n  paused?: boolean;\n  speed?: number;\n  intensity?: number;\n}\n\nlet { seed, time, paused, speed, intensity, class: className, children, ...rest }: Props = $props();\n\nlet root: HTMLDivElement;\nlet piece: PieceInstance<DioramaOptions> | undefined;\n\n$effect(() => {\n  const instance = mount(root);\n  piece = instance;\n  return () => {\n    instance.destroy();\n    piece = undefined;\n  };\n});\n\n// Declared after the mount effect, so it runs second and the first frame has these values.\n$effect(() => {\n  piece?.update({ seed, time, paused, speed, intensity });\n});\n</script>\n\n<div {...rest} bind:this={root} class={['sb-diorama', className]}>\n  {@render children?.()}\n</div>\n"
+      },
+      {
+        "path": "Diorama.tsx",
+        "source": "pieces/heroes/diorama/react/Diorama.tsx",
+        "sha256": "4acd0e8fe553a908fab500a8def19db307c5579c6e132376258ba2cc633adb30",
+        "content": "'use client';\n\nimport { type HTMLAttributes, useEffect, useRef } from 'react';\nimport type { PieceInstance } from './runtime/options';\nimport { type DioramaOptions, mount } from './core/diorama';\nimport './core/diorama.css';\n\nexport interface DioramaProps\n  extends Partial<DioramaOptions>,\n    Omit<HTMLAttributes<HTMLDivElement>, keyof DioramaOptions> {}\n\nexport function Diorama({\n  seed,\n  time,\n  paused,\n  speed,\n  intensity,\n  className,\n  children,\n  ...rest\n}: DioramaProps) {\n  const root = useRef<HTMLDivElement>(null);\n  const piece = useRef<PieceInstance<DioramaOptions> | null>(null);\n\n  useEffect(() => {\n    if (!root.current) return;\n    const instance = mount(root.current);\n    piece.current = instance;\n    return () => {\n      instance.destroy();\n      piece.current = null;\n    };\n  }, []);\n\n  // Runs after the mount effect in the same commit, so the first frame already has these values.\n  useEffect(() => {\n    piece.current?.update({ seed, time, paused, speed, intensity });\n  }, [seed, time, paused, speed, intensity]);\n\n  return (\n    <div {...rest} ref={root} className={className ? `sb-diorama ${className}` : 'sb-diorama'}>\n      {children}\n    </div>\n  );\n}\n"
+      },
+      {
+        "path": "Diorama.vue",
+        "source": "pieces/heroes/diorama/vue/Diorama.vue",
+        "sha256": "bd47266e0ab2e3ec013901bda53a519d9ea12fe14fb72e6d26fc69f607b47336",
+        "content": "<script setup lang=\"ts\">\nimport { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';\nimport type { PieceInstance } from './runtime/options';\nimport { type DioramaOptions, mount } from './core/diorama';\nimport './core/diorama.css';\n\nconst props = defineProps<{\n  seed?: number;\n  time?: number;\n  paused?: boolean;\n  speed?: number;\n  intensity?: number;\n}>();\n\nconst root = useTemplateRef<HTMLDivElement>('root');\nlet piece: PieceInstance<DioramaOptions> | undefined;\n\nonMounted(() => {\n  if (root.value) piece = mount(root.value, { ...props });\n});\n\nwatch(\n  () => ({ ...props }),\n  (options) => piece?.update(options),\n);\n\nonBeforeUnmount(() => {\n  piece?.destroy();\n  piece = undefined;\n});\n</script>\n\n<template>\n  <div ref=\"root\" class=\"sb-diorama\"><slot /></div>\n</template>\n"
+      },
+      {
+        "path": "usage.html",
+        "source": "pieces/heroes/diorama/vanilla/usage.html",
+        "sha256": "76b3afd9de56468fa78e1a2917682dce2420141bb514413722a8cd4e9c0819b5",
+        "content": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>Diorama</title>\n    <link rel=\"stylesheet\" href=\"./core/diorama.css\" />\n    <script type=\"module\" src=\"./diorama.element.js\"></script>\n    <style>\n      html {\n        color-scheme: light dark;\n      }\n      body {\n        margin: 0;\n      }\n      sb-diorama {\n        block-size: 100vh;\n      }\n    </style>\n  </head>\n  <body>\n    <sb-diorama seed=\"1\">\n      <h1 class=\"sb-diorama__title\">Walk the long way home</h1>\n      <p class=\"sb-diorama__text\">\n        Thirty-two routes through the hill country, each one walked in every season, with the\n        climbs, the stiles and the last bus back.\n      </p>\n    </sb-diorama>\n  </body>\n</html>\n"
+      }
+    ],
+    "js": [
+      {
+        "path": "core/diorama.css",
+        "source": "pieces/heroes/diorama/core/diorama.css",
+        "sha256": "5a49e20dd5d3de76775607f1288b94af8539b1a91c23a9cf5ff9f2ee185262a0",
+        "content": "@layer swatchbook {\n  /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */\n  :root {\n    --sb-diorama-sky: light-dark(#efe6d4, #161c24);\n    --sb-diorama-sun: light-dark(#e39a70, #ddd2ba);\n    --sb-diorama-far: light-dark(#cdd3c3, #2b3742);\n    --sb-diorama-middle: light-dark(#a9bdaa, #26403b);\n    --sb-diorama-near: light-dark(#7f9984, #1c2f29);\n    --sb-diorama-front: light-dark(#cf9a6c, #4a2a22);\n    --sb-diorama-ink: light-dark(#2a2621, #ece5d6);\n    --sb-diorama-shadow: light-dark(#2e241a8c, #000000b3);\n  }\n\n  .sb-diorama {\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    align-items: flex-start;\n    box-sizing: border-box;\n    inline-size: 100%;\n    block-size: 100%;\n    padding-block: clamp(2rem, 7%, 7rem) 2rem;\n    padding-inline: clamp(1.25rem, 7%, 6.5rem);\n    overflow: hidden;\n    isolation: isolate;\n    container-type: size;\n    background: var(--sb-diorama-sky);\n    color: var(--sb-diorama-ink);\n  }\n\n  .sb-diorama__scene {\n    position: absolute;\n    inset: 0;\n    z-index: -1;\n    overflow: hidden;\n    pointer-events: none;\n  }\n\n  .sb-diorama__sheet {\n    position: absolute;\n    display: block;\n    will-change: transform;\n  }\n\n  .sb-diorama__title {\n    max-inline-size: 13ch;\n    margin: 0;\n    font-size: clamp(2.25rem, 1rem + 5.2cqi, 5rem);\n    font-weight: 600;\n    line-height: 1.02;\n    letter-spacing: -0.015em;\n    text-wrap: balance;\n  }\n\n  .sb-diorama__text {\n    max-inline-size: 34ch;\n    margin: clamp(0.75rem, 2.4cqb, 1.5rem) 0 0;\n    font-size: clamp(1rem, 0.85rem + 0.5cqi, 1.25rem);\n    line-height: 1.5;\n    text-wrap: pretty;\n  }\n}\n"
+      },
+      {
+        "path": "core/diorama.js",
+        "source": "pieces/heroes/diorama/core/diorama.js",
+        "sha256": "d8617d1be4dcdf711b961446b144a10b49e6ef04ca2f3b31de645f86ab723751",
+        "content": "import { noiseSeed } from '../materials/noise.js';\nimport {\n  cutEdgeColor,\n  drawCutFace,\n  fillPaper,\n  paperTexture,\n} from '../materials/paper.js';\nimport { castShadow, drawShadow } from '../materials/shadow.js';\nimport { readColors } from '../runtime/color.js';\nimport { createLoop } from '../runtime/loop.js';\nimport { claimRoot, withDefaults } from '../runtime/options.js';\nimport { trackPointer } from '../runtime/pointer.js';\nimport { createRandom } from '../runtime/random.js';\nimport { observeSize, pixelRatio } from '../runtime/resize.js';\nimport { createSpring } from '../runtime/spring.js';\nimport { onThemeChange } from '../runtime/theme.js';\n\nexport const defaults = {\n  seed: 1,\n  time: undefined,\n  paused: false,\n  speed: 1,\n  intensity: 0.6,\n};\n\nconst ROLES = ['sky', 'sun', 'far', 'middle', 'near', 'front', 'shadow'];\nconst COLORS = ROLES.map((role) => `var(--sb-diorama-${role})`);\n\n/*\n * A low lamp in front of the box and to the inline end, beside the sun: each sheet throws its\n * shadow up and away onto the sheet behind, where it shows as a dark band above the front\n * sheet's crest, which is how layered paper landscapes are lit and photographed.\n */\nconst LIGHT = { direction: -2.1, elevation: 50, size: 30 };\n\n/** Distance of each sheet from the back board, in CSS pixels at a 900 px tall box. */\nconst DEPTH = [5, 18, 32, 50, 72];\n/** How far each sheet slides as the viewpoint moves, the back board being still. */\nconst SLIDE = [0.08, 0.22, 0.45, 0.7, 1];\n/** The most a sheet slides with the pointer, as a share of the width, at full intensity. */\nconst REACH = 0.035;\n/** How far the front sheet rises as the hero scrolls away, as a share of the scroll. */\nconst LIFT = 0.3;\n\nfunction crest(x, base, humps) {\n  let y = base;\n  for (const hump of humps) {\n    const t = (x - hump.center) / hump.width;\n    if (t <= -1 || t >= 1) continue;\n    y -= hump.height * ((1 + Math.cos(Math.PI * t)) / 2) ** hump.peak;\n  }\n  return y;\n}\n\n/** A sheet cut along a crest line, from below the box's edges up to the crest. */\nfunction hillPath(width, bottom, margin, line) {\n  const path = new Path2D();\n  path.moveTo(-margin, bottom);\n  let top = bottom;\n  const step = Math.max(2, width / 360);\n  for (let x = -margin; x <= width + margin + step; x += step) {\n    const y = line(x);\n    top = Math.min(top, y);\n    path.lineTo(x, y);\n  }\n  path.lineTo(width + margin, bottom);\n  path.closePath();\n  return { path, top };\n}\n\n/**\n * Cuts the landscape for a box: the sun on the back board, a far ridge of soft peaks, broad\n * middle hills, a near hill with a stand of trees, and a low bank in front. Every curve is a\n * sum of a few smooth humps placed by the seed, the way a paper artist cuts with long strokes.\n */\nfunction cut(size, random, colors) {\n  const { width: w, height: h } = size;\n  // A tall box gets taller hills, so a phone's landscape fills its lower half.\n  const unit = Math.min(w * 1.3, h);\n  const margin = w * REACH + 8;\n  const bottom = h * (1 + LIFT) + 8;\n  // A tall box keeps the hills in its lower part, so a headline has the sky to itself.\n  const horizon = h * (h > w ? 0.52 : 0.6);\n  const sheets = [];\n\n  const sunX = w * random.range(0.7, 0.8);\n  const sunR = unit * random.range(0.075, 0.09);\n  const sun = new Path2D();\n  sun.arc(sunX, horizon - unit * 0.075, sunR, 0, Math.PI * 2);\n  sheets.push({ path: sun, top: horizon - unit * 0.075 - sunR, color: colors.sun });\n\n  const far = [];\n  const peaks = Math.max(4, Math.round(w / 260));\n  for (let index = 0; index < peaks; index++) {\n    far.push({\n      center: (w * (index + random.range(0.2, 0.8))) / peaks,\n      width: (w / peaks) * random.range(0.8, 1.25),\n      height: unit * random.range(0.04, 0.095),\n      peak: random.range(1.4, 2.2),\n    });\n  }\n  // A dip under the sun lets it sit low without hiding behind a peak.\n  far.push({ center: sunX, width: w * 0.12, height: -unit * 0.035, peak: 1 });\n  sheets.push({\n    ...hillPath(w, bottom, margin, (x) => crest(x, horizon, far)),\n    color: colors.far,\n  });\n\n  const middleBase = horizon + unit * 0.08;\n  const middle = [0, 1, 2].map((index) => ({\n    center: w * (index * 0.45 + random.range(-0.08, 0.12)),\n    width: w * random.range(0.3, 0.42),\n    height: unit * random.range(0.05, 0.085),\n    peak: 1,\n  }));\n  sheets.push({\n    ...hillPath(w, bottom, margin, (x) => crest(x, middleBase, middle)),\n    color: colors.middle,\n  });\n\n  const nearBase = horizon + unit * 0.19;\n  const hillX = w * random.range(0.16, 0.3);\n  const near = [\n    { center: hillX, width: w * 0.42, height: unit * random.range(0.11, 0.14), peak: 1.15 },\n    { center: w * random.range(0.75, 0.95), width: w * 0.3, height: unit * 0.04, peak: 1 },\n  ];\n  const nearLine = (x) => crest(x, nearBase, near);\n  const nearSheet = hillPath(w, bottom, margin, nearLine);\n  // A stand of cypresses on the shoulder of the near hill, tallest nearest the top. Each is a\n  // flame-shaped crown on a short trunk, cut from the same sheet as the hill.\n  const trees = random.int(3, 5);\n  let x = hillX + w * random.range(0.02, 0.05);\n  for (let index = 0; index < trees; index++) {\n    const tall = unit * random.range(0.085, 0.12) * (1 - index * 0.08);\n    const wide = tall * random.range(0.26, 0.32);\n    const foot = nearLine(x) + 3;\n    const base = foot - tall * 0.14;\n    const tip = foot - tall;\n    const half = wide / 2;\n    const path = nearSheet.path;\n    path.moveTo(x - half * 0.16, foot + 2);\n    path.lineTo(x - half * 0.16, base);\n    path.bezierCurveTo(\n      x - half * 1.25,\n      base - tall * 0.08,\n      x - half * 1.05,\n      tip + tall * 0.45,\n      x,\n      tip,\n    );\n    path.bezierCurveTo(\n      x + half * 1.05,\n      tip + tall * 0.45,\n      x + half * 1.25,\n      base - tall * 0.08,\n      x + half * 0.16,\n      base,\n    );\n    path.lineTo(x + half * 0.16, foot + 2);\n    path.closePath();\n    nearSheet.top = Math.min(nearSheet.top, tip);\n    x += wide * random.range(1.15, 1.7);\n  }\n  // A footpath winds up the near hill to the trees, wide where it is close and fine at the\n  // top, cut from a paler stock and glued onto the hill.\n  const endX = hillX - w * 0.01;\n  const endY = nearLine(endX) + 2;\n  const startX = hillX + w * random.range(0.2, 0.28);\n  const controls = [\n    [startX, h + 10],\n    [startX + w * 0.1, h * 0.84],\n    [endX - w * 0.12, endY + unit * 0.1],\n    [endX, endY],\n  ];\n  const left = [];\n  const right = [];\n  for (let step = 0; step <= 48; step++) {\n    const t = step / 48;\n    const u = 1 - t;\n    const weights = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];\n    const slopes = [-3 * u * u, 3 * u * u - 6 * u * t, 6 * u * t - 3 * t * t, 3 * t * t];\n    let px = 0;\n    let py = 0;\n    let dx = 0;\n    let dy = 0;\n    controls.forEach(([cx, cy], index) => {\n      px += cx * (weights[index] ?? 0);\n      py += cy * (weights[index] ?? 0);\n      dx += cx * (slopes[index] ?? 0);\n      dy += cy * (slopes[index] ?? 0);\n    });\n    const length = Math.hypot(dx, dy) || 1;\n    const half = (unit * (0.045 * (1 - t) ** 1.6 + 0.003)) / 2;\n    left.push([px - (dy / length) * half, py + (dx / length) * half]);\n    right.push([px + (dy / length) * half, py - (dx / length) * half]);\n  }\n  const inlay = new Path2D();\n  for (const [index, [px, py]] of [...left, ...right.reverse()].entries()) {\n    if (index === 0) inlay.moveTo(px, py);\n    else inlay.lineTo(px, py);\n  }\n  inlay.closePath();\n  sheets.push({ ...nearSheet, color: colors.near, inlay });\n\n  const frontBase = h * 0.97;\n  const front = [\n    { center: w * random.range(0.82, 0.98), width: w * 0.55, height: unit * 0.17, peak: 1 },\n    { center: w * random.range(0.05, 0.25), width: w * 0.3, height: unit * 0.035, peak: 1 },\n  ];\n  sheets.push({\n    ...hillPath(w, bottom, margin, (x) => crest(x, frontBase, front)),\n    color: colors.front,\n  });\n  return sheets;\n}\n\nconst lightness = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;\n\nconst mix = (a, b, t) => [\n  a[0] + (b[0] - a[0]) * t,\n  a[1] + (b[1] - a[1]) * t,\n  a[2] + (b[2] - a[2]) * t,\n  1,\n];\n\nexport function mount(element, input = {}) {\n  let options = withDefaults(defaults, input);\n  const releaseRoot = claimRoot(element, 'sb-diorama');\n  const scene = document.createElement('div');\n  scene.className = 'sb-diorama__scene';\n  scene.setAttribute('aria-hidden', 'true');\n  element.prepend(scene);\n  let size = { width: element.clientWidth, height: element.clientHeight };\n  let colors = readColors(element, COLORS);\n  let canvases = [];\n  let built = '';\n  let mirror = 1;\n  const pointer = trackPointer(element);\n  // One viewpoint for the whole box: the sheets are fixed in it, so they move as one.\n  const view = {\n    x: createSpring(0, { stiffness: 38, damping: 13 }),\n    y: createSpring(0, { stiffness: 38, damping: 13 }),\n  };\n\n  /**\n   * Draws every sheet once, on its own canvas, with the shadows of the sheets in front of it\n   * already on it. A shadow is fixed to the sheet it falls on, so when the viewpoint moves the\n   * sheets slide over each other and each shadow stays where the light put it.\n   */\n  function build(quality) {\n    const ratio = pixelRatio(2) * quality;\n    const key = `${size.width}x${size.height}@${ratio}/${options.seed}/${colors.join()}`;\n    if (key === built || size.width < 1 || size.height < 1) return;\n    built = key;\n    // The landscape turns round with the text, so the sun stays across from it. This is set\n    // here rather than with :dir() in the stylesheet, which some CSS minifiers rewrite.\n    mirror = getComputedStyle(element).direction === 'rtl' ? -1 : 1;\n    scene.style.scale = mirror < 0 ? '-1 1' : '';\n    const named = Object.fromEntries(\n      ROLES.map((role, index) => [role, colors[index] ?? [0, 0, 0, 1]]),\n    );\n    const random = createRandom(options.seed);\n    const dark = lightness(named.sky) < 0.3;\n    const texture = paperTexture({\n      seed: noiseSeed(random),\n      random: random.fork(),\n      ratio,\n      lightFibers: dark ? 0.7 : 0.35,\n      strength: dark ? 0.75 : 1,\n    });\n    const sheets = cut(size, random, named);\n    const scale = Math.min(size.width, size.height) / 900;\n    const depth = DEPTH.map((value) => value * Math.max(0.55, scale));\n    const board = {\n      path: new Path2D(),\n      top: 0,\n      color: named.sky,\n    };\n    board.path.rect(0, 0, size.width, size.height);\n    const all = [board, ...sheets];\n    for (const canvas of canvases) canvas.remove();\n    canvases = all.map((sheet, index) => {\n      const z = index === 0 ? 0 : (depth[index - 1] ?? 0);\n      const margin = index === 0 ? 0 : size.width * REACH + 8;\n      const pad = index === 0 ? 0 : 3;\n      const left = -margin;\n      const top = Math.max(-margin, sheet.top - pad);\n      const width = size.width + margin * 2;\n      const height = index === 0 ? size.height : size.height * (1 + LIFT) + 8 - top;\n      const canvas = document.createElement('canvas');\n      canvas.className = 'sb-diorama__sheet';\n      canvas.width = Math.ceil(width * ratio);\n      canvas.height = Math.ceil(height * ratio);\n      canvas.style.left = `${left}px`;\n      canvas.style.top = `${top}px`;\n      canvas.style.width = `${canvas.width / ratio}px`;\n      canvas.style.height = `${canvas.height / ratio}px`;\n      const context = canvas.getContext('2d');\n      if (!context) return canvas;\n      context.setTransform(ratio, 0, 0, ratio, -left * ratio, -top * ratio);\n      const offset = [index * 97, index * 61];\n      if (index === 0) {\n        fillPaper(context, sheet.path, sheet.color, texture, ratio, offset);\n      } else {\n        drawCutFace(context, sheet.path, {\n          face: sheet.color,\n          // A cut edge shows the sheet's core: pale on dyed black board, a lighter tint of the\n          // stock on light card.\n          edge: dark\n            ? cutEdgeColor(sheet.color, named.shadow)\n            : mix(sheet.color, [1, 0.98, 0.94, 1], 0.16),\n          thickness: 1.4,\n          texture,\n          ratio,\n          light: LIGHT,\n          offset,\n        });\n      }\n      if (sheet.inlay) {\n        const strip = dark ? mix(named.near, named.sun, 0.2) : mix(named.sky, named.front, 0.35);\n        drawShadow(context, sheet.inlay, castShadow(1.5, LIGHT), named.shadow);\n        drawCutFace(context, sheet.inlay, {\n          face: strip,\n          edge: dark ? cutEdgeColor(strip, named.shadow) : mix(strip, [1, 0.98, 0.94, 1], 0.2),\n          thickness: 0.8,\n          texture,\n          ratio,\n          light: LIGHT,\n          offset: [31, 17],\n        });\n      }\n      // Each sheet in front throws its shadow here, softer and wider the further away it is.\n      // Only the next two count: anything further is hidden behind them.\n      context.save();\n      context.clip(sheet.path);\n      for (let caster = index + 1; caster <= Math.min(all.length - 1, index + 2); caster++) {\n        const other = all[caster];\n        const gap = (depth[caster - 1] ?? 0) - z;\n        drawShadow(context, other.path, castShadow(gap, LIGHT), named.shadow);\n      }\n      context.restore();\n      scene.append(canvas);\n      return canvas;\n    });\n  }\n\n  function draw(frame) {\n    build(frame.quality);\n    let tx = 0;\n    let ty = 0;\n    let lift = 0;\n    if (!frame.reducedMotion) {\n      // Before a pointer is seen, the viewpoint sways slowly, so a phone still shows depth.\n      tx = Math.sin((frame.time * Math.PI * 2) / 13) * 0.6;\n      ty = Math.sin((frame.time * Math.PI * 2) / 17 + 0.8) * 0.35;\n      const seen = pointer.read();\n      if (!frame.still && seen.inside) {\n        tx = seen.u * 2 - 1;\n        ty = seen.v * 2 - 1;\n      }\n      if (!frame.still) {\n        const box = element.getBoundingClientRect();\n        lift = Math.min(size.height * 0.5, Math.max(-size.height, box.top));\n      }\n    }\n    view.x.target = tx;\n    view.y.target = ty;\n    if (frame.still) {\n      view.x.snap();\n      view.y.snap();\n    } else {\n      view.x.step(frame.delta);\n      view.y.step(frame.delta);\n    }\n    const reach = size.width * REACH * options.intensity;\n    for (const [index, canvas] of canvases.entries()) {\n      if (index === 0) continue;\n      const slide = SLIDE[index - 1] ?? 0;\n      const x = -view.x.value * reach * slide * mirror;\n      const y = -view.y.value * reach * slide * 0.5 + lift * LIFT * options.intensity * slide;\n      canvas.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;\n    }\n  }\n\n  const loop = createLoop(element, {\n    time: options.time,\n    paused: options.paused,\n    speed: options.speed,\n    stillTime: 0,\n    render: draw,\n  });\n\n  const stops = [\n    // The scene fills the padding box, around the text's padding, not the content box.\n    observeSize(element, () => {\n      size = { width: element.clientWidth, height: element.clientHeight };\n      loop.invalidate();\n    }),\n    onThemeChange(() => {\n      colors = readColors(element, COLORS);\n      built = '';\n      loop.invalidate();\n    }),\n  ];\n\n  return {\n    update(next) {\n      const previous = options;\n      options = withDefaults(defaults, next);\n      if (options.seed !== previous.seed || options.intensity !== previous.intensity) {\n        loop.invalidate();\n      }\n      loop.set({ time: options.time, paused: options.paused, speed: options.speed });\n    },\n    destroy() {\n      loop.destroy();\n      pointer.destroy();\n      for (const stop of stops) stop();\n      scene.remove();\n      releaseRoot();\n    },\n  };\n}\n"
+      },
+      {
+        "path": "diorama.element.js",
+        "source": "pieces/heroes/diorama/vanilla/diorama.element.js",
+        "sha256": "e156df397e1912cadffe38142161c223f293e341332b3f0f73abafbee8746c64",
+        "content": "import {\n  observedAttributes,\n  parseAttribute,\n  propName,\n} from './runtime/element.js';\nimport { defineElement, ElementBase } from './runtime/env.js';\nimport { mount } from './core/diorama.js';\n\nconst types = {\n  seed: 'number',\n  time: 'number',\n  paused: 'boolean',\n  speed: 'number',\n  intensity: 'number',\n};\n\n/** `<sb-diorama>`: the plain HTML version. Set options as attributes or as properties. */\nexport class DioramaElement extends ElementBase {\n  static observedAttributes = observedAttributes(types);\n\n  #options = {};\n  #piece;\n\n  connectedCallback() {\n    // A property set before the element was defined hides the setter; move it through the setter.\n    for (const key of Object.keys(types)) {\n      if (!Object.hasOwn(this, key)) continue;\n      const value = this[key];\n      Reflect.deleteProperty(this, key);\n      this.#set(key, value);\n    }\n    this.#piece ??= mount(this, this.#options);\n  }\n\n  disconnectedCallback() {\n    this.#piece?.destroy();\n    this.#piece = undefined;\n  }\n\n  attributeChangedCallback(name, _previous, value) {\n    const key = propName(name);\n    this.#set(key, parseAttribute(types[key], value));\n  }\n\n  #set(key, value) {\n    this.#options = { ...this.#options, [key]: value };\n    this.#piece?.update(this.#options);\n  }\n\n  get seed() {\n    return this.#options.seed;\n  }\n  set seed(value) {\n    this.#set('seed', value);\n  }\n\n  get time() {\n    return this.#options.time;\n  }\n  set time(value) {\n    this.#set('time', value);\n  }\n\n  get paused() {\n    return this.#options.paused;\n  }\n  set paused(value) {\n    this.#set('paused', value);\n  }\n\n  get speed() {\n    return this.#options.speed;\n  }\n  set speed(value) {\n    this.#set('speed', value);\n  }\n\n  get intensity() {\n    return this.#options.intensity;\n  }\n  set intensity(value) {\n    this.#set('intensity', value);\n  }\n}\n\ndefineElement('sb-diorama', DioramaElement);\n"
+      },
+      {
+        "path": "Diorama.jsx",
+        "source": "pieces/heroes/diorama/react/Diorama.jsx",
+        "sha256": "06c1c15b4fc773eeefd0fdf243dd7806e9b4253da1e12f04f15fd5559c7c9ca6",
+        "content": "'use client';\n\nimport { useEffect, useRef } from 'react';\nimport { mount } from './core/diorama.js';\nimport './core/diorama.css';\n\nexport function Diorama({ seed, time, paused, speed, intensity, className, children, ...rest }) {\n  const root = useRef(null);\n  const piece = useRef(null);\n\n  useEffect(() => {\n    if (!root.current) return;\n    const instance = mount(root.current);\n    piece.current = instance;\n    return () => {\n      instance.destroy();\n      piece.current = null;\n    };\n  }, []);\n\n  // Runs after the mount effect in the same commit, so the first frame already has these values.\n  useEffect(() => {\n    piece.current?.update({ seed, time, paused, speed, intensity });\n  }, [seed, time, paused, speed, intensity]);\n\n  return (\n    <div {...rest} ref={root} className={className ? `sb-diorama ${className}` : 'sb-diorama'}>\n      {children}\n    </div>\n  );\n}\n"
+      },
+      {
+        "path": "Diorama.svelte",
+        "source": "pieces/heroes/diorama/svelte/Diorama.svelte",
+        "sha256": "c21f428c054d72762b33e312f2585adcec940169472c735afbc60d7d169378b1",
+        "content": "<script>\nimport { mount } from './core/diorama.js';\nimport './core/diorama.css';\n\nlet { seed, time, paused, speed, intensity, class: className, children, ...rest } = $props();\n\nlet root;\nlet piece;\n\n$effect(() => {\n  const instance = mount(root);\n  piece = instance;\n  return () => {\n    instance.destroy();\n    piece = undefined;\n  };\n});\n\n// Declared after the mount effect, so it runs second and the first frame has these values.\n$effect(() => {\n  piece?.update({ seed, time, paused, speed, intensity });\n});\n</script>\n\n<div {...rest} bind:this={root} class={['sb-diorama', className]}>\n  {@render children?.()}\n</div>\n"
+      },
+      {
+        "path": "Diorama.vue",
+        "source": "pieces/heroes/diorama/vue/Diorama.vue",
+        "sha256": "4a8a0fe55f4b8d056a162e6171b049889ca5e5ac4ea2f7c6d6419dbf8b2bdf68",
+        "content": "<script setup>\nimport { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';\nimport { mount } from './core/diorama.js';\nimport './core/diorama.css';\n\nconst props = defineProps({\n  seed: Number,\n  time: Number,\n  paused: Boolean,\n  speed: Number,\n  intensity: Number,\n});\n\nconst root = useTemplateRef('root');\nlet piece;\n\nonMounted(() => {\n  if (root.value) piece = mount(root.value, { ...props });\n});\n\nwatch(\n  () => ({ ...props }),\n  (options) => piece?.update(options),\n);\n\nonBeforeUnmount(() => {\n  piece?.destroy();\n  piece = undefined;\n});\n</script>\n\n<template>\n  <div ref=\"root\" class=\"sb-diorama\"><slot /></div>\n</template>\n"
+      },
+      {
+        "path": "usage.html",
+        "source": "pieces/heroes/diorama/vanilla/usage.html",
+        "sha256": "76b3afd9de56468fa78e1a2917682dce2420141bb514413722a8cd4e9c0819b5",
+        "content": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>Diorama</title>\n    <link rel=\"stylesheet\" href=\"./core/diorama.css\" />\n    <script type=\"module\" src=\"./diorama.element.js\"></script>\n    <style>\n      html {\n        color-scheme: light dark;\n      }\n      body {\n        margin: 0;\n      }\n      sb-diorama {\n        block-size: 100vh;\n      }\n    </style>\n  </head>\n  <body>\n    <sb-diorama seed=\"1\">\n      <h1 class=\"sb-diorama__title\">Walk the long way home</h1>\n      <p class=\"sb-diorama__text\">\n        Thirty-two routes through the hill country, each one walked in every season, with the\n        climbs, the stiles and the last bus back.\n      </p>\n    </sb-diorama>\n  </body>\n</html>\n"
+      }
+    ]
+  }
+}

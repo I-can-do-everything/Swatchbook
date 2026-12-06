@@ -1,0 +1,130 @@
+{
+  "$schema": "../../../schema/piece.schema.json",
+  "name": "Diorama",
+  "slug": "diorama",
+  "category": "heroes",
+  "material": "paper",
+  "description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+  "added": "1.0.0",
+  "animated": true,
+  "template": "effect",
+  "stage": "fill",
+  "props": [
+    {
+      "name": "seed",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 9999,
+      "step": 1,
+      "description": "Seed for every random choice. The same seed always draws the same picture."
+    },
+    {
+      "name": "time",
+      "type": "number",
+      "optional": true,
+      "min": 0,
+      "max": 60,
+      "step": 0.1,
+      "unit": "s",
+      "description": "A fixed time in seconds. When set, the piece draws that frame and does not animate."
+    },
+    {
+      "name": "paused",
+      "type": "boolean",
+      "default": false,
+      "description": "Stops the animation on the current frame."
+    },
+    {
+      "name": "speed",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.05,
+      "description": "How fast the slow sway runs before a pointer is seen. 1 is the designed speed."
+    },
+    {
+      "name": "intensity",
+      "type": "number",
+      "default": 0.6,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "description": "How far the sheets slide apart with the pointer and the scroll. 0 holds them still."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "The headline and text of the hero. Give the headline the class sb-diorama__title and the paragraph sb-diorama__text for the designed type sizes, or style your own."
+    }
+  ],
+  "cssVars": [
+    {
+      "name": "--sb-diorama-sky",
+      "light": "#efe6d4",
+      "dark": "#161c24",
+      "description": "The back board: a warm evening sky, or ink-blue board at night. It is also the background of the text."
+    },
+    {
+      "name": "--sb-diorama-sun",
+      "light": "#e39a70",
+      "dark": "#ddd2ba",
+      "description": "The disc cut for the sun, or for the moon on dark board."
+    },
+    {
+      "name": "--sb-diorama-far",
+      "light": "#cdd3c3",
+      "dark": "#2b3742",
+      "description": "The far ridge, the palest sheet in daylight."
+    },
+    {
+      "name": "--sb-diorama-middle",
+      "light": "#a9bdaa",
+      "dark": "#26403b",
+      "description": "The middle hills."
+    },
+    {
+      "name": "--sb-diorama-near",
+      "light": "#7f9984",
+      "dark": "#1c2f29",
+      "description": "The near hill and its trees."
+    },
+    {
+      "name": "--sb-diorama-front",
+      "light": "#cf9a6c",
+      "dark": "#4a2a22",
+      "description": "The low bank in front."
+    },
+    {
+      "name": "--sb-diorama-ink",
+      "light": "#2a2621",
+      "dark": "#ece5d6",
+      "description": "The color of the text placed in the piece."
+    },
+    {
+      "name": "--sb-diorama-shadow",
+      "light": "#2e241a8c",
+      "dark": "#000000b3",
+      "description": "The cast shadows, with the darkest alpha they reach."
+    }
+  ],
+  "example": {
+    "props": {},
+    "children": "<h1 class=\"sb-diorama__title\">Walk the long way home</h1><p class=\"sb-diorama__text\">Thirty-two routes through the hill country, each one walked in every season, with the climbs, the stiles and the last bus back.</p>"
+  },
+  "screenshot": {
+    "seed": 1,
+    "time": 2
+  },
+  "accessibility": {
+    "role": "decorative",
+    "notes": "The paper scene is hidden from assistive technology and never takes focus. The headline and text passed in are ordinary content, read in order and kept above the scene. The text sits on the sky sheet, and the default ink has a contrast of 12.1:1 on it in the light theme and 13.7:1 in the dark, and at least 4.8:1 on every sheet should a long headline reach the hills. In right-to-left pages the landscape is mirrored so the sun stays across from the text. Under reduced motion the sheets rest in their composed positions and do not follow the pointer or the scroll."
+  },
+  "performance": {
+    "notes": "Each sheet is drawn once, with the shadows that fall on it, onto its own canvas; after that a frame only moves the five canvases with transforms, which the compositor does. The sheets are drawn again only when the size, theme, seed or pixel ratio changes.",
+    "coreBytes": 8298,
+    "frameMs": 16.7
+  }
+}

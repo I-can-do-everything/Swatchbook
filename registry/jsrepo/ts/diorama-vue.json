@@ -1,0 +1,64 @@
+{
+	"name": "diorama-vue",
+	"title": "Diorama (vue)",
+	"description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "<script setup lang=\"ts\">\nimport { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';\nimport type { PieceInstance } from '../../../../shared/runtime/options';\nimport { type DioramaOptions, mount } from '../core/diorama';\nimport '../core/diorama.css';\n\nconst props = defineProps<{\n  seed?: number;\n  time?: number;\n  paused?: boolean;\n  speed?: number;\n  intensity?: number;\n}>();\n\nconst root = useTemplateRef<HTMLDivElement>('root');\nlet piece: PieceInstance<DioramaOptions> | undefined;\n\nonMounted(() => {\n  if (root.value) piece = mount(root.value, { ...props });\n});\n\nwatch(\n  () => ({ ...props }),\n  (options) => piece?.update(options),\n);\n\nonBeforeUnmount(() => {\n  piece?.destroy();\n  piece = undefined;\n});\n</script>\n\n<template>\n  <div ref=\"root\" class=\"sb-diorama\"><slot /></div>\n</template>\n",
+			"path": "Diorama.vue",
+			"_imports_": [
+				{
+					"import": "../../../../shared/runtime/options",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/options.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/diorama",
+					"item": "diorama-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/diorama.css"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/diorama.css",
+					"item": "diorama-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/diorama.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"runtime",
+		"diorama-core"
+	],
+	"dependencies": [
+		{
+			"ecosystem": "js",
+			"name": "vue",
+			"version": "^3.5.0"
+		}
+	],
+	"devDependencies": [],
+	"categories": [
+		"heroes",
+		"paper",
+		"vue"
+	]
+}

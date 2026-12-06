@@ -31,5 +31,46 @@
   ],
   "installDir": "src/swatchbook",
   "shared": "shared.json",
-  "pieces": []
+  "pieces": [
+    {
+      "id": "heroes/diorama",
+      "slug": "diorama",
+      "name": "Diorama",
+      "category": "heroes",
+      "material": "paper",
+      "description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+      "added": "1.0.0",
+      "animated": true,
+      "template": "effect",
+      "role": "decorative",
+      "peerDependencies": {},
+      "screenshots": {
+        "light": "pieces/heroes/diorama/screenshot-light.webp",
+        "dark": "pieces/heroes/diorama/screenshot-dark.webp"
+      },
+      "frameworks": {
+        "react": [
+          "ts",
+          "js"
+        ],
+        "vue": [
+          "ts",
+          "js"
+        ],
+        "svelte": [
+          "ts",
+          "js"
+        ],
+        "angular": [
+          "ts"
+        ],
+        "vanilla": [
+          "ts",
+          "js"
+        ]
+      },
+      "coreBytes": 8298,
+      "file": "pieces/diorama.json"
+    }
+  ]
 }

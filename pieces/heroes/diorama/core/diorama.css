@@ -1,0 +1,62 @@
+@layer swatchbook {
+  /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */
+  :root {
+    --sb-diorama-sky: light-dark(#efe6d4, #161c24);
+    --sb-diorama-sun: light-dark(#e39a70, #ddd2ba);
+    --sb-diorama-far: light-dark(#cdd3c3, #2b3742);
+    --sb-diorama-middle: light-dark(#a9bdaa, #26403b);
+    --sb-diorama-near: light-dark(#7f9984, #1c2f29);
+    --sb-diorama-front: light-dark(#cf9a6c, #4a2a22);
+    --sb-diorama-ink: light-dark(#2a2621, #ece5d6);
+    --sb-diorama-shadow: light-dark(#2e241a8c, #000000b3);
+  }
+
+  .sb-diorama {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    padding-block: clamp(2rem, 7%, 7rem) 2rem;
+    padding-inline: clamp(1.25rem, 7%, 6.5rem);
+    overflow: hidden;
+    isolation: isolate;
+    container-type: size;
+    background: var(--sb-diorama-sky);
+    color: var(--sb-diorama-ink);
+  }
+
+  .sb-diorama__scene {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .sb-diorama__sheet {
+    position: absolute;
+    display: block;
+    will-change: transform;
+  }
+
+  .sb-diorama__title {
+    max-inline-size: 13ch;
+    margin: 0;
+    font-size: clamp(2.25rem, 1rem + 5.2cqi, 5rem);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .sb-diorama__text {
+    max-inline-size: 34ch;
+    margin: clamp(0.75rem, 2.4cqb, 1.5rem) 0 0;
+    font-size: clamp(1rem, 0.85rem + 0.5cqi, 1.25rem);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+}

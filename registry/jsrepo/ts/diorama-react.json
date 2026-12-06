@@ -1,0 +1,64 @@
+{
+	"name": "diorama-react",
+	"title": "Diorama (react)",
+	"description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "'use client';\n\nimport { type HTMLAttributes, useEffect, useRef } from 'react';\nimport type { PieceInstance } from '../../../../shared/runtime/options';\nimport { type DioramaOptions, mount } from '../core/diorama';\nimport '../core/diorama.css';\n\nexport interface DioramaProps\n  extends Partial<DioramaOptions>,\n    Omit<HTMLAttributes<HTMLDivElement>, keyof DioramaOptions> {}\n\nexport function Diorama({\n  seed,\n  time,\n  paused,\n  speed,\n  intensity,\n  className,\n  children,\n  ...rest\n}: DioramaProps) {\n  const root = useRef<HTMLDivElement>(null);\n  const piece = useRef<PieceInstance<DioramaOptions> | null>(null);\n\n  useEffect(() => {\n    if (!root.current) return;\n    const instance = mount(root.current);\n    piece.current = instance;\n    return () => {\n      instance.destroy();\n      piece.current = null;\n    };\n  }, []);\n\n  // Runs after the mount effect in the same commit, so the first frame already has these values.\n  useEffect(() => {\n    piece.current?.update({ seed, time, paused, speed, intensity });\n  }, [seed, time, paused, speed, intensity]);\n\n  return (\n    <div {...rest} ref={root} className={className ? `sb-diorama ${className}` : 'sb-diorama'}>\n      {children}\n    </div>\n  );\n}\n",
+			"path": "Diorama.tsx",
+			"_imports_": [
+				{
+					"import": "../../../../shared/runtime/options",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/options.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/diorama",
+					"item": "diorama-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/diorama.css"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/diorama.css",
+					"item": "diorama-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/diorama.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"runtime",
+		"diorama-core"
+	],
+	"dependencies": [
+		{
+			"ecosystem": "js",
+			"name": "react",
+			"version": "^19.0.0"
+		}
+	],
+	"devDependencies": [],
+	"categories": [
+		"heroes",
+		"paper",
+		"react"
+	]
+}

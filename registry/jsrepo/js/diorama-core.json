@@ -1,0 +1,135 @@
+{
+	"name": "diorama-core",
+	"title": "Diorama core",
+	"description": "The framework-free core of Diorama, used by every framework version.",
+	"type": "swatchbook",
+	"add": "when-needed",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "@layer swatchbook {\n  /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */\n  :root {\n    --sb-diorama-sky: light-dark(#efe6d4, #161c24);\n    --sb-diorama-sun: light-dark(#e39a70, #ddd2ba);\n    --sb-diorama-far: light-dark(#cdd3c3, #2b3742);\n    --sb-diorama-middle: light-dark(#a9bdaa, #26403b);\n    --sb-diorama-near: light-dark(#7f9984, #1c2f29);\n    --sb-diorama-front: light-dark(#cf9a6c, #4a2a22);\n    --sb-diorama-ink: light-dark(#2a2621, #ece5d6);\n    --sb-diorama-shadow: light-dark(#2e241a8c, #000000b3);\n  }\n\n  .sb-diorama {\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    align-items: flex-start;\n    box-sizing: border-box;\n    inline-size: 100%;\n    block-size: 100%;\n    padding-block: clamp(2rem, 7%, 7rem) 2rem;\n    padding-inline: clamp(1.25rem, 7%, 6.5rem);\n    overflow: hidden;\n    isolation: isolate;\n    container-type: size;\n    background: var(--sb-diorama-sky);\n    color: var(--sb-diorama-ink);\n  }\n\n  .sb-diorama__scene {\n    position: absolute;\n    inset: 0;\n    z-index: -1;\n    overflow: hidden;\n    pointer-events: none;\n  }\n\n  .sb-diorama__sheet {\n    position: absolute;\n    display: block;\n    will-change: transform;\n  }\n\n  .sb-diorama__title {\n    max-inline-size: 13ch;\n    margin: 0;\n    font-size: clamp(2.25rem, 1rem + 5.2cqi, 5rem);\n    font-weight: 600;\n    line-height: 1.02;\n    letter-spacing: -0.015em;\n    text-wrap: balance;\n  }\n\n  .sb-diorama__text {\n    max-inline-size: 34ch;\n    margin: clamp(0.75rem, 2.4cqb, 1.5rem) 0 0;\n    font-size: clamp(1rem, 0.85rem + 0.5cqi, 1.25rem);\n    line-height: 1.5;\n    text-wrap: pretty;\n  }\n}\n",
+			"path": "core/diorama.css",
+			"_imports_": [],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		},
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "import { noiseSeed } from '../../../../shared/materials/noise.js';\nimport {\n  cutEdgeColor,\n  drawCutFace,\n  fillPaper,\n  paperTexture,\n} from '../../../../shared/materials/paper.js';\nimport { castShadow, drawShadow } from '../../../../shared/materials/shadow.js';\nimport { readColors } from '../../../../shared/runtime/color.js';\nimport { createLoop } from '../../../../shared/runtime/loop.js';\nimport { claimRoot, withDefaults } from '../../../../shared/runtime/options.js';\nimport { trackPointer } from '../../../../shared/runtime/pointer.js';\nimport { createRandom } from '../../../../shared/runtime/random.js';\nimport { observeSize, pixelRatio } from '../../../../shared/runtime/resize.js';\nimport { createSpring } from '../../../../shared/runtime/spring.js';\nimport { onThemeChange } from '../../../../shared/runtime/theme.js';\n\nexport const defaults = {\n  seed: 1,\n  time: undefined,\n  paused: false,\n  speed: 1,\n  intensity: 0.6,\n};\n\nconst ROLES = ['sky', 'sun', 'far', 'middle', 'near', 'front', 'shadow'];\nconst COLORS = ROLES.map((role) => `var(--sb-diorama-${role})`);\n\n/*\n * A low lamp in front of the box and to the inline end, beside the sun: each sheet throws its\n * shadow up and away onto the sheet behind, where it shows as a dark band above the front\n * sheet's crest, which is how layered paper landscapes are lit and photographed.\n */\nconst LIGHT = { direction: -2.1, elevation: 50, size: 30 };\n\n/** Distance of each sheet from the back board, in CSS pixels at a 900 px tall box. */\nconst DEPTH = [5, 18, 32, 50, 72];\n/** How far each sheet slides as the viewpoint moves, the back board being still. */\nconst SLIDE = [0.08, 0.22, 0.45, 0.7, 1];\n/** The most a sheet slides with the pointer, as a share of the width, at full intensity. */\nconst REACH = 0.035;\n/** How far the front sheet rises as the hero scrolls away, as a share of the scroll. */\nconst LIFT = 0.3;\n\nfunction crest(x, base, humps) {\n  let y = base;\n  for (const hump of humps) {\n    const t = (x - hump.center) / hump.width;\n    if (t <= -1 || t >= 1) continue;\n    y -= hump.height * ((1 + Math.cos(Math.PI * t)) / 2) ** hump.peak;\n  }\n  return y;\n}\n\n/** A sheet cut along a crest line, from below the box's edges up to the crest. */\nfunction hillPath(width, bottom, margin, line) {\n  const path = new Path2D();\n  path.moveTo(-margin, bottom);\n  let top = bottom;\n  const step = Math.max(2, width / 360);\n  for (let x = -margin; x <= width + margin + step; x += step) {\n    const y = line(x);\n    top = Math.min(top, y);\n    path.lineTo(x, y);\n  }\n  path.lineTo(width + margin, bottom);\n  path.closePath();\n  return { path, top };\n}\n\n/**\n * Cuts the landscape for a box: the sun on the back board, a far ridge of soft peaks, broad\n * middle hills, a near hill with a stand of trees, and a low bank in front. Every curve is a\n * sum of a few smooth humps placed by the seed, the way a paper artist cuts with long strokes.\n */\nfunction cut(size, random, colors) {\n  const { width: w, height: h } = size;\n  // A tall box gets taller hills, so a phone's landscape fills its lower half.\n  const unit = Math.min(w * 1.3, h);\n  const margin = w * REACH + 8;\n  const bottom = h * (1 + LIFT) + 8;\n  // A tall box keeps the hills in its lower part, so a headline has the sky to itself.\n  const horizon = h * (h > w ? 0.52 : 0.6);\n  const sheets = [];\n\n  const sunX = w * random.range(0.7, 0.8);\n  const sunR = unit * random.range(0.075, 0.09);\n  const sun = new Path2D();\n  sun.arc(sunX, horizon - unit * 0.075, sunR, 0, Math.PI * 2);\n  sheets.push({ path: sun, top: horizon - unit * 0.075 - sunR, color: colors.sun });\n\n  const far = [];\n  const peaks = Math.max(4, Math.round(w / 260));\n  for (let index = 0; index < peaks; index++) {\n    far.push({\n      center: (w * (index + random.range(0.2, 0.8))) / peaks,\n      width: (w / peaks) * random.range(0.8, 1.25),\n      height: unit * random.range(0.04, 0.095),\n      peak: random.range(1.4, 2.2),\n    });\n  }\n  // A dip under the sun lets it sit low without hiding behind a peak.\n  far.push({ center: sunX, width: w * 0.12, height: -unit * 0.035, peak: 1 });\n  sheets.push({\n    ...hillPath(w, bottom, margin, (x) => crest(x, horizon, far)),\n    color: colors.far,\n  });\n\n  const middleBase = horizon + unit * 0.08;\n  const middle = [0, 1, 2].map((index) => ({\n    center: w * (index * 0.45 + random.range(-0.08, 0.12)),\n    width: w * random.range(0.3, 0.42),\n    height: unit * random.range(0.05, 0.085),\n    peak: 1,\n  }));\n  sheets.push({\n    ...hillPath(w, bottom, margin, (x) => crest(x, middleBase, middle)),\n    color: colors.middle,\n  });\n\n  const nearBase = horizon + unit * 0.19;\n  const hillX = w * random.range(0.16, 0.3);\n  const near = [\n    { center: hillX, width: w * 0.42, height: unit * random.range(0.11, 0.14), peak: 1.15 },\n    { center: w * random.range(0.75, 0.95), width: w * 0.3, height: unit * 0.04, peak: 1 },\n  ];\n  const nearLine = (x) => crest(x, nearBase, near);\n  const nearSheet = hillPath(w, bottom, margin, nearLine);\n  // A stand of cypresses on the shoulder of the near hill, tallest nearest the top. Each is a\n  // flame-shaped crown on a short trunk, cut from the same sheet as the hill.\n  const trees = random.int(3, 5);\n  let x = hillX + w * random.range(0.02, 0.05);\n  for (let index = 0; index < trees; index++) {\n    const tall = unit * random.range(0.085, 0.12) * (1 - index * 0.08);\n    const wide = tall * random.range(0.26, 0.32);\n    const foot = nearLine(x) + 3;\n    const base = foot - tall * 0.14;\n    const tip = foot - tall;\n    const half = wide / 2;\n    const path = nearSheet.path;\n    path.moveTo(x - half * 0.16, foot + 2);\n    path.lineTo(x - half * 0.16, base);\n    path.bezierCurveTo(\n      x - half * 1.25,\n      base - tall * 0.08,\n      x - half * 1.05,\n      tip + tall * 0.45,\n      x,\n      tip,\n    );\n    path.bezierCurveTo(\n      x + half * 1.05,\n      tip + tall * 0.45,\n      x + half * 1.25,\n      base - tall * 0.08,\n      x + half * 0.16,\n      base,\n    );\n    path.lineTo(x + half * 0.16, foot + 2);\n    path.closePath();\n    nearSheet.top = Math.min(nearSheet.top, tip);\n    x += wide * random.range(1.15, 1.7);\n  }\n  // A footpath winds up the near hill to the trees, wide where it is close and fine at the\n  // top, cut from a paler stock and glued onto the hill.\n  const endX = hillX - w * 0.01;\n  const endY = nearLine(endX) + 2;\n  const startX = hillX + w * random.range(0.2, 0.28);\n  const controls = [\n    [startX, h + 10],\n    [startX + w * 0.1, h * 0.84],\n    [endX - w * 0.12, endY + unit * 0.1],\n    [endX, endY],\n  ];\n  const left = [];\n  const right = [];\n  for (let step = 0; step <= 48; step++) {\n    const t = step / 48;\n    const u = 1 - t;\n    const weights = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];\n    const slopes = [-3 * u * u, 3 * u * u - 6 * u * t, 6 * u * t - 3 * t * t, 3 * t * t];\n    let px = 0;\n    let py = 0;\n    let dx = 0;\n    let dy = 0;\n    controls.forEach(([cx, cy], index) => {\n      px += cx * (weights[index] ?? 0);\n      py += cy * (weights[index] ?? 0);\n      dx += cx * (slopes[index] ?? 0);\n      dy += cy * (slopes[index] ?? 0);\n    });\n    const length = Math.hypot(dx, dy) || 1;\n    const half = (unit * (0.045 * (1 - t) ** 1.6 + 0.003)) / 2;\n    left.push([px - (dy / length) * half, py + (dx / length) * half]);\n    right.push([px + (dy / length) * half, py - (dx / length) * half]);\n  }\n  const inlay = new Path2D();\n  for (const [index, [px, py]] of [...left, ...right.reverse()].entries()) {\n    if (index === 0) inlay.moveTo(px, py);\n    else inlay.lineTo(px, py);\n  }\n  inlay.closePath();\n  sheets.push({ ...nearSheet, color: colors.near, inlay });\n\n  const frontBase = h * 0.97;\n  const front = [\n    { center: w * random.range(0.82, 0.98), width: w * 0.55, height: unit * 0.17, peak: 1 },\n    { center: w * random.range(0.05, 0.25), width: w * 0.3, height: unit * 0.035, peak: 1 },\n  ];\n  sheets.push({\n    ...hillPath(w, bottom, margin, (x) => crest(x, frontBase, front)),\n    color: colors.front,\n  });\n  return sheets;\n}\n\nconst lightness = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;\n\nconst mix = (a, b, t) => [\n  a[0] + (b[0] - a[0]) * t,\n  a[1] + (b[1] - a[1]) * t,\n  a[2] + (b[2] - a[2]) * t,\n  1,\n];\n\nexport function mount(element, input = {}) {\n  let options = withDefaults(defaults, input);\n  const releaseRoot = claimRoot(element, 'sb-diorama');\n  const scene = document.createElement('div');\n  scene.className = 'sb-diorama__scene';\n  scene.setAttribute('aria-hidden', 'true');\n  element.prepend(scene);\n  let size = { width: element.clientWidth, height: element.clientHeight };\n  let colors = readColors(element, COLORS);\n  let canvases = [];\n  let built = '';\n  let mirror = 1;\n  const pointer = trackPointer(element);\n  // One viewpoint for the whole box: the sheets are fixed in it, so they move as one.\n  const view = {\n    x: createSpring(0, { stiffness: 38, damping: 13 }),\n    y: createSpring(0, { stiffness: 38, damping: 13 }),\n  };\n\n  /**\n   * Draws every sheet once, on its own canvas, with the shadows of the sheets in front of it\n   * already on it. A shadow is fixed to the sheet it falls on, so when the viewpoint moves the\n   * sheets slide over each other and each shadow stays where the light put it.\n   */\n  function build(quality) {\n    const ratio = pixelRatio(2) * quality;\n    const key = `${size.width}x${size.height}@${ratio}/${options.seed}/${colors.join()}`;\n    if (key === built || size.width < 1 || size.height < 1) return;\n    built = key;\n    // The landscape turns round with the text, so the sun stays across from it. This is set\n    // here rather than with :dir() in the stylesheet, which some CSS minifiers rewrite.\n    mirror = getComputedStyle(element).direction === 'rtl' ? -1 : 1;\n    scene.style.scale = mirror < 0 ? '-1 1' : '';\n    const named = Object.fromEntries(\n      ROLES.map((role, index) => [role, colors[index] ?? [0, 0, 0, 1]]),\n    );\n    const random = createRandom(options.seed);\n    const dark = lightness(named.sky) < 0.3;\n    const texture = paperTexture({\n      seed: noiseSeed(random),\n      random: random.fork(),\n      ratio,\n      lightFibers: dark ? 0.7 : 0.35,\n      strength: dark ? 0.75 : 1,\n    });\n    const sheets = cut(size, random, named);\n    const scale = Math.min(size.width, size.height) / 900;\n    const depth = DEPTH.map((value) => value * Math.max(0.55, scale));\n    const board = {\n      path: new Path2D(),\n      top: 0,\n      color: named.sky,\n    };\n    board.path.rect(0, 0, size.width, size.height);\n    const all = [board, ...sheets];\n    for (const canvas of canvases) canvas.remove();\n    canvases = all.map((sheet, index) => {\n      const z = index === 0 ? 0 : (depth[index - 1] ?? 0);\n      const margin = index === 0 ? 0 : size.width * REACH + 8;\n      const pad = index === 0 ? 0 : 3;\n      const left = -margin;\n      const top = Math.max(-margin, sheet.top - pad);\n      const width = size.width + margin * 2;\n      const height = index === 0 ? size.height : size.height * (1 + LIFT) + 8 - top;\n      const canvas = document.createElement('canvas');\n      canvas.className = 'sb-diorama__sheet';\n      canvas.width = Math.ceil(width * ratio);\n      canvas.height = Math.ceil(height * ratio);\n      canvas.style.left = `${left}px`;\n      canvas.style.top = `${top}px`;\n      canvas.style.width = `${canvas.width / ratio}px`;\n      canvas.style.height = `${canvas.height / ratio}px`;\n      const context = canvas.getContext('2d');\n      if (!context) return canvas;\n      context.setTransform(ratio, 0, 0, ratio, -left * ratio, -top * ratio);\n      const offset = [index * 97, index * 61];\n      if (index === 0) {\n        fillPaper(context, sheet.path, sheet.color, texture, ratio, offset);\n      } else {\n        drawCutFace(context, sheet.path, {\n          face: sheet.color,\n          // A cut edge shows the sheet's core: pale on dyed black board, a lighter tint of the\n          // stock on light card.\n          edge: dark\n            ? cutEdgeColor(sheet.color, named.shadow)\n            : mix(sheet.color, [1, 0.98, 0.94, 1], 0.16),\n          thickness: 1.4,\n          texture,\n          ratio,\n          light: LIGHT,\n          offset,\n        });\n      }\n      if (sheet.inlay) {\n        const strip = dark ? mix(named.near, named.sun, 0.2) : mix(named.sky, named.front, 0.35);\n        drawShadow(context, sheet.inlay, castShadow(1.5, LIGHT), named.shadow);\n        drawCutFace(context, sheet.inlay, {\n          face: strip,\n          edge: dark ? cutEdgeColor(strip, named.shadow) : mix(strip, [1, 0.98, 0.94, 1], 0.2),\n          thickness: 0.8,\n          texture,\n          ratio,\n          light: LIGHT,\n          offset: [31, 17],\n        });\n      }\n      // Each sheet in front throws its shadow here, softer and wider the further away it is.\n      // Only the next two count: anything further is hidden behind them.\n      context.save();\n      context.clip(sheet.path);\n      for (let caster = index + 1; caster <= Math.min(all.length - 1, index + 2); caster++) {\n        const other = all[caster];\n        const gap = (depth[caster - 1] ?? 0) - z;\n        drawShadow(context, other.path, castShadow(gap, LIGHT), named.shadow);\n      }\n      context.restore();\n      scene.append(canvas);\n      return canvas;\n    });\n  }\n\n  function draw(frame) {\n    build(frame.quality);\n    let tx = 0;\n    let ty = 0;\n    let lift = 0;\n    if (!frame.reducedMotion) {\n      // Before a pointer is seen, the viewpoint sways slowly, so a phone still shows depth.\n      tx = Math.sin((frame.time * Math.PI * 2) / 13) * 0.6;\n      ty = Math.sin((frame.time * Math.PI * 2) / 17 + 0.8) * 0.35;\n      const seen = pointer.read();\n      if (!frame.still && seen.inside) {\n        tx = seen.u * 2 - 1;\n        ty = seen.v * 2 - 1;\n      }\n      if (!frame.still) {\n        const box = element.getBoundingClientRect();\n        lift = Math.min(size.height * 0.5, Math.max(-size.height, box.top));\n      }\n    }\n    view.x.target = tx;\n    view.y.target = ty;\n    if (frame.still) {\n      view.x.snap();\n      view.y.snap();\n    } else {\n      view.x.step(frame.delta);\n      view.y.step(frame.delta);\n    }\n    const reach = size.width * REACH * options.intensity;\n    for (const [index, canvas] of canvases.entries()) {\n      if (index === 0) continue;\n      const slide = SLIDE[index - 1] ?? 0;\n      const x = -view.x.value * reach * slide * mirror;\n      const y = -view.y.value * reach * slide * 0.5 + lift * LIFT * options.intensity * slide;\n      canvas.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;\n    }\n  }\n\n  const loop = createLoop(element, {\n    time: options.time,\n    paused: options.paused,\n    speed: options.speed,\n    stillTime: 0,\n    render: draw,\n  });\n\n  const stops = [\n    // The scene fills the padding box, around the text's padding, not the content box.\n    observeSize(element, () => {\n      size = { width: element.clientWidth, height: element.clientHeight };\n      loop.invalidate();\n    }),\n    onThemeChange(() => {\n      colors = readColors(element, COLORS);\n      built = '';\n      loop.invalidate();\n    }),\n  ];\n\n  return {\n    update(next) {\n      const previous = options;\n      options = withDefaults(defaults, next);\n      if (options.seed !== previous.seed || options.intensity !== previous.intensity) {\n        loop.invalidate();\n      }\n      loop.set({ time: options.time, paused: options.paused, speed: options.speed });\n    },\n    destroy() {\n      loop.destroy();\n      pointer.destroy();\n      for (const stop of stops) stop();\n      scene.remove();\n      releaseRoot();\n    },\n  };\n}\n",
+			"path": "core/diorama.js",
+			"_imports_": [
+				{
+					"import": "../../../../shared/materials/noise.js",
+					"item": "materials",
+					"file": {
+						"type": "swatchbook",
+						"path": "materials/noise.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/materials/paper.js",
+					"item": "materials",
+					"file": {
+						"type": "swatchbook",
+						"path": "materials/paper.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/materials/shadow.js",
+					"item": "materials",
+					"file": {
+						"type": "swatchbook",
+						"path": "materials/shadow.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/color.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/color.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/loop.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/loop.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/options.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/options.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/pointer.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/pointer.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/random.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/random.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/resize.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/resize.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/spring.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/spring.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/theme.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/theme.js"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"materials",
+		"runtime"
+	],
+	"dependencies": [],
+	"devDependencies": []
+}

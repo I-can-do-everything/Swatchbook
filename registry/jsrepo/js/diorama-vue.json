@@ -1,0 +1,54 @@
+{
+	"name": "diorama-vue",
+	"title": "Diorama (vue)",
+	"description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "<script setup>\nimport { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';\nimport { mount } from '../core/diorama.js';\nimport '../core/diorama.css';\n\nconst props = defineProps({\n  seed: Number,\n  time: Number,\n  paused: Boolean,\n  speed: Number,\n  intensity: Number,\n});\n\nconst root = useTemplateRef('root');\nlet piece;\n\nonMounted(() => {\n  if (root.value) piece = mount(root.value, { ...props });\n});\n\nwatch(\n  () => ({ ...props }),\n  (options) => piece?.update(options),\n);\n\nonBeforeUnmount(() => {\n  piece?.destroy();\n  piece = undefined;\n});\n</script>\n\n<template>\n  <div ref=\"root\" class=\"sb-diorama\"><slot /></div>\n</template>\n",
+			"path": "Diorama.vue",
+			"_imports_": [
+				{
+					"import": "../core/diorama.js",
+					"item": "diorama-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/diorama.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/diorama.css",
+					"item": "diorama-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/diorama.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"diorama-core"
+	],
+	"dependencies": [
+		{
+			"ecosystem": "js",
+			"name": "vue",
+			"version": "^3.5.0"
+		}
+	],
+	"devDependencies": [],
+	"categories": [
+		"heroes",
+		"paper",
+		"vue"
+	]
+}
