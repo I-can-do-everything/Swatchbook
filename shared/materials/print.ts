@@ -122,8 +122,25 @@ export interface PlateOptions {
   rough?: number;
   /** 0 to 1: the speckle where too little ink reached the paper, strongest in solids. */
   starve?: number;
+  /**
+   * 0 to 1: ink squeezed out to the edges of solids, as a rubber stamp or a letterpress form
+   * prints it. Edges keep their full density and the middle of a solid thins by up to this share.
+   */
+  squeeze?: number;
+  /**
+   * How hard the plate pressed at a point, from 0 to 1 (full). A hand stamp rocks, so one side
+   * prints dense and the other thins and breaks up into specks. Leave it out for an even press.
+   */
+  pressure?: (x: number, y: number) => number;
   seed?: NoiseSeed;
 }
+
+// Eight directions at two radii, for how deep inside a solid a pixel lies.
+const RING = Array.from({ length: 16 }, (_, index) => {
+  const angle = (index * Math.PI) / 4 + (index > 7 ? Math.PI / 8 : 0);
+  const radius = index > 7 ? 3.2 : 1.6;
+  return [Math.cos(angle) * radius, Math.sin(angle) * radius] as const;
+});
 
 /**
  * One plate of a print as an image the size of the region, `width` by `height` CSS pixels, in
@@ -139,6 +156,8 @@ export function printPlate(
   const gain = options.gain ?? 0.14;
   const rough = options.rough ?? 0.35;
   const starve = options.starve ?? 0.35;
+  const squeeze = options.squeeze ?? 0;
+  const pressure = options.pressure;
   const seed = options.seed ?? [0, 0];
   const w = Math.ceil(width * ratio);
   const h = Math.ceil(height * ratio);
@@ -163,11 +182,22 @@ export function printPlate(
         ? Math.min(1, Math.max(0, raw + edge / aa))
         : halftoneCoverage(x, y, t, screen, aa, edge);
       if (cover <= 0) continue;
+      const press = pressure ? Math.min(1, Math.max(0, pressure(x, y))) : 1;
+      if (squeeze > 0 && raw > 0.5) {
+        // The plate's edge pushes the ink film outward as it meets the paper, so a solid prints
+        // a darker outline around a thinner middle: the halo of letterpress and rubber stamps.
+        let inside = 0;
+        for (const [dx, dy] of RING) inside += tone(x + dx, y + dy);
+        cover *= 1 - squeeze * Math.max(0, (inside / RING.length - 0.75) / 0.25);
+      }
+      // A light press thins the ink film as well as leaving more of the tooth bare.
+      if (pressure) cover *= 0.45 + 0.55 * press;
       if (starve > 0) {
         // Where the paper's tooth is low the roller misses it: small pale specks, more of
-        // them in solids, where the ink film is spread thinnest.
+        // them in solids, where the ink film is spread thinnest, and where the press is light.
         const tooth = fbm(x / 1.8 + 31, y / 1.8 + 17, seed, 2);
-        const speck = Math.min(1, Math.max(0, (tooth - (0.7 - 0.1 * t)) / 0.08));
+        const level = 0.7 - 0.1 * t - (1 - press) * 0.3;
+        const speck = Math.min(1, Math.max(0, (tooth - level) / 0.08));
         // and the drum lays ink unevenly: a slow roll across the sheet and a finer mottle.
         const density =
           0.86 + 0.08 * fbm(x / 60, y / 60, seed, 2) + 0.06 * fbm(x / 7 + 5, y / 7 + 9, seed, 2);

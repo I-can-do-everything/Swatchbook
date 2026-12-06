@@ -37,7 +37,7 @@ No dark palette is the light one inverted. Each is a different stock, clay, boar
 - Recipes that work per pixel (paper texture, clay forms, print plates, ink washes, caustics) render once into a canvas, which the piece then draws each frame.
 - Sizes are in CSS pixels, and recipes that render pixels take the device pixel ratio.
 - Each technique is written here and names its source in a comment. None of the code is copied.
-- The modules are small and import nothing they do not use. A core built on the paper, print and ink recipes with their shaders, the runtime and a canvas and WebGL surface measures 11,734 bytes gzipped, 554 bytes under the 12 kB (12,288-byte) budget, which leaves that much for the piece's own code. A piece should draw on two or three materials, not all six; `tools/materials/size.test.ts` keeps that combination in budget.
+- The modules are small and import nothing they do not use. A core built on the paper, print and ink recipes with their shaders, the runtime and a canvas and WebGL surface measures 11,880 bytes gzipped, 408 bytes under the 12 kB (12,288-byte) budget, which leaves that much for the piece's own code. A piece should draw on two or three materials, not all six; `tools/materials/size.test.ts` keeps that combination in budget.
 - Shader source ships exactly as written, because no JavaScript minifier touches the GLSL inside a template string. GLSL chunks hold one statement per line with no indentation and no comments; what a chunk does and why is written in the JavaScript comment above it.
 
 ## Paper
@@ -230,7 +230,7 @@ Other tokens in the stylesheet:
 
 ## Print
 
-Print reads as print when it shows how ink got onto paper. Tints are halftone dots set on a screen at an angle, and two plates are set 30 degrees apart so their dots form a fine rosette instead of a coarse moire. A round dot grows into a checkerboard at 50 percent and into round holes in the shadows. Ink spreads into the paper, so dots print larger than they were set, most in the middle tones, and their edges are ragged on uncoated stock. Two inks overprint into a third color. The plates never land exactly on top of each other. In solids, a risograph or a letterpress leaves the ink a little uneven and starves it in small specks where the paper's tooth is low.
+Print reads as print when it shows how ink got onto paper. Tints are halftone dots set on a screen at an angle, and two plates are set 30 degrees apart so their dots form a fine rosette instead of a coarse moire. A round dot grows into a checkerboard at 50 percent and into round holes in the shadows. Ink spreads into the paper, so dots print larger than they were set, most in the middle tones, and their edges are ragged on uncoated stock. Two inks overprint into a third color. The plates never land exactly on top of each other. In solids, a risograph or a letterpress leaves the ink a little uneven and starves it in small specks where the paper's tooth is low. A rubber stamp or a letterpress form also pushes the ink out to the edges of its solids, which print a darker outline around a thinner middle, and a stamp pressed by hand rocks, so one side prints dense and the other thins and breaks up.
 
 What we look at: risograph posters and zines in the standard riso inks; Hatch Show Print's letterpress posters; two-color screen-printed posters from the 1950s and 1960s; Ben-Day dots in printed comics; a loupe on any newspaper photograph.
 
@@ -275,7 +275,7 @@ Contrast, computed by `npm run materials` (WCAG 2 ratio, with the APCA Lc in bra
 
 ### Print recipes
 
-- `print.ts`: `printPlate` (one plate of a print, screened, with dot gain, ragged edges and starved specks), `toneFromDrawing` (a plate from any canvas drawing, as from a film positive), `drawPlate`, `misregister`, `overprintStyle`, and the pieces they are built from: `halftoneCoverage`, `spot` and `spotThreshold` (the cosine dot with a fitted inverse so a tint covers the share it asks for), `screenCell`, `dotGain` and `SCREEN_ANGLES`.
+- `print.ts`: `printPlate` (one plate of a print, screened, with dot gain, ragged edges and starved specks, and for rubber stamps and letterpress solids, ink squeezed to the edges and an uneven press that thins and speckles the light side; these two are drawn once on a canvas and have no shader twin), `toneFromDrawing` (a plate from any canvas drawing, as from a film positive), `drawPlate`, `misregister`, `overprintStyle`, and the pieces they are built from: `halftoneCoverage`, `spot` and `spotThreshold` (the cosine dot with a fitted inverse so a tint covers the share it asks for), `screenCell`, `dotGain` and `SCREEN_ANGLES`.
 - `print-glsl.ts`: `printGlsl` (`sbHalftone`, `sbDotGain`, `sbInkStarve`, `sbPrintEdge`, `sbOverprint`).
 
 ## Ink

@@ -33,6 +33,38 @@ describe('print recipes', () => {
     expect(sum / (data.length / 4) / 255).toBeCloseTo(0.3, 1);
   });
 
+  it('squeezes ink to the edges of a solid and thins it where the press is light', () => {
+    const alphaAt = (plate: HTMLCanvasElement, x: number, y: number, size = 3) => {
+      const data = plate.getContext('2d')?.getImageData(x, y, size, size).data ?? [];
+      let sum = 0;
+      for (let index = 3; index < data.length; index += 4) sum += data[index] ?? 0;
+      return sum / (size * size) / 255;
+    };
+    const solid = (x: number, y: number) => (x > 10 && x < 70 && y > 10 && y < 70 ? 1 : 0);
+    const base = {
+      ratio: 1,
+      tone: solid,
+      color: [0.8, 0.3, 0.35, 1] as [number, number, number, number],
+      screen: { angle: 0.7854, cell: 4 },
+      rough: 0,
+      starve: 0,
+    };
+    const squeezed = printPlate(80, 80, { ...base, squeeze: 0.4 });
+    const edge = alphaAt(squeezed, 11, 39, 1);
+    const middle = alphaAt(squeezed, 39, 39);
+    expect(edge).toBeGreaterThan(0.9);
+    expect(middle).toBeCloseTo(0.6, 1);
+
+    const rocked = printPlate(80, 80, { ...base, starve: 0.6, pressure: (x) => x / 80 });
+    let light = 0;
+    let heavy = 0;
+    for (let y = 15; y < 65; y += 5) {
+      light += alphaAt(rocked, 14, y);
+      heavy += alphaAt(rocked, 62, y);
+    }
+    expect(heavy).toBeGreaterThan(light * 1.4);
+  });
+
   it('reads a tone from what is drawn, half transparent as a tint', () => {
     const tone = toneFromDrawing(20, 20, 1, (context) => {
       context.fillStyle = 'rgb(0 0 0 / 0.5)';
