@@ -1,0 +1,19 @@
+/* Glass and light tokens. Written by npm run materials from shared/materials/tokens.ts; do not edit. */
+@layer swatchbook {
+  :root {
+    --sb-glass-ground: light-dark(#eae7e1, #191b1e);
+    --sb-glass-surface: light-dark(#f6f4f0, #23262a);
+    --sb-glass-ink: light-dark(#23252a, #e9e6e0);
+    --sb-glass-line: light-dark(#7a7e85, #7d848d);
+    --sb-glass-shadow: light-dark(#27303d4d, #000000a6);
+    --sb-glass-light: light-dark(#fff3d9, #f0c98c);
+    --sb-glass-accent-1: light-dark(#557f80, #79a3a1);
+    --sb-glass-accent-2: light-dark(#a8742f, #c6955a);
+    --sb-glass-shadow-near:
+      2.5px 5.1px 19px color-mix(in srgb, var(--sb-glass-shadow) 60%, transparent),
+      7.1px 12.4px 0.8px color-mix(in srgb, var(--sb-glass-shadow) 62%, transparent);
+    --sb-glass-shadow-far:
+      10px 20.2px 73px color-mix(in srgb, var(--sb-glass-shadow) 46%, transparent),
+      28.5px 49.6px 3.3px color-mix(in srgb, var(--sb-glass-shadow) 36%, transparent);
+  }
+}

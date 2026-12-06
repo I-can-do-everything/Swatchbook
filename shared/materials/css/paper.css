@@ -1,0 +1,27 @@
+/* Paper tokens. Written by npm run materials from shared/materials/tokens.ts; do not edit. */
+@layer swatchbook {
+  :root {
+    --sb-paper-ground: light-dark(#e7e0d2, #1c1a18);
+    --sb-paper-surface: light-dark(#f6f2ea, #2b2926);
+    --sb-paper-ink: light-dark(#2a2621, #ece5d6);
+    --sb-paper-line: light-dark(#827868, #7d756a);
+    --sb-paper-shadow: light-dark(#3a2e2273, #000000b3);
+    --sb-paper-accent-1: light-dark(#e0a27f, #7a3e2c);
+    --sb-paper-accent-2: light-dark(#a9beb0, #3c5a50);
+    --sb-paper-accent-3: light-dark(#d4b98a, #6a5232);
+    --sb-paper-lift-1:
+      0.2px 0.5px 4px color-mix(in srgb, var(--sb-paper-shadow) 21%, transparent),
+      0.4px 1.2px 0.5px color-mix(in srgb, var(--sb-paper-shadow) 76%, transparent),
+      0.1px 0.4px 1.2px color-mix(in srgb, var(--sb-paper-shadow) 28%, transparent);
+    --sb-paper-lift-2:
+      0.5px 1.6px 10px color-mix(in srgb, var(--sb-paper-shadow) 62%, transparent),
+      1.3px 3.5px 1.2px color-mix(in srgb, var(--sb-paper-shadow) 70%, transparent),
+      0.4px 1.1px 2.4px color-mix(in srgb, var(--sb-paper-shadow) 7%, transparent);
+    --sb-paper-lift-3:
+      1.1px 3.7px 22px color-mix(in srgb, var(--sb-paper-shadow) 59%, transparent),
+      3px 8.2px 2.7px color-mix(in srgb, var(--sb-paper-shadow) 59%, transparent);
+    --sb-paper-lift-4:
+      2.1px 7.4px 43px color-mix(in srgb, var(--sb-paper-shadow) 53%, transparent),
+      6px 16.4px 5.4px color-mix(in srgb, var(--sb-paper-shadow) 47%, transparent);
+  }
+}

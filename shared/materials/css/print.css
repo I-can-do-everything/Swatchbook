@@ -1,0 +1,13 @@
+/* Print tokens. Written by npm run materials from shared/materials/tokens.ts; do not edit. */
+@layer swatchbook {
+  :root {
+    --sb-print-ground: light-dark(#ede8da, #1c1b19);
+    --sb-print-surface: light-dark(#f7f3e9, #272522);
+    --sb-print-ink: light-dark(#252321, #ede6d6);
+    --sb-print-line: light-dark(#827a6b, #80786b);
+    --sb-print-shadow: light-dark(#25232140, #00000080);
+    --sb-print-accent-1: light-dark(#3d5588, #8aa1d4);
+    --sb-print-accent-2: light-dark(#cc4c58, #e4806f);
+    --sb-print-accent-3: light-dark(#e9a92a, #d8ad55);
+  }
+}

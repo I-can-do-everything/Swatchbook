@@ -27,6 +27,7 @@
     "size": "node tools/size/cli.ts",
     "registry": "node tools/registry/cli.ts",
     "readme": "node tools/readme/cli.ts",
+    "materials": "node --import ./tools/lib/resolve-ts.ts tools/materials/cli.ts",
     "ssr:build": "npm run harness:generate && npm run build -w tools/ssr/next -w tools/ssr/nuxt -w tools/ssr/sveltekit -w tools/ssr/angular && node tools/ssr/check.ts"
   },
   "devDependencies": {

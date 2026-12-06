@@ -1,0 +1,16 @@
+/* Line tokens. Written by npm run materials from shared/materials/tokens.ts; do not edit. */
+@layer swatchbook {
+  :root {
+    --sb-line-ground: light-dark(#f3f1ea, #161a1f);
+    --sb-line-surface: light-dark(#fbfaf6, #1d2228);
+    --sb-line-ink: light-dark(#1e2226, #e2e5e7);
+    --sb-line-line: light-dark(#5e646b, #97a0a8);
+    --sb-line-shadow: light-dark(#1e222633, #00000080);
+    --sb-line-accent-1: light-dark(#b23f2e, #e28d79);
+    --sb-line-accent-2: light-dark(#2d5a8c, #90b3d8);
+    --sb-line-weight-1: 1px;
+    --sb-line-weight-2: 1.4px;
+    --sb-line-weight-3: 2px;
+    --sb-line-weight-4: 2.8px;
+  }
+}

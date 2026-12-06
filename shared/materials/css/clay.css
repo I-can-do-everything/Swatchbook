@@ -1,0 +1,108 @@
+/* Clay tokens. Written by npm run materials from shared/materials/tokens.ts; do not edit. */
+@layer swatchbook {
+  :root {
+    --sb-clay-ground: light-dark(#e6e0d7, #211f1d);
+    --sb-clay-surface: light-dark(#f2eee8, #2d2a27);
+    --sb-clay-ink: light-dark(#2d2925, #efe8dd);
+    --sb-clay-line: light-dark(#847b70, #857c71);
+    --sb-clay-shadow: light-dark(#4a382a66, #000000a6);
+    --sb-clay-accent-1: light-dark(#b5603f, #c87556);
+    --sb-clay-accent-2: light-dark(#6f7c48, #8f9670);
+    --sb-clay-accent-3: light-dark(#5d7186, #8498ad);
+    --sb-clay-lift-1:
+      0px 0.2px 2.5px color-mix(in srgb, var(--sb-clay-shadow) 11%, transparent),
+      0px 0.4px 0.6px color-mix(in srgb, var(--sb-clay-shadow) 78%, transparent),
+      0px 0.1px 0.9px color-mix(in srgb, var(--sb-clay-shadow) 39%, transparent);
+    --sb-clay-lift-2:
+      0px 0.7px 7px color-mix(in srgb, var(--sb-clay-shadow) 42%, transparent),
+      0px 1.5px 2.3px color-mix(in srgb, var(--sb-clay-shadow) 73%, transparent),
+      0px 0.4px 1.8px color-mix(in srgb, var(--sb-clay-shadow) 14%, transparent);
+    --sb-clay-lift-3:
+      0px 1.9px 16px color-mix(in srgb, var(--sb-clay-shadow) 61%, transparent),
+      0px 3.6px 5.7px color-mix(in srgb, var(--sb-clay-shadow) 64%, transparent);
+    --sb-clay-settle-light: linear(
+      0,
+      0.083,
+      0.209,
+      0.393,
+      0.536,
+      0.694,
+      0.819,
+      0.894,
+      0.961,
+      0.996,
+      1.021,
+      1.031,
+      1.034,
+      1.032,
+      1.028,
+      1.021,
+      1.016,
+      1.011,
+      1.007,
+      1.004,
+      1.001,
+      1,
+      0.999,
+      0.999,
+      1
+    );
+    --sb-clay-settle-light-time: 458ms;
+    --sb-clay-settle-medium: linear(
+      0,
+      0.102,
+      0.335,
+      0.562,
+      0.759,
+      0.92,
+      1.01,
+      1.057,
+      1.073,
+      1.068,
+      1.054,
+      1.035,
+      1.02,
+      1.009,
+      1,
+      0.996,
+      0.995,
+      0.995,
+      0.996,
+      0.997,
+      0.998,
+      0.999,
+      1,
+      1,
+      1
+    );
+    --sb-clay-settle-medium-time: 933ms;
+    --sb-clay-settle-heavy: linear(
+      0,
+      0.08,
+      0.228,
+      0.407,
+      0.561,
+      0.7,
+      0.807,
+      0.879,
+      0.933,
+      0.966,
+      0.988,
+      0.999,
+      1.006,
+      1.008,
+      1.008,
+      1.007,
+      1.006,
+      1.004,
+      1.003,
+      1.002,
+      1.001,
+      1.001,
+      1,
+      1,
+      1
+    );
+    --sb-clay-settle-heavy-time: 1258ms;
+  }
+}

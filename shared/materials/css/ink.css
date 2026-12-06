@@ -1,0 +1,13 @@
+/* Ink tokens. Written by npm run materials from shared/materials/tokens.ts; do not edit. */
+@layer swatchbook {
+  :root {
+    --sb-ink-ground: light-dark(#f1ede4, #181a21);
+    --sb-ink-surface: light-dark(#f9f7f2, #20232c);
+    --sb-ink-ink: light-dark(#1d1d22, #e8e2d3);
+    --sb-ink-line: light-dark(#79756d, #7d818f);
+    --sb-ink-shadow: light-dark(#1d1d2233, #00000080);
+    --sb-ink-accent-1: light-dark(#3c4e8f, #93a6cb);
+    --sb-ink-accent-2: light-dark(#9b5a3b, #cf9470);
+    --sb-ink-accent-3: light-dark(#5e7741, #9fb57e);
+  }
+}

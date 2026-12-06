@@ -35,6 +35,7 @@ npm run new -- --name "Paper sea" --category backgrounds --material paper
 | `npm run size -- --write` | Measures each piece's minified, gzipped core and records it in piece.json.                              |
 | `npm run readme`          | Writes each piece's README and the catalog above.                                                       |
 | `npm run registry`        | Builds `registry/`, the files that installers read. Commit it; `-- --check` fails if it is out of date. |
+| `npm run materials`       | Writes the material stylesheets and contrast figures. `-- --check` fails if a pair falls short.         |
 | `npm run lint`            | Biome checks. `npm run format` fixes formatting.                                                        |
 | `npm run typecheck`       | TypeScript checks.                                                                                      |
 

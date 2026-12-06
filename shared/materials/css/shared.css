@@ -1,0 +1,8 @@
+/* Shared tokens. Written by npm run materials from shared/materials/tokens.ts; do not edit. */
+@layer swatchbook {
+  :root {
+    --sb-ui-focus: light-dark(#2b5ea7, #93bdf0);
+    --sb-ui-focus-width: 2px;
+    --sb-ui-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
