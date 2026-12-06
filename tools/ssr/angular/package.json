@@ -1,0 +1,25 @@
+{
+  "name": "@swatchbookjs/ssr-angular",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "ng build"
+  },
+  "dependencies": {
+    "@angular/common": "22.3.2",
+    "@angular/compiler": "22.3.2",
+    "@angular/core": "22.3.2",
+    "@angular/platform-browser": "22.3.2",
+    "@angular/platform-server": "22.3.2",
+    "@angular/router": "22.3.2",
+    "@angular/ssr": "22.3.0",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.0",
+    "@angular/cli": "22.3.0",
+    "@angular/compiler-cli": "22.3.2",
+    "typescript": "6.0.3"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "outDir": "./out-tsc",
+    "types": ["node"]
+  },
+  "angularCompilerOptions": {
+    "strictTemplates": true,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "../../lib/piece-types.ts",
+    "../../../types/*.d.ts",
+    "../../../shared/runtime/*.ts",
+    "../../../shared/gl/*.ts",
+    "../../../pieces/*/*/angular/*.ts",
+    "../../../pieces/*/*/core/*.ts"
+  ]
+}

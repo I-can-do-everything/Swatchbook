@@ -1,0 +1,13 @@
+{
+  "name": "@swatchbookjs/ssr-nuxt",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt generate"
+  },
+  "dependencies": {
+    "nuxt": "4.7.1",
+    "vue": "3.5.47"
+  }
+}

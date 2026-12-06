@@ -60,6 +60,10 @@ export const TARGETS: Target[] = [
   ['tools/harness/svelte/src/pieces.generated.ts', 'svelte'],
   ['tools/harness/angular/src/pieces.generated.ts', 'angular'],
   ['tools/harness/vanilla/src/pieces.generated.ts', 'vanilla'],
+  ['tools/ssr/next/app/pieces.generated.ts', 'react'],
+  ['tools/ssr/nuxt/app/pieces.generated.ts', 'vue'],
+  ['tools/ssr/sveltekit/src/lib/pieces.generated.ts', 'svelte'],
+  ['tools/ssr/angular/src/app/pieces.generated.ts', 'angular'],
 ].map(([file, framework]) => ({
   file: file as string,
   framework: framework as Framework,

@@ -26,7 +26,8 @@
     "screenshots": "node tools/screenshot/cli.ts",
     "size": "node tools/size/cli.ts",
     "registry": "node tools/registry/cli.ts",
-    "readme": "node tools/readme/cli.ts"
+    "readme": "node tools/readme/cli.ts",
+    "ssr:build": "npm run harness:generate && npm run build -w tools/ssr/next -w tools/ssr/nuxt -w tools/ssr/sveltekit -w tools/ssr/angular && node tools/ssr/check.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -53,12 +54,19 @@
     "tools/harness/vue",
     "tools/harness/svelte",
     "tools/harness/angular",
-    "tools/harness/vanilla"
+    "tools/harness/vanilla",
+    "tools/ssr/next",
+    "tools/ssr/nuxt",
+    "tools/ssr/sveltekit",
+    "tools/ssr/angular"
   ],
   "allowScripts": {
     "@parcel/watcher": false,
     "esbuild": false,
     "lmdb": false,
     "msgpackr-extract": false
+  },
+  "overrides": {
+    "tar": "8.1.3"
   }
 }

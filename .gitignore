@@ -2,7 +2,7 @@
 node_modules/
 
 # Build output
-dist/
+dist
 build/
 out/
 .next/
@@ -13,10 +13,8 @@ out/
 *.tsbuildinfo
 
 # Files the tools generate on every run
-tools/harness/*/src/pieces.generated.*
-tools/ssr/*/pieces.generated.*
-tools/ssr/*/src/pieces.generated.*
-tools/ssr/*/app/pieces.generated.*
+pieces.generated.*
+next-env.d.ts
 
 # Environment files
 .env
