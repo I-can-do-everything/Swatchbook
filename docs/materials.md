@@ -37,7 +37,7 @@ No dark palette is the light one inverted. Each is a different stock, clay, boar
 - Recipes that work per pixel (paper texture, clay forms, print plates, ink washes, caustics) render once into a canvas, which the piece then draws each frame.
 - Sizes are in CSS pixels, and recipes that render pixels take the device pixel ratio.
 - Each technique is written here and names its source in a comment. None of the code is copied.
-- The modules are small and import nothing they do not use. A core built on the paper, print and ink recipes with their shaders, the runtime and a canvas and WebGL surface measures 11,721 bytes gzipped, 567 bytes under the 12 kB (12,288-byte) budget, which leaves that much for the piece's own code. A piece should draw on two or three materials, not all six; `tools/materials/size.test.ts` keeps that combination in budget.
+- The modules are small and import nothing they do not use. A core built on the paper, print and ink recipes with their shaders, the runtime and a canvas and WebGL surface measures 11,734 bytes gzipped, 554 bytes under the 12 kB (12,288-byte) budget, which leaves that much for the piece's own code. A piece should draw on two or three materials, not all six; `tools/materials/size.test.ts` keeps that combination in budget.
 - Shader source ships exactly as written, because no JavaScript minifier touches the GLSL inside a template string. GLSL chunks hold one statement per line with no indentation and no comments; what a chunk does and why is written in the JavaScript comment above it.
 
 ## Paper
@@ -97,7 +97,7 @@ Other tokens in the stylesheet:
 
 ### Paper recipes
 
-- `paper.ts`: `paperTexture` (a seamless tile of formation, tooth and fibers lit from one side), `fillPaper`, `drawCutLayer` (shadow, edge sliver, light rim and face), `cutEdgeColor`, `roughEdge` (a deckle or a tear by midpoint displacement), `drawTearFringe`, `tearCoreColor` and `pathFromPoints`.
+- `paper.ts`: `paperTexture` (a seamless tile of formation, tooth and fibers lit from one side), `fillPaper`, `drawCutLayer` (shadow, edge sliver, light rim and face), `drawCutFace` (the same sheet without its shadow, for pieces that draw each sheet on its own canvas and put the shadows on the sheets that receive them, so a shadow stays on its receiver when the sheets slide apart in parallax), `cutEdgeColor`, `roughEdge` (a deckle or a tear by midpoint displacement), `drawTearFringe`, `tearCoreColor` and `pathFromPoints`.
 - `shadow.ts`: the shadow model paper and glass share. `castShadow(gap, light)` gives an ambient, a key and a contact layer whose penumbra widens in step with the gap (`penumbraWidth`); `drawShadow` draws it on a canvas and `cssShadow` writes it as a `box-shadow`. `DESK_LIGHT`, `SHADOW_BOX_LIGHT` and `WINDOW_LIGHT` are the lights the sampler uses.
 - `paper-glsl.ts`: `paperGlsl` (`sbPaper`, the same three parts in a shader) and `softLightGlsl`.
 - `noise.ts` and `glsl.ts`: the seeded hash, value noise and fBm every material uses, with GLSL twins that draw the same pattern for the same seed.

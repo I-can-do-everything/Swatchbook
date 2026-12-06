@@ -197,13 +197,26 @@ export function drawCutLayer(
   path: Path2D,
   options: CutLayerOptions,
 ): void {
+  drawShadow(context, path, castShadow(options.gap, options.light ?? DESK_LIGHT), options.shadow);
+  drawCutFace(context, path, options);
+}
+
+/**
+ * The sheet of `drawCutLayer` without its shadow: the cut face, the lit rim and the textured top
+ * face. Pieces that draw each sheet on its own canvas use it, and draw the shadows on the sheets
+ * that receive them, where they stay when the viewpoint moves and the sheets slide apart.
+ */
+export function drawCutFace(
+  context: CanvasRenderingContext2D,
+  path: Path2D,
+  options: Omit<CutLayerOptions, 'gap' | 'shadow'> & { shadow?: Rgba },
+): void {
   const light = options.light ?? DESK_LIGHT;
   const thickness = options.thickness ?? 1.2;
-  drawShadow(context, path, castShadow(options.gap, light), options.shadow);
   const ex = Math.cos(light.direction) * thickness;
   const ey = Math.sin(light.direction) * thickness;
   for (const [shift, color] of [
-    [1, options.edge ?? cutEdgeColor(options.face, options.shadow)],
+    [1, options.edge ?? cutEdgeColor(options.face, options.shadow ?? [0, 0, 0, 1])],
     [-0.35, mix(options.face, [1, 1, 1, 1], 0.35)],
   ] as const) {
     context.save();

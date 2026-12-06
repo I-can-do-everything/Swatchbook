@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { linkGlsl, noiseGlsl } from '../../materials/glsl';
 import { noiseSeed, valueNoise } from '../../materials/noise';
-import { drawCutLayer, paperTexture } from '../../materials/paper';
+import { drawCutFace, drawCutLayer, paperTexture } from '../../materials/paper';
 import { paperGlsl, softLightGlsl } from '../../materials/paper-glsl';
 import { createRandom } from '../../runtime/random';
 import { pixelAt, renderFragment, testContext } from './render';
@@ -78,5 +78,26 @@ void main() {
     expect(face).toBeGreaterThan(200);
     expect(below).toBeLessThan(240);
     expect(above).toBeGreaterThan(below + 10);
+  });
+
+  it('draws a sheet without its shadow, with the cut face on the side away from the light', () => {
+    const context = testContext(120, 120);
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, 120, 120);
+    const path = new Path2D();
+    path.rect(30, 30, 50, 50);
+    drawCutFace(context, path, {
+      ratio: 1,
+      face: [0.9, 0.5, 0.4, 1],
+      thickness: 2,
+      edge: [0.2, 0.2, 0.2, 1],
+      light: { direction: Math.PI / 2, elevation: 45, size: 10 },
+    });
+    // Nothing outside the sheet and its edge is touched: the shadow is left to the receiver.
+    expect(pixelAt(context, 55, 90)[0]).toBe(255);
+    expect(pixelAt(context, 55, 20)[0]).toBe(255);
+    expect(pixelAt(context, 55, 55)[0] ?? 0).toBeGreaterThan(200);
+    // The cut face shows just past the bottom edge, where the shadows would fall.
+    expect(pixelAt(context, 55, 81)[0] ?? 255).toBeLessThan(120);
   });
 });
