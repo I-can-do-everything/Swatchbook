@@ -15,6 +15,10 @@ export interface PieceInstance<Options> {
   destroy(): void;
 }
 
+// The contract tests define a function under this key to see the options each core resolves,
+// which proves that every framework version passes every prop through. Pages never define it.
+const OPTIONS_PROBE = Symbol.for('swatchbook.options');
+
 /**
  * Merges options over defaults, skipping undefined values. Frameworks pass undefined for props
  * that were not set, and those must not erase a default.
@@ -31,6 +35,7 @@ export function withDefaults<Options extends object>(
       if (value !== undefined) result[key] = value as Options[keyof Options];
     }
   }
+  (globalThis as { [OPTIONS_PROBE]?: (options: object) => void })[OPTIONS_PROBE]?.(result);
   return result;
 }
 

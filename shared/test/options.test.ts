@@ -3,6 +3,20 @@ import { attributeName, observedAttributes, parseAttribute, propName } from '../
 import { changedKeys, claimRoot, withDefaults } from '../runtime/options.ts';
 
 describe('withDefaults', () => {
+  it('reports what it resolved to the contract tests, and only when they listen', () => {
+    const key = Symbol.for('swatchbook.options');
+    const seen: object[] = [];
+    const scope = globalThis as Record<symbol, unknown>;
+    expect(withDefaults({ speed: 1 }, { speed: 2 })).toEqual({ speed: 2 });
+    scope[key] = (options: object) => seen.push(options);
+    try {
+      withDefaults({ speed: 1, seed: 0 }, { speed: undefined, seed: 4 });
+    } finally {
+      delete scope[key];
+    }
+    expect(seen).toEqual([{ speed: 1, seed: 4 }]);
+  });
+
   it('keeps defaults for options that are undefined', () => {
     const defaults = { speed: 1, seed: 1, label: 'a' };
     expect(withDefaults(defaults, { speed: undefined, seed: 4 }, { label: 'b' })).toEqual({

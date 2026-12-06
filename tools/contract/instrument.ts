@@ -227,7 +227,25 @@ export function instrument(): void {
   });
   Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
 
+  // Options each core resolved through withDefaults, latest last. Undefined becomes null so the
+  // values survive the trip back to the test.
+  const resolved: Array<Record<string, unknown>> = [];
+  Object.defineProperty(window, Symbol.for('swatchbook.options'), {
+    configurable: true,
+    value: (options: Record<string, unknown>) => {
+      resolved.push(
+        Object.fromEntries(
+          Object.entries(options).map(([key, value]) => [key, value === undefined ? null : value]),
+        ),
+      );
+      if (resolved.length > 50) resolved.shift();
+    },
+  });
+
   Object.assign(window, {
+    __sbResolved() {
+      return resolved.slice();
+    },
     __sbSetHidden(value: boolean) {
       hidden = value;
       document.dispatchEvent(new Event('visibilitychange'));

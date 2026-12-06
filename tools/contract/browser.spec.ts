@@ -163,11 +163,14 @@ async function hasDetail(png: Buffer): Promise<boolean> {
   return stats.channels.slice(0, 3).some((channel) => channel.stdev > 2);
 }
 
-/** A value for every prop that differs from its default, to prove props reach the piece. */
-function changedProps(piece: Piece): Record<string, PropValue> {
+/**
+ * A value for every prop that differs from its default, to prove props reach the piece. The
+ * pictures leave out time and pause, which would stop a piece mid-frame.
+ */
+function changedProps(piece: Piece, everything = false): Record<string, PropValue> {
   const values: Record<string, PropValue> = {};
   for (const prop of piece.props) {
-    if (prop.name === 'time' || prop.name === 'paused') continue;
+    if (!everything && (prop.name === 'time' || prop.name === 'paused')) continue;
     if (prop.type === 'boolean') values[prop.name] = true;
     else if (prop.type === 'enum') {
       values[prop.name] = prop.options?.find((option) => option !== prop.default) ?? '';
@@ -306,6 +309,69 @@ for (const piece of pieces) {
         expect(busy(await activityDuring(page, 400)) || (await runningAnimations(page)) > 0).toBe(
           true,
         );
+      });
+
+      test(`${framework}: passes every prop to the piece`, async ({ page }) => {
+        await open(page, framework, piece);
+        const changed = changedProps(piece, true);
+        const update = (props: Record<string, PropValue>) =>
+          page.evaluate(async (values) => {
+            await window.__sb?.update(values);
+          }, props);
+        const latest = async () => {
+          const calls = await page.evaluate(() =>
+            (
+              window as unknown as { __sbResolved(): Array<Record<string, unknown>> }
+            ).__sbResolved(),
+          );
+          const names = piece.props.map((prop) => prop.name);
+          return calls.findLast((call) => names.some((name) => name in call));
+        };
+        const markup = () =>
+          page.evaluate(() => {
+            const stage = document.querySelector('.harness-stage');
+            const fields = [...(stage?.querySelectorAll('input, select, textarea') ?? [])].map(
+              (field) => {
+                const input = field as HTMLInputElement;
+                return `${input.value}|${input.checked}|${input.indeterminate}`;
+              },
+            );
+            return `${stage?.innerHTML ?? ''}\n${fields.join('\n')}`;
+          });
+        const picture = () => page.locator('.harness-stage').screenshot();
+
+        await update(changed);
+        const after = await latest();
+        // A core that resolves its options with withDefaults shows exactly what arrived.
+        const viaCore = new Set(
+          piece.props.map((prop) => prop.name).filter((name) => after && name in after),
+        );
+        for (const name of viaCore) {
+          expect(after?.[name], `${name} does not reach the core`).toEqual(changed[name]);
+        }
+        if (viaCore.size > 0) {
+          await update({});
+          const reset = await latest();
+          for (const name of viaCore) {
+            const prop = piece.props.find((candidate) => candidate.name === name);
+            expect(reset?.[name] ?? null, `${name} does not go back to its default`).toEqual(
+              prop?.default ?? null,
+            );
+          }
+        }
+
+        // Any other prop has to change the markup or the picture on its own.
+        const rest = piece.props.filter((prop) => !viaCore.has(prop.name));
+        for (const prop of rest) {
+          await update({});
+          const plainMarkup = await markup();
+          const plainPicture = await picture();
+          await update({ [prop.name]: changed[prop.name] as PropValue });
+          const changedMarkup = await markup();
+          const reached =
+            changedMarkup !== plainMarkup || (await difference(plainPicture, await picture())) > 0;
+          expect(reached, `${prop.name} changes nothing in ${framework}`).toBe(true);
+        }
       });
 
       test(`${framework}: works with touch`, async ({ browser }) => {
