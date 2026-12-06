@@ -1,0 +1,176 @@
+{
+	"name": "clay-field-core",
+	"title": "Clay field core",
+	"description": "The framework-free core of Clay field, used by every framework version.",
+	"type": "swatchbook",
+	"add": "when-needed",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "@layer swatchbook {\n  /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */\n  :root {\n    --sb-clay-field-ground: light-dark(#e6e0d7, #211f1d);\n    --sb-clay-field-shadow: light-dark(#4a382a66, #000000a6);\n    --sb-clay-field-clay: light-dark(#cdbfa9, #b9ab98);\n    --sb-clay-field-accent-1: light-dark(#b5603f, #c87556);\n    --sb-clay-field-accent-2: light-dark(#6f7c48, #8f9670);\n    --sb-clay-field-accent-3: light-dark(#5d7186, #8498ad);\n  }\n\n  .sb-clay-field {\n    position: relative;\n    display: block;\n    inline-size: 100%;\n    block-size: 100%;\n    overflow: hidden;\n    isolation: isolate;\n    /* Shown before the first frame and wherever WebGL2 is not available. */\n    background: var(--sb-clay-field-ground);\n  }\n\n  .sb-clay-field > canvas {\n    z-index: -1;\n  }\n}\n",
+			"path": "core/clay-field.css",
+			"_imports_": [],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		},
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "import { createGlSurface } from '../../../../shared/gl/surface.js';\nimport { readColors } from '../../../../shared/runtime/color.js';\nimport { createLoop } from '../../../../shared/runtime/loop.js';\nimport { claimRoot, withDefaults } from '../../../../shared/runtime/options.js';\nimport { trackPointer } from '../../../../shared/runtime/pointer.js';\nimport { observeSize } from '../../../../shared/runtime/resize.js';\nimport { onThemeChange } from '../../../../shared/runtime/theme.js';\nimport { createField, fieldScale, moving, resizeField, STEP, stepField } from './physics.js';\nimport { FRAGMENT, MAX_FORMS } from './shader.js';\n\nexport const defaults = {\n  seed: 1,\n  time: undefined,\n  paused: false,\n  speed: 1,\n  intensity: 0.6,\n};\n\nconst COLORS = [\n  'var(--sb-clay-field-ground)',\n  'var(--sb-clay-field-shadow)',\n  'var(--sb-clay-field-clay)',\n  'var(--sb-clay-field-accent-1)',\n  'var(--sb-clay-field-accent-2)',\n  'var(--sb-clay-field-accent-3)',\n];\n\n/** The longest stretch of simulated time a fixed `time` replays, so a large value stays quick. */\nconst MAX_REPLAY = 60;\n\nexport function mount(element, input = {}) {\n  let options = withDefaults(defaults, input);\n  const releaseRoot = claimRoot(element, 'sb-clay-field');\n  const pointer = trackPointer(element);\n  let colors = readColors(element, COLORS);\n  let width = Math.max(1, element.clientWidth);\n  let height = Math.max(1, element.clientHeight);\n  let field = createField(options.seed, width, height);\n  // Whether the field holds the state of a fixed time, or has been touched since it was laid out.\n  let replayed = 0;\n  let carry = 0;\n  let previous = null;\n  let drawn = false;\n\n  const surface = createGlSurface(element, {\n    onRestore: () => {\n      drawn = false;\n      loop.invalidate();\n    },\n    onResize: () => loop.invalidate(),\n  });\n  const program = surface?.program(FRAGMENT);\n  const a = new Float32Array(MAX_FORMS * 4);\n  const b = new Float32Array(MAX_FORMS * 4);\n  const c = new Float32Array(MAX_FORMS * 4);\n  const d = new Float32Array(MAX_FORMS);\n\n  /** Lays the forms out again and runs them forward to `time`, for still and fixed frames. */\n  function replay(time) {\n    if (replayed === undefined || time < replayed) {\n      field = createField(options.seed, width, height);\n      replayed = 0;\n    }\n    const steps = Math.round(Math.min(time, MAX_REPLAY) / STEP) - Math.round(replayed / STEP);\n    for (let step = 0; step < steps; step++) stepField(field, null, null, options.intensity);\n    replayed = time;\n  }\n\n  /** The finger or pointer as a pusher, while it touches or hovers over the field. */\n  function pusher() {\n    const state = pointer.read();\n    if (!state.inside) return null;\n    const { size } = fieldScale(width, height);\n    return { x: state.x, y: state.y, radius: size * (0.05 + 0.08 * options.intensity) };\n  }\n\n  function draw(frame) {\n    if (frame.still) {\n      // A fixed time and the reduced-motion frame are replayed; a pause keeps the table as it is.\n      if (options.time !== undefined || frame.reducedMotion) replay(frame.time);\n      previous = null;\n    } else {\n      replayed = undefined;\n      const next = pusher();\n      carry += frame.delta;\n      const steps = Math.floor(carry / STEP);\n      carry -= steps * STEP;\n      for (let step = 0; step < steps; step++) {\n        // The pusher moves in a straight line across the steps of this frame.\n        const at = (from, share) =>\n          from && next\n            ? {\n                x: from.x + (next.x - from.x) * share,\n                y: from.y + (next.y - from.y) * share,\n                radius: next.radius,\n              }\n            : null;\n        stepField(\n          field,\n          at(previous, step / steps),\n          at(previous, (step + 1) / steps),\n          options.intensity,\n        );\n      }\n      previous = next;\n      // A table at rest looks the same as the last frame, so there is nothing to draw.\n      if (drawn && steps === 0) return;\n      if (drawn && !moving(field) && !next) return;\n    }\n    if (!surface || !program) return;\n    const forms = field.bodies.slice(0, MAX_FORMS);\n    forms.forEach((body, index) => {\n      // Physics runs with y down, as the page does; the shader has y up.\n      a.set([body.x, height - body.y, -body.angle, body.half], index * 4);\n      b.set([body.radius, body.kind + body.color * 3, body.grain, 0], index * 4);\n      c.set([body.squash, -body.squashAngle, body.rollX, -body.rollY], index * 4);\n      d[index] = body.lift;\n    });\n    const [ground, shadow, ...clays] = colors;\n    program\n      .set('uSize', [width, height])\n      .set('uCount', forms.length)\n      .set('uA', a)\n      .set('uB', b)\n      .set('uC', c)\n      .set('uD', d)\n      .set('uGround', (ground ?? [0.9, 0.88, 0.85, 1]).slice(0, 3))\n      .set('uShadow', shadow ?? [0, 0, 0, 0.4])\n      .set(\n        'uClay',\n        clays.flatMap((color) => color.slice(0, 3)),\n      )\n      .set('uSeed', [options.seed % 97, (options.seed * 7) % 89]);\n    surface.draw(program);\n    drawn = true;\n  }\n\n  const loop = createLoop(element, {\n    time: options.time,\n    paused: options.paused,\n    speed: options.speed,\n    // Under reduced motion the forms rest where they were laid out.\n    stillTime: 0,\n    quality: { onChange: (quality) => surface?.setScale(quality) },\n    render: draw,\n  });\n\n  const stops = [\n    observeSize(element, (next) => {\n      if (next.width < 1 || next.height < 1) return;\n      resizeField(field, next.width, next.height);\n      width = next.width;\n      height = next.height;\n      // A still frame is replayed from a layout made for the new size.\n      if (replayed !== undefined) replayed = Number.POSITIVE_INFINITY;\n      drawn = false;\n      loop.invalidate();\n    }),\n    onThemeChange(() => {\n      colors = readColors(element, COLORS);\n      drawn = false;\n      loop.invalidate();\n    }),\n  ];\n\n  return {\n    update(next) {\n      const before = options;\n      options = withDefaults(defaults, next);\n      if (options.seed !== before.seed) {\n        field = createField(options.seed, width, height);\n        replayed = 0;\n      } else if (options.intensity !== before.intensity && replayed !== undefined) {\n        // The idle knocks depend on intensity, so a fixed frame is replayed with the new value.\n        replayed = Number.POSITIVE_INFINITY;\n      }\n      drawn = false;\n      loop.set({ time: options.time, paused: options.paused, speed: options.speed });\n    },\n    destroy() {\n      loop.destroy();\n      for (const stop of stops) stop();\n      pointer.destroy();\n      surface?.destroy();\n      releaseRoot();\n    },\n  };\n}\n",
+			"path": "core/clay-field.js",
+			"_imports_": [
+				{
+					"import": "../../../../shared/gl/surface.js",
+					"item": "gl",
+					"file": {
+						"type": "swatchbook",
+						"path": "gl/surface.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/color.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/color.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/loop.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/loop.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/options.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/options.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/pointer.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/pointer.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/resize.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/resize.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/theme.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/theme.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "./physics.js",
+					"item": "clay-field-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/physics.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "./shader.js",
+					"item": "clay-field-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/shader.js"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		},
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "import { WEIGHTS } from '../../../../shared/materials/clay-motion.js';\nimport { createRandom } from '../../../../shared/runtime/random.js';\n\nexport const STEP = 1 / 120;\n/** Seconds between the idle knocks, when nothing else moves the forms. */\nconst KNOCK_EVERY = 3.4;\nconst KNOCK_STEPS = Math.round(KNOCK_EVERY / STEP);\n\n/** The forms' size: the field holds 8 to 26 of them, about one per 150 by 150 pixels. */\nexport function fieldScale(width, height) {\n  const area = Math.max(1, width * height);\n  const count = Math.round(Math.min(26, Math.max(8, area / 22500)));\n  return { count, size: Math.sqrt(area / count) };\n}\n\n/**\n * Lays the forms out the way they end up on a modeler's table: a few loose groups where forms\n * rest against each other, and some strays between them, largest first. Each form goes to the\n * free spot nearest its group's center that it reaches in a few tries. The same seed and size\n * always give the same layout.\n */\nexport function createField(seed, width, height) {\n  const random = createRandom(seed);\n  const { count, size } = fieldScale(width, height);\n  const specs = Array.from({ length: count }, () => {\n    const kind = random.pick([0, 0, 0, 1, 2, 2]);\n    const big = random.next() < 0.15 ? 1.2 : 1;\n    const radius = size * random.range(0.1, 0.22) * big * (kind === 2 ? 0.85 : 1);\n    const half = kind === 0 ? radius * random.range(0, 0.25) : radius * random.range(0.4, 0.8);\n    // Pale clay most often, then the three accent clays.\n    const color = random.pick([0, 0, 0, 1, 1, 2, 3, 3]);\n    return { kind, radius, half, color };\n  }).sort((a, b) => b.radius + b.half - (a.radius + a.half));\n  // Groups spread across the long side of the table, so no half of it is left bare.\n  const across = width >= height;\n  const groupCount = Math.max(2, Math.round(count / 6));\n  const groups = Array.from({ length: groupCount }, (_, index) => {\n    const along = (index + random.range(0.3, 0.7)) / groupCount;\n    const side = random.range(0.25, 0.75);\n    return { x: (across ? along : side) * width, y: (across ? side : along) * height };\n  });\n  const bodies = [];\n  for (const spec of specs) {\n    const reach = spec.radius + spec.half;\n    // About one form in four strays from the groups.\n    const stray = random.next() < 0.25;\n    const group = random.pick(groups);\n    const spread = stray ? Math.max(width, height) : size * 1.1;\n    let best;\n    for (let attempt = 0; attempt < 40; attempt++) {\n      const x = group.x + random.gaussian() * spread;\n      const y = group.y + random.gaussian() * spread;\n      if (x < reach || y < reach || x > width - reach || y > height - reach) continue;\n      const candidate = {\n        x,\n        y,\n        angle: random.range(0, Math.PI),\n        score: Math.hypot(x - group.x, y - group.y),\n      };\n      const probe = makeBody(spec.kind, spec.color, spec.radius, spec.half, candidate, 0);\n      // Nearly touching is fine, as clay rests against clay; overlapping is not.\n      if (bodies.some((other) => separation(probe, other) < 1.5)) continue;\n      if (stray)\n        candidate.score = -Math.min(...bodies.map((other) => separation(probe, other)), size);\n      if (!best || candidate.score < best.score) best = candidate;\n    }\n    if (best) {\n      bodies.push(\n        makeBody(spec.kind, spec.color, spec.radius, spec.half, best, random.range(0, 99)),\n      );\n    }\n  }\n  return { bodies, width, height, steps: 0, seed };\n}\n\nfunction makeBody(kind, color, radius, half, at, grain) {\n  return {\n    kind,\n    color,\n    x: at.x,\n    y: at.y,\n    vx: 0,\n    vy: 0,\n    angle: at.angle,\n    spin: 0,\n    half,\n    radius,\n    // Clay is dense: mass goes with the area of the form.\n    mass: (radius * radius * Math.PI + 4 * half * radius) / 1000,\n    rollX: 0,\n    rollY: 0,\n    squash: 0,\n    squashRate: 0,\n    squashAngle: 0,\n    lift: 0,\n    liftRate: 0,\n    grain,\n  };\n}\n\n/** Moves the forms to a new field size, keeping where they sit as a share of it. */\nexport function resizeField(field, width, height) {\n  const sx = width / Math.max(1, field.width);\n  const sy = height / Math.max(1, field.height);\n  for (const body of field.bodies) {\n    body.x *= sx;\n    body.y *= sy;\n  }\n  field.width = width;\n  field.height = height;\n}\n\nfunction segment(body) {\n  const dx = Math.cos(body.angle) * body.half;\n  const dy = Math.sin(body.angle) * body.half;\n  return [body.x - dx, body.y - dy, body.x + dx, body.y + dy];\n}\n\nconst clamp01 = (value) => Math.min(1, Math.max(0, value));\n\n/** The closest point on the segment from (ax, ay) to (bx, by) to the point (px, py). */\nfunction closest(ax, ay, bx, by, px, py) {\n  const dx = bx - ax;\n  const dy = by - ay;\n  const length = dx * dx + dy * dy;\n  const t = length > 0 ? clamp01(((px - ax) * dx + (py - ay) * dy) / length) : 0;\n  return [ax + dx * t, ay + dy * t];\n}\n\n/**\n * The closest points of two segments, by alternating projections, which settles in a few\n * rounds for segments as short as these.\n */\nfunction closestPair(a, b) {\n  const [ax, ay, bx, by] = segment(a);\n  const [cx, cy, dx, dy] = segment(b);\n  let [qx, qy] = closest(cx, cy, dx, dy, a.x, a.y);\n  let [px, py] = closest(ax, ay, bx, by, qx, qy);\n  for (let round = 0; round < 3; round++) {\n    [qx, qy] = closest(cx, cy, dx, dy, px, py);\n    [px, py] = closest(ax, ay, bx, by, qx, qy);\n  }\n  return [px, py, qx, qy];\n}\n\n/** The gap between two forms' outlines; negative when they overlap. */\nexport function separation(a, b) {\n  const [px, py, qx, qy] = closestPair(a, b);\n  return Math.hypot(qx - px, qy - py) - a.radius - b.radius;\n}\n\nfunction knock(body, nx, ny, depth, impulse) {\n  body.squashAngle = Math.atan2(ny, nx);\n  // A harder knock flattens the clay more, up to about a fifth.\n  body.squashRate += Math.min(2.4, (impulse / body.mass) * 0.004 + depth * 0.02);\n}\n\n/**\n * Pushes `body` out of contact along the normal (nx, ny) by `depth`, with an impulse that stops\n * it moving into the contact, applied at (px, py) so an off-center knock turns it.\n */\nfunction resolve(body, nx, ny, depth, px, py, pushX, pushY, share) {\n  body.x += nx * depth * share;\n  body.y += ny * depth * share;\n  const closing = (body.vx - pushX) * nx + (body.vy - pushY) * ny;\n  if (closing >= 0) return;\n  // Clay barely rebounds: almost all the closing speed is lost.\n  const change = -closing * 1.05;\n  body.vx += nx * change;\n  body.vy += ny * change;\n  const arm = (px - body.x) * ny - (py - body.y) * nx;\n  const inertia = (body.radius + body.half) ** 2 * 0.5;\n  body.spin += (-arm * change) / inertia;\n  knock(body, nx, ny, depth, change * body.mass);\n}\n\nfunction collide(a, b) {\n  const [px, py, qx, qy] = closestPair(a, b);\n  let nx = qx - px;\n  let ny = qy - py;\n  const distance = Math.hypot(nx, ny);\n  const depth = a.radius + b.radius - distance;\n  if (depth <= 0) return;\n  if (distance > 1e-6) {\n    nx /= distance;\n    ny /= distance;\n  } else {\n    nx = 1;\n    ny = 0;\n  }\n  const total = a.mass + b.mass;\n  const contactX = px + nx * a.radius;\n  const contactY = py + ny * a.radius;\n  // Each takes the other's velocity as the frame the contact is measured in, weighted by mass,\n  // so a heavy slab shoves a pebble and a pebble barely moves a slab.\n  const mvx = (a.vx * a.mass + b.vx * b.mass) / total;\n  const mvy = (a.vy * a.mass + b.vy * b.mass) / total;\n  resolve(a, -nx, -ny, depth, contactX, contactY, mvx, mvy, b.mass / total);\n  resolve(b, nx, ny, depth, contactX, contactY, mvx, mvy, a.mass / total);\n}\n\nfunction push(body, pusher, pushX, pushY) {\n  const [ax, ay, bx, by] = segment(body);\n  const [cx, cy] = closest(ax, ay, bx, by, pusher.x, pusher.y);\n  let nx = cx - pusher.x;\n  let ny = cy - pusher.y;\n  const distance = Math.hypot(nx, ny);\n  const depth = pusher.radius + body.radius - distance;\n  if (depth <= 0) return;\n  if (distance > 1e-6) {\n    nx /= distance;\n    ny /= distance;\n  } else {\n    nx = 0;\n    ny = -1;\n  }\n  resolve(body, nx, ny, depth, cx - nx * body.radius, cy - ny * body.radius, pushX, pushY, 1);\n}\n\nfunction wall(body, width, height) {\n  const [ax, ay, bx, by] = segment(body);\n  const r = body.radius;\n  const left = Math.min(ax, bx) - r;\n  const right = Math.max(ax, bx) + r;\n  const top = Math.min(ay, by) - r;\n  const bottom = Math.max(ay, by) + r;\n  if (left < 0) resolve(body, 1, 0, -left, body.x - r, body.y, 0, 0, 1);\n  if (right > width) resolve(body, -1, 0, right - width, body.x + r, body.y, 0, 0, 1);\n  if (top < 0) resolve(body, 0, 1, -top, body.x, body.y - r, 0, 0, 1);\n  if (bottom > height) resolve(body, 0, -1, bottom - height, body.x, body.y + r, 0, 0, 1);\n}\n\nconst SQUASH = WEIGHTS.medium;\nconst LIFT = WEIGHTS.heavy;\n\n/**\n * One fixed step of `STEP` seconds. `from` and `to` are where a pusher was at the start and the\n * end of the step, so a fast pointer cannot jump over a form; `strength` scales the idle knocks.\n */\nexport function stepField(field, from, to, strength) {\n  const dt = STEP;\n  const { bodies } = field;\n  field.steps++;\n  if (strength > 0 && field.steps % KNOCK_STEPS === 0 && bodies.length > 0) {\n    // When nobody touches the table, a form is flicked now and then, so the field shows how it\n    // moves: it slides, knocks into its neighbors and settles.\n    const random = createRandom(field.seed * 7919 + field.steps / KNOCK_STEPS);\n    const body = random.pick(bodies);\n    const toward = Math.atan2(field.height / 2 - body.y, field.width / 2 - body.x);\n    const angle = toward + random.range(-1.2, 1.2);\n    const speed = (120 + 160 * strength) * random.range(0.8, 1.2);\n    body.vx += Math.cos(angle) * speed;\n    body.vy += Math.sin(angle) * speed;\n    body.spin += random.range(-1.5, 1.5);\n  }\n  for (const body of bodies) {\n    body.x += body.vx * dt;\n    body.y += body.vy * dt;\n    body.angle += body.spin * dt;\n    // Round forms roll and their surface travels; long ones roll only across their length, and\n    // slabs slide.\n    if (body.kind !== 2) {\n      const along =\n        body.kind === 0 ? 0 : body.vx * Math.cos(body.angle) + body.vy * Math.sin(body.angle);\n      body.rollX += (body.vx - along * Math.cos(body.angle)) * dt;\n      body.rollY += (body.vy - along * Math.sin(body.angle)) * dt;\n    }\n  }\n  if (from && to) {\n    const pushX = (to.x - from.x) / dt;\n    const pushY = (to.y - from.y) / dt;\n    for (const body of bodies) push(body, to, pushX, pushY);\n  }\n  for (let round = 0; round < 2; round++) {\n    for (let i = 0; i < bodies.length; i++) {\n      for (let j = i + 1; j < bodies.length; j++) {\n        const a = bodies[i];\n        const b = bodies[j];\n        // A cheap test on the bounding circles before the segment test.\n        const reach = a.radius + a.half + b.radius + b.half;\n        if (Math.abs(a.x - b.x) < reach && Math.abs(a.y - b.y) < reach) collide(a, b);\n      }\n    }\n    for (const body of bodies) wall(body, field.width, field.height);\n  }\n  for (const body of bodies) {\n    // Clay drags on the table: a steady friction that brings it to a full stop, plus a little\n    // drag that grows with speed. Nothing glides.\n    const speed = Math.hypot(body.vx, body.vy);\n    const slowed = Math.max(0, speed - 520 * dt) * Math.exp(-2.2 * dt);\n    const keep = speed > 0 ? slowed / speed : 0;\n    body.vx *= keep;\n    body.vy *= keep;\n    const turning = Math.abs(body.spin);\n    const spun = Math.max(0, turning - 7 * dt) * Math.exp(-2 * dt);\n    body.spin = turning > 0 ? (body.spin * spun) / turning : 0;\n    body.squashRate +=\n      ((-SQUASH.stiffness * body.squash - SQUASH.damping * body.squashRate) / SQUASH.mass) * dt;\n    body.squash = Math.min(0.22, Math.max(-0.08, body.squash + body.squashRate * dt));\n    // A form rocks up off the table a little while it moves fast and sinks back as it stops,\n    // which is what loosens and then tightens its contact shadow.\n    const rock = Math.min(5, speed * 0.012) - body.lift;\n    body.liftRate += ((LIFT.stiffness * rock - LIFT.damping * body.liftRate) / LIFT.mass) * dt;\n    body.lift = Math.max(0, body.lift + body.liftRate * dt);\n  }\n}\n\n/** Whether anything is still moving, so a frame can be skipped when the table is at rest. */\nexport function moving(field) {\n  return field.bodies.some(\n    (body) =>\n      Math.abs(body.vx) + Math.abs(body.vy) > 0.01 ||\n      Math.abs(body.spin) > 1e-4 ||\n      Math.abs(body.squash) > 1e-4 ||\n      Math.abs(body.squashRate) > 1e-3 ||\n      body.lift > 0.01,\n  );\n}\n",
+			"path": "core/physics.js",
+			"_imports_": [
+				{
+					"import": "../../../../shared/materials/clay-motion.js",
+					"item": "materials",
+					"file": {
+						"type": "swatchbook",
+						"path": "materials/clay-motion.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/random.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/random.js"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		},
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "import { clayGlsl } from '../../../../shared/materials/clay-glsl.js';\nimport { linkGlsl, noiseGlsl } from '../../../../shared/materials/glsl.js';\n\n/** The most forms the shader draws; the field holds at most 26. */\nexport const MAX_FORMS = 26;\n\n/*\n * The table seen from above, in CSS pixels with y up (GLSL's way). Per form: uA is the center,\n * angle and half-length; uB the radius, kind, color and dent offset; uC the squash, its angle and\n * how far the surface has rolled; uD the lift.\n *\n * A form's outline is a distance in its own frame: pebbles and beans use Quilez's estimate of the\n * distance to an ellipse (its implicit function divided by its gradient), slabs a rounded box, and\n * the outline that is drawn wobbles a little, as hand-rolled clay does.\n *\n * Each pixel finds the nearest form by a cheap ellipse distance and shades only that one exactly:\n * its outline distance becomes a rounded height and a normal (sbClayNormal), soft dents that\n * travel with it bend the normal, and sbClayMatcap lights it. Every form darkens what is near it\n * with a tight occlusion crease where it meets the table and a soft cast shadow away from the\n * light; both loosen as the form lifts while it moves. A form is shaded by its neighbors' shadows\n * but not by its own. Forms too far away for their shadow to reach a pixel are skipped there, and the\n * result is dithered so the backdrop's slow falloff does not band on dark screens.\n */\nexport const FRAGMENT = `${linkGlsl(noiseGlsl, clayGlsl)}\nuniform vec2 uSize;\nuniform int uCount;\nuniform vec4 uA[${MAX_FORMS}];\nuniform vec4 uB[${MAX_FORMS}];\nuniform vec4 uC[${MAX_FORMS}];\nuniform float uD[${MAX_FORMS}];\nuniform vec3 uGround;\nuniform vec4 uShadow;\nuniform vec3 uClay[4];\nuniform vec2 uSeed;\nconst vec3 LIGHT = vec3(-0.48, 0.62, 0.62);\nvec2 rot(vec2 p, float a) {\nfloat c = cos(a), s = sin(a);\nreturn vec2(c * p.x + s * p.y, -s * p.x + c * p.y);\n}\nvec2 local(vec2 p, int i) {\nvec2 q = rot(p - uA[i].xy, uC[i].y);\nq *= vec2(1.0 / (1.0 - uC[i].x), 1.0 - uC[i].x);\nreturn rot(rot(q, -uC[i].y), uA[i].z);\n}\nfloat shape(vec2 q, int i, bool wobble) {\nfloat r = uB[i].x;\nfloat h = uA[i].w;\nfloat k = mod(uB[i].y, 3.0);\nfloat g = uB[i].w;\nfloat w = wobble ? 1.0 + 0.06 * sin(2.0 * atan(q.y, q.x) + g) + 0.035 * sin(3.0 * atan(q.y, q.x) + g * 1.7) : 1.0;\nif (k < 1.5) {\nvec2 ab = vec2(h + r, r);\nq.y *= 1.0 + 0.12 * sin(g * 2.3) * q.x / ab.x;\nq.y += k * 0.14 * sin(g) * q.x * q.x / ab.x;\nfloat k0 = length(q / ab);\nreturn k0 * (k0 - 1.0) / length(q / (ab * ab)) * w;\n}\nfloat c = r * 0.6;\nvec2 e = abs(q) - vec2(h + r * 0.7, r) + c;\nreturn (length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - c) * w;\n}\nfloat shape(vec2 p, int i) {\nreturn shape(local(p, i), i, true);\n}\nvoid main() {\nfloat ratio = uResolution.x / uSize.x;\nvec2 p = gl_FragCoord.xy / ratio;\nfloat aa = 0.75 / ratio;\nvec2 uv = gl_FragCoord.xy / uResolution;\nvec3 ground = uGround * (1.03 - 0.07 * length(uv - vec2(0.25, 0.95)));\nint near = -1;\nfloat best = 1e9;\nfloat shade = 0.0;\nfloat own = 0.0;\nfor (int i = 0; i < ${MAX_FORMS}; i++) {\nif (i >= uCount) break;\nfloat r = uB[i].x;\nfloat lift = uD[i];\nvec2 off = p - uA[i].xy;\nfloat reach = (uA[i].w + r) * 1.3 + r * 1.3 + lift * 9.5 + 9.0;\nif (dot(off, off) > reach * reach) continue;\nfloat tall = r * (mod(uB[i].y, 3.0) > 1.5 ? 0.45 : 0.75);\nfloat d = shape(local(p, i), i, false);\nvec2 away = vec2(0.48, -0.62) * (tall * 0.8 + lift * 1.4);\nfloat fall = 1.0 - smoothstep(-r * 0.25 - lift, r * 0.7 + lift * 2.0, shape(local(p - away, i), i, false));\nfloat crease = exp(-max(d, 0.0) / (1.2 + r * 0.06 + lift * 0.9)) * exp(-lift / 5.0);\nfloat dark = max(fall * 0.5 * exp(-lift / 30.0), crease * (d > 0.0 ? 0.9 : 0.0));\nshade = 1.0 - (1.0 - shade) * (1.0 - dark);\nif (d < best) { best = d; near = i; own = dark; }\n}\nvec3 color = mix(ground, uShadow.rgb, clamp(shade * uShadow.a * 1.5, 0.0, 1.0));\nif (near >= 0) {\nint i = near;\nfloat d = shape(p, i);\nif (d < aa) {\nfloat r = uB[i].x;\nfloat slab = mod(uB[i].y, 3.0) > 1.5 ? 1.0 : 0.0;\nfloat radius = r * mix(0.95, 0.45, slab);\nvec2 grad = vec2(shape(p + vec2(1.5, 0.0), i) - shape(p - vec2(1.5, 0.0), i), shape(p + vec2(0.0, 1.5), i) - shape(p - vec2(0.0, 1.5), i)) / 3.0;\nvec3 n = sbClayNormal(d, grad, radius);\nvec2 q = rot(p - uA[i].xy, uA[i].z) - rot(uC[i].zw, uA[i].z);\nvec2 dq = q / 24.0 + uB[i].w + uSeed;\nfloat e = 0.35;\nvec2 dent = vec2(sbFbm(dq + vec2(e, 0.0), uSeed, 2) - sbFbm(dq - vec2(e, 0.0), uSeed, 2), sbFbm(dq + vec2(0.0, e), uSeed, 2) - sbFbm(dq - vec2(0.0, e), uSeed, 2));\nn = normalize(n + vec3(rot(dent, -uA[i].z) * mix(0.3, 0.5, slab) * n.z, 0.0));\nint c = int(floor(uB[i].y / 3.0 + 0.01));\nvec3 base = c == 0 ? uClay[0] : c == 1 ? uClay[1] : c == 2 ? uClay[2] : uClay[3];\nvec3 lit = sbClayMatcap(n, sbClayThin(d, radius), base, uGround, LIGHT, 0.7);\nfloat others = 1.0 - (1.0 - shade) / max(1.0 - own, 0.01);\nfloat occl = 1.0 - others * 0.6 * smoothstep(-r, 0.0, -d) * uShadow.a;\ncolor = mix(color, lit * occl, 1.0 - smoothstep(-aa, aa, d));\n}\n}\ncolor += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;\noutColor = vec4(color, 1.0);\n}\n`;\n",
+			"path": "core/shader.js",
+			"_imports_": [
+				{
+					"import": "../../../../shared/materials/clay-glsl.js",
+					"item": "materials",
+					"file": {
+						"type": "swatchbook",
+						"path": "materials/clay-glsl.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/materials/glsl.js",
+					"item": "materials",
+					"file": {
+						"type": "swatchbook",
+						"path": "materials/glsl.js"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"gl",
+		"runtime",
+		"materials"
+	],
+	"dependencies": [],
+	"devDependencies": []
+}

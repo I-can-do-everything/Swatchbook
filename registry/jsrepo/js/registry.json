@@ -352,6 +352,191 @@
 			]
 		},
 		{
+			"name": "clay-field-core",
+			"title": "Clay field core",
+			"description": "The framework-free core of Clay field, used by every framework version.",
+			"type": "swatchbook",
+			"add": "when-needed",
+			"registryDependencies": [
+				"gl",
+				"runtime",
+				"materials"
+			],
+			"dependencies": [],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "core/clay-field.css",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "core/clay-field.js",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "core/physics.js",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "core/shader.js",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			]
+		},
+		{
+			"name": "clay-field-react",
+			"title": "Clay field (react)",
+			"description": "Soft clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"clay-field-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "react",
+					"version": "^19.0.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "ClayField.jsx",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"backgrounds",
+				"clay",
+				"react"
+			]
+		},
+		{
+			"name": "clay-field-vue",
+			"title": "Clay field (vue)",
+			"description": "Soft clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"clay-field-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "vue",
+					"version": "^3.5.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "ClayField.vue",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"backgrounds",
+				"clay",
+				"vue"
+			]
+		},
+		{
+			"name": "clay-field-svelte",
+			"title": "Clay field (svelte)",
+			"description": "Soft clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"clay-field-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "svelte",
+					"version": "^5.0.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "ClayField.svelte",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"backgrounds",
+				"clay",
+				"svelte"
+			]
+		},
+		{
+			"name": "clay-field-vanilla",
+			"title": "Clay field (vanilla)",
+			"description": "Soft clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"runtime",
+				"clay-field-core"
+			],
+			"dependencies": [],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "clay-field.element.js",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "example",
+					"path": "usage.html",
+					"registryDependencies": [
+						"clay-field-core"
+					],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"backgrounds",
+				"clay",
+				"vanilla"
+			]
+		},
+		{
 			"name": "stamp-core",
 			"title": "Stamp core",
 			"description": "The framework-free core of Stamp, used by every framework version.",

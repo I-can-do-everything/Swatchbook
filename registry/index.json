@@ -33,6 +33,46 @@
   "shared": "shared.json",
   "pieces": [
     {
+      "id": "backgrounds/clay-field",
+      "slug": "clay-field",
+      "name": "Clay field",
+      "category": "backgrounds",
+      "material": "clay",
+      "description": "Soft clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
+      "added": "1.0.0",
+      "animated": true,
+      "template": "shader",
+      "role": "decorative",
+      "peerDependencies": {},
+      "screenshots": {
+        "light": "pieces/backgrounds/clay-field/screenshot-light.webp",
+        "dark": "pieces/backgrounds/clay-field/screenshot-dark.webp"
+      },
+      "frameworks": {
+        "react": [
+          "ts",
+          "js"
+        ],
+        "vue": [
+          "ts",
+          "js"
+        ],
+        "svelte": [
+          "ts",
+          "js"
+        ],
+        "angular": [
+          "ts"
+        ],
+        "vanilla": [
+          "ts",
+          "js"
+        ]
+      },
+      "coreBytes": 10411,
+      "file": "pieces/clay-field.json"
+    },
+    {
       "id": "components/stamp",
       "slug": "stamp",
       "name": "Stamp",

@@ -1,0 +1,118 @@
+{
+  "$schema": "../../../schema/piece.schema.json",
+  "name": "Clay field",
+  "slug": "clay-field",
+  "category": "backgrounds",
+  "material": "clay",
+  "description": "Soft clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
+  "added": "1.0.0",
+  "animated": true,
+  "template": "shader",
+  "stage": "fill",
+  "props": [
+    {
+      "name": "seed",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 9999,
+      "step": 1,
+      "description": "Seed for every random choice. The same seed always draws the same picture."
+    },
+    {
+      "name": "time",
+      "type": "number",
+      "optional": true,
+      "min": 0,
+      "max": 60,
+      "step": 0.1,
+      "unit": "s",
+      "description": "A fixed time in seconds. When set, the piece draws that frame and does not animate."
+    },
+    {
+      "name": "paused",
+      "type": "boolean",
+      "default": false,
+      "description": "Stops the animation on the current frame."
+    },
+    {
+      "name": "speed",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.05,
+      "description": "How fast the animation runs. 1 is the designed speed."
+    },
+    {
+      "name": "intensity",
+      "type": "number",
+      "default": 0.6,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "description": "How hard the pointer pushes the forms and how often they are knocked about when nobody touches them."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "Content shown on top of the effect, such as a headline."
+    }
+  ],
+  "cssVars": [
+    {
+      "name": "--sb-clay-field-ground",
+      "light": "#e6e0d7",
+      "dark": "#211f1d",
+      "description": "The seamless backdrop the clay rests on."
+    },
+    {
+      "name": "--sb-clay-field-shadow",
+      "light": "#4a382a66",
+      "dark": "#000000a6",
+      "description": "Contact and cast shadows, with the darkest alpha they reach."
+    },
+    {
+      "name": "--sb-clay-field-clay",
+      "light": "#cdbfa9",
+      "dark": "#b9ab98",
+      "description": "Pale clay, the most common form."
+    },
+    {
+      "name": "--sb-clay-field-accent-1",
+      "light": "#b5603f",
+      "dark": "#c87556",
+      "description": "Terracotta clay."
+    },
+    {
+      "name": "--sb-clay-field-accent-2",
+      "light": "#6f7c48",
+      "dark": "#8f9670",
+      "description": "Olive clay."
+    },
+    {
+      "name": "--sb-clay-field-accent-3",
+      "light": "#5d7186",
+      "dark": "#8498ad",
+      "description": "Slate clay."
+    }
+  ],
+  "example": {
+    "props": {},
+    "children": ""
+  },
+  "screenshot": {
+    "seed": 1,
+    "time": 5
+  },
+  "accessibility": {
+    "role": "decorative",
+    "notes": "The drawing is hidden from assistive technology and takes no focus. Content placed inside the piece stays readable and focusable. Under reduced motion the forms rest where they were laid out and nothing moves, even under the pointer."
+  },
+  "performance": {
+    "notes": "One full-surface WebGL2 shader; the physics of up to 26 forms runs on the main thread in fixed steps of 1/120 s. Nothing is drawn while the table is at rest, the context is released off screen, and the resolution drops when frames run long.",
+    "coreBytes": 10411,
+    "frameMs": 3.9
+  }
+}

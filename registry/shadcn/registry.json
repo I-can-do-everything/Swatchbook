@@ -4,6 +4,133 @@
   "homepage": "https://github.com/I-can-do-everything/Swatchbook",
   "items": [
     {
+      "name": "clay-field",
+      "type": "registry:component",
+      "title": "Clay field",
+      "description": "Soft clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
+      "dependencies": [],
+      "categories": [
+        "backgrounds",
+        "clay"
+      ],
+      "meta": {
+        "swatchbook": "backgrounds/clay-field",
+        "version": "0.0.0"
+      },
+      "files": [
+        {
+          "path": "swatchbook/ClayField.tsx",
+          "type": "registry:component",
+          "target": "components/swatchbook/ClayField.tsx"
+        },
+        {
+          "path": "swatchbook/core/clay-field.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/core/clay-field.ts"
+        },
+        {
+          "path": "swatchbook/core/physics.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/core/physics.ts"
+        },
+        {
+          "path": "swatchbook/core/shader.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/core/shader.ts"
+        },
+        {
+          "path": "swatchbook/core/clay-field.css",
+          "type": "registry:lib",
+          "target": "components/swatchbook/core/clay-field.css"
+        },
+        {
+          "path": "swatchbook/runtime/options.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/options.ts"
+        },
+        {
+          "path": "swatchbook/gl/surface.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/gl/surface.ts"
+        },
+        {
+          "path": "swatchbook/runtime/resize.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/resize.ts"
+        },
+        {
+          "path": "swatchbook/runtime/media.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/media.ts"
+        },
+        {
+          "path": "swatchbook/runtime/visibility.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/visibility.ts"
+        },
+        {
+          "path": "swatchbook/runtime/color.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/color.ts"
+        },
+        {
+          "path": "swatchbook/runtime/loop.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/loop.ts"
+        },
+        {
+          "path": "swatchbook/runtime/quality.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/quality.ts"
+        },
+        {
+          "path": "swatchbook/runtime/ticker.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/ticker.ts"
+        },
+        {
+          "path": "swatchbook/runtime/env.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/env.ts"
+        },
+        {
+          "path": "swatchbook/runtime/pointer.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/pointer.ts"
+        },
+        {
+          "path": "swatchbook/runtime/theme.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/theme.ts"
+        },
+        {
+          "path": "swatchbook/materials/clay-motion.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/materials/clay-motion.ts"
+        },
+        {
+          "path": "swatchbook/runtime/spring.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/spring.ts"
+        },
+        {
+          "path": "swatchbook/runtime/random.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/random.ts"
+        },
+        {
+          "path": "swatchbook/materials/clay-glsl.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/materials/clay-glsl.ts"
+        },
+        {
+          "path": "swatchbook/materials/glsl.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/materials/glsl.ts"
+        }
+      ]
+    },
+    {
       "name": "stamp",
       "type": "registry:component",
       "title": "Stamp",

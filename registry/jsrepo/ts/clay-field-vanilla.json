@@ -1,0 +1,89 @@
+{
+	"name": "clay-field-vanilla",
+	"title": "Clay field (vanilla)",
+	"description": "Soft clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "import {\n  type AttributeType,\n  observedAttributes,\n  parseAttribute,\n  propName,\n} from '../../../../shared/runtime/element';\nimport { defineElement, ElementBase } from '../../../../shared/runtime/env';\nimport type { OptionsInput, PieceInstance } from '../../../../shared/runtime/options';\nimport { type ClayFieldOptions, mount } from '../core/clay-field';\n\nconst types = {\n  seed: 'number',\n  time: 'number',\n  paused: 'boolean',\n  speed: 'number',\n  intensity: 'number',\n} satisfies Record<keyof ClayFieldOptions, AttributeType>;\n\ntype Key = keyof ClayFieldOptions;\n\n/** `<sb-clay-field>`: the plain HTML version. Set options as attributes or as properties. */\nexport class ClayFieldElement extends ElementBase {\n  static readonly observedAttributes = observedAttributes(types);\n\n  #options: OptionsInput<ClayFieldOptions> = {};\n  #piece: PieceInstance<ClayFieldOptions> | undefined;\n\n  connectedCallback(): void {\n    // A property set before the element was defined hides the setter; move it through the setter.\n    for (const key of Object.keys(types) as Key[]) {\n      if (!Object.hasOwn(this, key)) continue;\n      const value = this[key];\n      Reflect.deleteProperty(this, key);\n      this.#set(key, value);\n    }\n    this.#piece ??= mount(this, this.#options);\n  }\n\n  disconnectedCallback(): void {\n    this.#piece?.destroy();\n    this.#piece = undefined;\n  }\n\n  attributeChangedCallback(name: string, _previous: string | null, value: string | null): void {\n    const key = propName(name) as Key;\n    this.#set(key, parseAttribute(types[key], value));\n  }\n\n  #set(key: Key, value: unknown): void {\n    this.#options = { ...this.#options, [key]: value };\n    this.#piece?.update(this.#options);\n  }\n\n  get seed(): number | undefined {\n    return this.#options.seed;\n  }\n  set seed(value: number | undefined) {\n    this.#set('seed', value);\n  }\n\n  get time(): number | undefined {\n    return this.#options.time;\n  }\n  set time(value: number | undefined) {\n    this.#set('time', value);\n  }\n\n  get paused(): boolean | undefined {\n    return this.#options.paused;\n  }\n  set paused(value: boolean | undefined) {\n    this.#set('paused', value);\n  }\n\n  get speed(): number | undefined {\n    return this.#options.speed;\n  }\n  set speed(value: number | undefined) {\n    this.#set('speed', value);\n  }\n\n  get intensity(): number | undefined {\n    return this.#options.intensity;\n  }\n  set intensity(value: number | undefined) {\n    this.#set('intensity', value);\n  }\n}\n\ndefineElement('sb-clay-field', ClayFieldElement);\n\ndeclare global {\n  interface HTMLElementTagNameMap {\n    'sb-clay-field': ClayFieldElement;\n  }\n}\n",
+			"path": "clay-field.element.ts",
+			"_imports_": [
+				{
+					"import": "../../../../shared/runtime/element",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/element.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/env",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/env.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/options",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/options.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/clay-field",
+					"item": "clay-field-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/clay-field.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		},
+		{
+			"type": "swatchbook",
+			"role": "example",
+			"content": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>Clay field</title>\n    <link rel=\"stylesheet\" href=\"../core/clay-field.css\" />\n    <script type=\"module\" src=\"./clay-field.element.js\"></script>\n    <style>\n      html {\n        color-scheme: light dark;\n      }\n      body {\n        margin: 0;\n      }\n      sb-clay-field {\n        display: block;\n        height: 100vh;\n      }\n    </style>\n  </head>\n  <body>\n    <sb-clay-field seed=\"1\"></sb-clay-field>\n  </body>\n</html>\n",
+			"path": "usage.html",
+			"_imports_": [
+				{
+					"import": "../core/clay-field.css",
+					"item": "clay-field-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/clay-field.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [
+				"clay-field-core"
+			],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"runtime",
+		"clay-field-core"
+	],
+	"dependencies": [],
+	"devDependencies": [],
+	"categories": [
+		"backgrounds",
+		"clay",
+		"vanilla"
+	]
+}

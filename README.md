@@ -22,6 +22,12 @@ The pieces are not built yet. This repository currently holds the foundations: t
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------- |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="pieces/components/stamp/screenshot-dark.webp" /><img src="pieces/components/stamp/screenshot-light.webp" alt="Stamp, a still frame" width="320" height="200" /></picture> | [Stamp](pieces/components/stamp/) | print    | A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press. |
 
+### Backgrounds
+
+|                                                                                                                                                                                                                                                          | Piece                                        | Material | Description                                                                                                   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="pieces/backgrounds/clay-field/screenshot-dark.webp" /><img src="pieces/backgrounds/clay-field/screenshot-light.webp" alt="Clay field, a still frame" width="320" height="200" /></picture> | [Clay field](pieces/backgrounds/clay-field/) | clay     | Soft clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight. |
+
 <!-- catalog:end -->
 
 ## Working on Swatchbook

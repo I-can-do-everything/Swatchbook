@@ -1,0 +1,26 @@
+@layer swatchbook {
+  /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */
+  :root {
+    --sb-clay-field-ground: light-dark(#e6e0d7, #211f1d);
+    --sb-clay-field-shadow: light-dark(#4a382a66, #000000a6);
+    --sb-clay-field-clay: light-dark(#cdbfa9, #b9ab98);
+    --sb-clay-field-accent-1: light-dark(#b5603f, #c87556);
+    --sb-clay-field-accent-2: light-dark(#6f7c48, #8f9670);
+    --sb-clay-field-accent-3: light-dark(#5d7186, #8498ad);
+  }
+
+  .sb-clay-field {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: hidden;
+    isolation: isolate;
+    /* Shown before the first frame and wherever WebGL2 is not available. */
+    background: var(--sb-clay-field-ground);
+  }
+
+  .sb-clay-field > canvas {
+    z-index: -1;
+  }
+}
