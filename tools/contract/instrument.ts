@@ -1,10 +1,16 @@
 /**
  * Runs in the page before any other script, through Playwright's addInitScript. It wraps the
- * browser APIs a piece can leak (listeners, animation frames, observers, intervals and WebGL
- * contexts) and counts what is still active, so the tests check what the piece really did
- * rather than what it claims. It must stay self-contained: Playwright sends it as source text.
+ * browser APIs a piece can leak (listeners, animation frames, observers, timers and WebGL
+ * contexts) and counts what is still active, and it counts the work a piece does (frames
+ * requested, timer callbacks, canvas and WebGL draw calls, and changes to the page), so the tests
+ * check what the piece really did rather than what piece.json claims. It must stay
+ * self-contained: Playwright sends it as source text.
  */
 export function instrument(): void {
+  // Taken before the observers are wrapped below, so the page's own change counter is not
+  // counted as an observer a piece left behind.
+  const MutationObserverOriginal = window.MutationObserver;
+
   interface ListenerRecord {
     target: EventTarget;
     type: string;
@@ -108,18 +114,93 @@ export function instrument(): void {
     Object.defineProperty(window, name, { value: Wrapped, configurable: true, writable: true });
   }
 
+  // Pending timeouts and running intervals, and how many timer callbacks have run. Browsers
+  // let clearTimeout and clearInterval cancel either kind, so both forget the id in both sets.
+  const timeouts = new Set<number>();
   const intervals = new Set<number>();
+  let timerCalls = 0;
+  const setTimeoutOriginal = window.setTimeout.bind(window);
   const setIntervalOriginal = window.setInterval.bind(window);
-  const clearIntervalOriginal = window.clearInterval.bind(window);
+  const clearTimeoutOriginal = window.clearTimeout.bind(window);
+  const forget = (id?: number) => {
+    if (id === undefined) return;
+    timeouts.delete(id);
+    intervals.delete(id);
+  };
+  window.setTimeout = ((handler: TimerHandler, timeout?: number, ...args: unknown[]) => {
+    if (typeof handler !== 'function') return setTimeoutOriginal(handler, timeout, ...args);
+    const id: number = setTimeoutOriginal(
+      (...values: unknown[]) => {
+        timeouts.delete(id);
+        timerCalls++;
+        handler(...values);
+      },
+      timeout,
+      ...args,
+    );
+    timeouts.add(id);
+    return id;
+  }) as typeof window.setTimeout;
   window.setInterval = ((handler: TimerHandler, timeout?: number, ...args: unknown[]) => {
-    const id = setIntervalOriginal(handler, timeout, ...args);
+    if (typeof handler !== 'function') return setIntervalOriginal(handler, timeout, ...args);
+    const id = setIntervalOriginal(
+      (...values: unknown[]) => {
+        timerCalls++;
+        handler(...values);
+      },
+      timeout,
+      ...args,
+    );
     intervals.add(id);
     return id;
   }) as typeof window.setInterval;
-  window.clearInterval = ((id?: number) => {
-    if (id !== undefined) intervals.delete(id);
-    clearIntervalOriginal(id);
-  }) as typeof window.clearInterval;
+  window.clearTimeout = ((id?: number) => {
+    forget(id);
+    clearTimeoutOriginal(id);
+  }) as typeof window.clearTimeout;
+  window.clearInterval = window.clearTimeout as typeof window.clearInterval;
+
+  // Drawing calls on any 2D canvas or WebGL context: work that should stop off screen.
+  let draws = 0;
+  const countCalls = (prototype: object, names: string[]) => {
+    const target = prototype as Record<string, unknown>;
+    for (const name of names) {
+      const original = target[name];
+      if (typeof original !== 'function') continue;
+      target[name] = function (this: unknown, ...args: unknown[]) {
+        draws++;
+        return original.apply(this, args);
+      };
+    }
+  };
+  countCalls(CanvasRenderingContext2D.prototype, [
+    'clearRect',
+    'fillRect',
+    'strokeRect',
+    'fill',
+    'stroke',
+    'fillText',
+    'strokeText',
+    'drawImage',
+    'putImageData',
+  ]);
+  for (const prototype of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) {
+    countCalls(prototype, [
+      'clear',
+      'drawArrays',
+      'drawElements',
+      'drawArraysInstanced',
+      'drawElementsInstanced',
+      'drawRangeElements',
+      'blitFramebuffer',
+    ]);
+  }
+
+  // Every change to the page's elements, attributes and text, wherever it happens.
+  let mutations = 0;
+  new MutationObserverOriginal((records) => {
+    mutations += records.length;
+  }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
 
   const contexts: Array<WebGLRenderingContext | WebGL2RenderingContext> = [];
   const getContext = HTMLCanvasElement.prototype.getContext;
@@ -175,7 +256,11 @@ export function instrument(): void {
         frameCalls,
         pendingFrames: pendingFrames.size,
         observed,
+        timeouts: timeouts.size,
         intervals: intervals.size,
+        timerCalls,
+        draws,
+        mutations,
         contexts: contexts.length,
         liveContexts: contexts.filter((context) => !context.isContextLost()).length,
         bodyChildren: document.body.childElementCount,
@@ -190,7 +275,15 @@ export interface Snapshot {
   frameCalls: number;
   pendingFrames: number;
   observed: number;
+  /** Timeouts set and not yet run or cleared. */
+  timeouts: number;
   intervals: number;
+  /** Timer callbacks run so far. */
+  timerCalls: number;
+  /** 2D canvas and WebGL drawing calls so far. */
+  draws: number;
+  /** Changes to elements, attributes and text so far. */
+  mutations: number;
   contexts: number;
   liveContexts: number;
   bodyChildren: number;

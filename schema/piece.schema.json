@@ -48,7 +48,7 @@
       "pattern": "^\\d+\\.\\d+\\.\\d+$"
     },
     "animated": {
-      "description": "True when the piece runs a frame loop or CSS animation that must pause and honor reduced motion.",
+      "description": "True when the piece moves by itself: a frame loop, a timer or a CSS animation that runs without input. The browser tests measure it in every framework and fail if this is wrong either way.",
       "type": "boolean"
     },
     "template": {

@@ -73,9 +73,13 @@ export function validatePiece(json: unknown, dir?: string): string[] {
       }
     }
   }
-  if (piece.animated) {
+  // Interface components may animate with CSS alone, where a seed and a pause make no sense; the
+  // browser tests still require all three from any piece that runs a frame loop.
+  if (piece.animated && piece.accessibility.role === 'decorative') {
     for (const required of ['seed', 'time', 'paused']) {
-      if (!names.has(required)) errors.push(`animated pieces must declare the "${required}" prop`);
+      if (!names.has(required)) {
+        errors.push(`animated decorative pieces must declare the "${required}" prop`);
+      }
     }
   }
   if (piece.props.filter((prop) => prop.bindable).length > 1) {

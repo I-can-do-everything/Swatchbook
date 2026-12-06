@@ -1,3 +1,4 @@
+import { holdAnimations } from '../../../shared/runtime/animation.js';
 import type { Framework, PieceJson, PropValue } from '../../lib/piece-types.js';
 
 export type Props = Record<string, PropValue | undefined>;
@@ -200,6 +201,12 @@ export async function startHarness<Component>(adapter: Adapter<Component>): Prom
       stage = document.createElement('div');
       layout(stage, piece.meta);
       main.append(before, stage, after);
+      // A piece without a time prop, such as a component with a CSS animation, still gets a
+      // fixed frame for screenshots: the harness holds its animations at that time.
+      const hold =
+        typeof props.time === 'number' && !piece.meta.props.some((prop) => prop.name === 'time')
+          ? props.time
+          : undefined;
       mounted = await adapter.mount({
         piece,
         stage,
@@ -212,6 +219,7 @@ export async function startHarness<Component>(adapter: Adapter<Component>): Prom
       });
       applyCustomProperties();
       await settle();
+      if (hold !== undefined) holdAnimations(stage, hold);
       root.dataset.sbReady = '';
       toParent({ type: 'sb:ready', id });
     },

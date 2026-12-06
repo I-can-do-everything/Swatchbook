@@ -80,26 +80,26 @@ pieces/<category>/<slug>/
 
 `schema/piece.schema.json` is the full schema. The tools also check rules a schema cannot express (listed after the fields).
 
-| Field              | Required    | Meaning                                                                                                                                                                        |
-| ------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `name`             | yes         | Display name in sentence case: "Paper sea".                                                                                                                                    |
-| `slug`             | yes         | Must equal the folder name.                                                                                                                                                    |
-| `category`         | yes         | Must equal the parent folder name.                                                                                                                                             |
-| `material`         | yes         | `paper`, `clay`, `line`, `print`, `ink` or `glass-and-light`.                                                                                                                  |
-| `description`      | yes         | One plain sentence saying what the piece does. No hype words.                                                                                                                  |
-| `added`            | yes         | The library version that first ships the piece, such as `1.0.0`.                                                                                                               |
-| `animated`         | yes         | True if it runs a frame loop or a CSS animation.                                                                                                                               |
-| `template`         | yes         | `effect`, `shader` or `component`: what it was generated from.                                                                                                                 |
-| `stage`            | yes         | How tools lay it out: `fill` (fills a full-window box), `center` (its own size, centered) or `page` (on a scrolling page, for scroll effects).                                 |
-| `props`            | yes         | The props, below. May be empty.                                                                                                                                                |
-| `events`           | no          | Events other than the change event of a bindable prop, below.                                                                                                                  |
-| `slots`            | no          | `{ "name": "default", "description": ... }` for children; other names for named slots.                                                                                         |
-| `cssVars`          | yes         | Every custom property, with `name`, `light`, `dark` and `description`.                                                                                                         |
-| `peerDependencies` | no          | Only `{ "three": "<range>" }` is allowed.                                                                                                                                      |
-| `example`          | no          | `{ "props": {...}, "children": "..." }`: what the harness, playground, screenshots and README examples pass. `children` may be HTML.                                           |
-| `screenshot`       | if animated | `{ "seed": 1, "time": 2, "props": {...} }`: the frame the screenshots show.                                                                                                    |
-| `accessibility`    | yes         | `role` (`decorative` or `interactive`), `notes`, and for components `pattern` (the ARIA Authoring Practices pattern) and `keyboard` (steps the tests replay, below).           |
-| `performance`      | yes         | `notes`, `coreBytes` (written by `npm run size -- --write`) and `frameMs` (median frame time with the CPU slowed four times at 1440 by 900; measured when the piece is built). |
+| Field              | Required    | Meaning                                                                                                                                                                                                         |
+| ------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`             | yes         | Display name in sentence case: "Paper sea".                                                                                                                                                                     |
+| `slug`             | yes         | Must equal the folder name.                                                                                                                                                                                     |
+| `category`         | yes         | Must equal the parent folder name.                                                                                                                                                                              |
+| `material`         | yes         | `paper`, `clay`, `line`, `print`, `ink` or `glass-and-light`.                                                                                                                                                   |
+| `description`      | yes         | One plain sentence saying what the piece does. No hype words.                                                                                                                                                   |
+| `added`            | yes         | The library version that first ships the piece, such as `1.0.0`.                                                                                                                                                |
+| `animated`         | yes         | True if it moves by itself: a frame loop, a timer, or a CSS animation that runs without input. A press transition does not count. The tests measure this in every framework and fail if it is wrong either way. |
+| `template`         | yes         | `effect`, `shader` or `component`: what it was generated from.                                                                                                                                                  |
+| `stage`            | yes         | How tools lay it out: `fill` (fills a full-window box), `center` (its own size, centered) or `page` (on a scrolling page, for scroll effects).                                                                  |
+| `props`            | yes         | The props, below. May be empty.                                                                                                                                                                                 |
+| `events`           | no          | Events other than the change event of a bindable prop, below.                                                                                                                                                   |
+| `slots`            | no          | `{ "name": "default", "description": ... }` for children; other names for named slots.                                                                                                                          |
+| `cssVars`          | yes         | Every custom property, with `name`, `light`, `dark` and `description`.                                                                                                                                          |
+| `peerDependencies` | no          | Only `{ "three": "<range>" }` is allowed.                                                                                                                                                                       |
+| `example`          | no          | `{ "props": {...}, "children": "..." }`: what the harness, playground, screenshots and README examples pass. `children` may be HTML.                                                                            |
+| `screenshot`       | if animated | `{ "seed": 1, "time": 2, "props": {...} }`: the frame the screenshots show.                                                                                                                                     |
+| `accessibility`    | yes         | `role` (`decorative` or `interactive`), `notes`, and for components `pattern` (the ARIA Authoring Practices pattern) and `keyboard` (steps the tests replay, below).                                            |
+| `performance`      | yes         | `notes`, `coreBytes` (written by `npm run size -- --write`) and `frameMs` (median frame time with the CPU slowed four times at 1440 by 900; measured when the piece is built).                                  |
 
 ### Props
 
@@ -110,7 +110,7 @@ Each prop has `name`, `type`, `description`, and either `default` or `"optional"
 - Boolean props default to `false`, the way HTML boolean attributes work. Name them so that false is the normal state: `paused`, not `playing`; `disabled`, not `enabled`.
 - `"optional": true` means the prop has no default and "unset" means something. The standard case is `time`: unset means "animate", a number means "draw this frame".
 - `"bindable": true` marks the component's value (at most one per piece). It implies an event named `<prop>Change` whose detail is the new value, and two-way binding in every framework (see the table below). Do not list that event in `events`.
-- Every animated piece has `seed`, `time` and `paused`. The templates also give decorative pieces `speed` and `intensity`. These five are the standard decorative props:
+- Every animated decorative piece, and every piece that runs a frame loop, has `seed`, `time` and `paused`. An interface component that animates with CSS alone, such as a loader, needs none of them: `controlAnimations` pauses it off screen, and the tools hold its animations at the screenshot time. The templates also give decorative pieces `speed` and `intensity`. These five are the standard decorative props:
 
   | Prop        | Type                      | Default | Meaning                                                |
   | ----------- | ------------------------- | ------- | ------------------------------------------------------ |
@@ -148,7 +148,7 @@ Components list the keyboard behavior the tests replay in all five frameworks:
 - `slug` and `category` match the folders. Everything under `pieces/` is a category folder, and everything in a category folder is a piece folder with a piece.json; anything else stops every tool with an error.
 - `description` is not the generator's placeholder, and no piece text uses the hype words the writing rules ban.
 - Prop names are unique; an enum default is one of its options; a number default is within `min` and `max`.
-- Animated pieces declare `seed`, `time` and `paused`, and have `screenshot`.
+- Animated decorative pieces declare `seed`, `time` and `paused`, and every animated piece has `screenshot`.
 - At most one bindable prop; events do not clash with prop names; keyboard steps only expect declared events (or `<prop>Change` of the bindable prop).
 - Every custom property starts with `--sb-<slug>-`.
 
@@ -309,9 +309,10 @@ Browser checks (`tools/contract/browser.spec.ts`, Playwright and Chromium, in al
 
 The harness pages, the playground and the screenshots set their text in Hanken Grotesk (SIL Open Font License), self-hosted from `@fontsource/hanken-grotesk` in its Latin subset and the two weights they use. A harness page waits for the font before it mounts a piece, so screenshots and pixel comparisons never depend on the fonts a machine has installed.
 
-- Fifty mounts and unmounts leave no extra listeners, observers, intervals, animation frames, live WebGL contexts or elements, measured by wrapping the browser APIs before the page loads.
-- Under reduced motion, an animated piece draws a still frame and requests no more frames.
-- It stops requesting frames when scrolled off screen and when the tab is hidden, and a WebGL piece releases its context off screen and gets it back when visible.
+- Fifty mounts and unmounts leave no extra listeners, observers, intervals, pending timeouts, animation frames, live WebGL contexts or elements, and nothing runs afterward (no frames, timer callbacks or drawing), measured by wrapping the browser APIs before the page loads.
+- Every piece, whatever piece.json says, is watched for half a second with nothing happening to it. The work counted is animation frames requested, timer callbacks run, 2D canvas and WebGL drawing calls, changes to elements, attributes and text, and CSS or Web Animations playing on the page's clock. A piece that does such work moves by itself, and must say `"animated": true`; a piece that says it but does not move fails too. A piece that requests frames must declare `seed`, `time` and `paused`.
+- Under reduced motion, every piece shows a still frame: none of that work happens and the picture does not change.
+- A piece that moves stops all of that work when scrolled off screen and when the tab is hidden, and starts again when it returns. A piece that holds a WebGL context releases it off screen and gets it back when visible.
 - A touch tap causes no errors.
 - axe finds no violations in light, dark and right to left.
 - Decorative pieces expose nothing to assistive technology and take no focus; components show a focus outline, do not trap focus, and pass every keyboard step.

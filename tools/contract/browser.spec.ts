@@ -64,14 +64,39 @@ const snapshot = (page: Page) =>
 
 const wait = (page: Page, ms: number) => page.waitForTimeout(ms);
 
-/** Animation frames requested during `ms` milliseconds. */
-async function framesDuring(page: Page, ms: number): Promise<number> {
-  const before = (await snapshot(page)).frameCalls;
-  await wait(page, ms);
-  return (await snapshot(page)).frameCalls - before;
+interface Activity {
+  /** Animation frames requested. */
+  frames: number;
+  /** Timer callbacks that ran. */
+  timers: number;
+  /** 2D canvas and WebGL drawing calls. */
+  draws: number;
+  /** Changes to elements, attributes and text. */
+  mutations: number;
 }
 
-/** Infinite CSS or Web Animations inside the stage that are still playing. */
+/** The work the page did during `ms` milliseconds in which nothing happened to it. */
+async function activityDuring(page: Page, ms: number): Promise<Activity> {
+  const before = await snapshot(page);
+  await wait(page, ms);
+  const after = await snapshot(page);
+  return {
+    frames: after.frameCalls - before.frameCalls,
+    timers: after.timerCalls - before.timerCalls,
+    draws: after.draws - before.draws,
+    mutations: after.mutations - before.mutations,
+  };
+}
+
+/** Whether the work in a quiet half second is more than a stray frame or callback. */
+const busy = (activity: Activity) =>
+  activity.frames > 3 || activity.timers > 2 || activity.draws > 2 || activity.mutations > 2;
+
+/**
+ * CSS and Web Animations inside the stage that are playing on the page's clock. Transitions are
+ * left out because they end by themselves, and scroll-driven animations because they move only
+ * when the page scrolls.
+ */
 const runningAnimations = (page: Page) =>
   page.evaluate(() => {
     const stage = document.querySelector('.harness-stage');
@@ -81,9 +106,20 @@ const runningAnimations = (page: Page) =>
       .filter(
         (animation) =>
           animation.playState === 'running' &&
-          animation.effect?.getTiming().iterations === Number.POSITIVE_INFINITY,
+          animation.timeline === document.timeline &&
+          !('transitionProperty' in animation),
       ).length;
   });
+
+/** Checks that nothing in the page moves: no frames, timers, drawing, changes or animations. */
+async function expectStill(page: Page, where: string): Promise<void> {
+  const activity = await activityDuring(page, 500);
+  expect(activity.frames, `frames requested ${where}`).toBeLessThanOrEqual(1);
+  expect(activity.timers, `timer callbacks ${where}`).toBeLessThanOrEqual(1);
+  expect(activity.draws, `canvas or WebGL drawing ${where}`).toBe(0);
+  expect(activity.mutations, `changes to the page ${where}`).toBe(0);
+  expect(await runningAnimations(page), `animations playing ${where}`).toBe(0);
+}
 
 const moveStage = (page: Page, translate: string) =>
   page.evaluate((value) => {
@@ -158,7 +194,6 @@ function screenshotParams(piece: Piece): Params {
 
 for (const piece of pieces) {
   const decorative = piece.accessibility.role === 'decorative';
-  const usesGl = piece.template === 'shader';
 
   test.describe(piece.id, () => {
     for (const framework of FRAMEWORKS) {
@@ -195,68 +230,82 @@ for (const piece of pieces) {
         ).toEqual(before.listenerDetail);
         expect(after.observed, 'observers still watching').toBe(before.observed);
         expect(after.intervals, 'intervals still running').toBe(before.intervals);
+        expect(after.timeouts, 'timeouts still waiting').toBe(before.timeouts);
         expect(after.pendingFrames, 'animation frames still requested').toBe(0);
         expect(after.liveContexts, 'WebGL contexts not released').toBe(0);
         expect(after.bodyChildren, 'elements left in the body').toBe(before.bodyChildren);
-        expect(await framesDuring(page, 300), 'frames requested after unmount').toBe(0);
+        const later = await activityDuring(page, 300);
+        expect(later.frames, 'frames requested after unmount').toBe(0);
+        expect(later.timers, 'timer callbacks after unmount').toBe(0);
+        expect(later.draws, 'drawing after unmount').toBe(0);
         expect(errors).toEqual([]);
       });
 
-      test.describe(() => {
-        test.skip(!piece.animated, 'not animated');
+      // These two run for every piece, whatever piece.json says, because the tests measure
+      // whether a piece moves rather than trusting its "animated" flag.
+      test(`${framework}: shows a still frame under reduced motion`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await open(page, framework, piece);
+        await wait(page, 400);
+        await expectStill(page, 'under reduced motion');
+        const stage = page.locator('.harness-stage');
+        const first = await stage.screenshot();
+        await wait(page, 400);
+        const second = await stage.screenshot();
+        expect(await difference(first, second), 'the still frame changed').toBe(0);
+        if (decorative) expect(await hasDetail(first), 'the still frame is blank').toBe(true);
+      });
 
-        test(`${framework}: shows a still frame under reduced motion`, async ({ page }) => {
-          await page.emulateMedia({ reducedMotion: 'reduce' });
-          await open(page, framework, piece);
-          await wait(page, 400);
-          expect(await framesDuring(page, 600), 'frames requested under reduced motion').toBe(0);
-          expect(await runningAnimations(page), 'infinite animations under reduced motion').toBe(0);
-          const stage = page.locator('.harness-stage');
-          const first = await stage.screenshot();
-          await wait(page, 400);
-          const second = await stage.screenshot();
-          expect(await difference(first, second), 'the still frame changed').toBe(0);
-          if (decorative) expect(await hasDetail(first), 'the still frame is blank').toBe(true);
-        });
-
-        test(`${framework}: pauses off screen and in a hidden tab`, async ({ page }) => {
-          await open(page, framework, piece);
-          await wait(page, 300);
-          const usesFrames = (await framesDuring(page, 400)) > 3;
-          const usesCss = (await runningAnimations(page)) > 0;
-          expect(usesFrames || usesCss, 'an animated piece should animate').toBe(true);
-
-          await moveStage(page, '0 300vh');
-          await wait(page, 300);
-          expect(await framesDuring(page, 500), 'frames requested off screen').toBeLessThanOrEqual(
-            1,
-          );
-          expect(await runningAnimations(page), 'animations playing off screen').toBe(0);
-          if (usesGl) {
-            await expect
-              .poll(async () => (await snapshot(page)).liveContexts, { timeout: 4000 })
-              .toBe(0);
-          }
-          await moveStage(page, '');
-          await wait(page, 400);
-          if (usesFrames) expect(await framesDuring(page, 400)).toBeGreaterThan(3);
-          if (usesGl) {
-            await expect
-              .poll(async () => (await snapshot(page)).liveContexts, { timeout: 4000 })
-              .toBe(1);
-          }
-
-          await setHidden(page, true);
-          await wait(page, 300);
+      test(`${framework}: moves only on screen in a visible tab, as piece.json says`, async ({
+        page,
+      }) => {
+        await open(page, framework, piece);
+        await wait(page, 300);
+        const running = await activityDuring(page, 500);
+        const animates = busy(running) || (await runningAnimations(page)) > 0;
+        expect(
+          animates,
+          piece.animated
+            ? 'piece.json says "animated": true, but the piece does not move by itself'
+            : 'the piece moves by itself, so piece.json must say "animated": true',
+        ).toBe(piece.animated);
+        if (running.frames > 3) {
+          const names = new Set(piece.props.map((prop) => prop.name));
           expect(
-            await framesDuring(page, 500),
-            'frames requested in a hidden tab',
-          ).toBeLessThanOrEqual(1);
-          expect(await runningAnimations(page), 'animations playing in a hidden tab').toBe(0);
-          await setHidden(page, false);
-          await wait(page, 300);
-          if (usesFrames) expect(await framesDuring(page, 400)).toBeGreaterThan(3);
-        });
+            ['seed', 'time', 'paused'].filter((name) => !names.has(name)),
+            'a piece with a frame loop declares seed, time and paused',
+          ).toEqual([]);
+        }
+        if (!animates) return;
+        const usesGl = (await snapshot(page)).liveContexts > 0;
+
+        await moveStage(page, '0 300vh');
+        await wait(page, 300);
+        await expectStill(page, 'off screen');
+        if (usesGl) {
+          await expect
+            .poll(async () => (await snapshot(page)).liveContexts, { timeout: 4000 })
+            .toBe(0);
+        }
+        await moveStage(page, '');
+        await wait(page, 300);
+        expect(busy(await activityDuring(page, 400)) || (await runningAnimations(page)) > 0).toBe(
+          true,
+        );
+        if (usesGl) {
+          await expect
+            .poll(async () => (await snapshot(page)).liveContexts, { timeout: 4000 })
+            .toBe(1);
+        }
+
+        await setHidden(page, true);
+        await wait(page, 300);
+        await expectStill(page, 'in a hidden tab');
+        await setHidden(page, false);
+        await wait(page, 300);
+        expect(busy(await activityDuring(page, 400)) || (await runningAnimations(page)) > 0).toBe(
+          true,
+        );
       });
 
       test(`${framework}: works with touch`, async ({ browser }) => {
