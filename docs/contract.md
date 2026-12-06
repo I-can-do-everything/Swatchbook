@@ -1,0 +1,321 @@
+# The piece contract
+
+Every piece in Swatchbook follows this contract. It says what files a piece has, what each one must do, and how the tests check it. If you read only this file and one working example, you should be able to build a piece that passes.
+
+The working examples are the generator templates. Run `npm run new` (below) and read what it writes: a decorative piece from the `effect` or `shader` template, or an interface component from the `component` template. The templates in `tools/new-piece/templates` are the reference implementation of everything here.
+
+## Contents
+
+1. [The ten rules](#the-ten-rules)
+2. [Making a piece](#making-a-piece)
+3. [The folder](#the-folder)
+4. [piece.json](#piecejson)
+5. [The core](#the-core)
+6. [The stylesheet](#the-stylesheet)
+7. [Imports](#imports)
+8. [The five framework versions](#the-five-framework-versions)
+9. [The shared runtime and WebGL helper](#the-shared-runtime-and-webgl-helper)
+10. [What the tests check](#what-the-tests-check)
+11. [Done means](#done-means)
+
+## The ten rules
+
+1. **One effect, written once.** The effect lives in `core/` as framework-free TypeScript and CSS, behind `mount(element, options)`, which returns `update(options)` and `destroy()`. The React, Vue, Svelte, Angular and plain HTML versions are thin and idiomatic. Interface components that are mostly markup and CSS share the CSS and a few helpers from `core/`, and write their markup natively in each framework.
+2. **The same props everywhere.** Names, types, defaults and ranges are declared once in `piece.json`. All five versions accept exactly those props.
+3. **Self-contained.** No images, fonts or textures to download. Textures are procedural or inline SVG under 2 kB. No runtime dependencies, except `three` as a peer dependency for pieces that need real 3D geometry and lighting, declared in `piece.json`.
+4. **Sized by its container, themed by custom properties.** The piece fills or fits whatever box it is given. All its styles are in the `swatchbook` cascade layer under its own class prefix. Colors are CSS custom properties with a light and a dark value.
+5. **Safe on the server.** Importing any file of a piece touches no browser API. The piece mounts only in a browser and renders without errors in Next.js, Nuxt, SvelteKit and Angular server rendering.
+6. **Cleans up completely.** Unmounting removes every element, listener, observer, timer, animation frame and WebGL context the piece created.
+7. **Considerate.** Under `prefers-reduced-motion: reduce` it shows a designed still frame. It pauses when off screen and when the tab is hidden. It caps the device pixel ratio at 2 and lowers its own resolution when frames take longer than 20 ms. It survives a lost WebGL context. It works with touch as well as a mouse or pen.
+8. **Accessible.** Decorative pieces are hidden from assistive technology and never take focus. Interface components follow their ARIA Authoring Practices pattern, work with a keyboard, work in forms, work right to left, and meet WCAG 2.2 AA in both themes.
+9. **Small.** The core, with the shared code it uses and its stylesheet, is at most 12 kB gzipped, not counting `three`.
+10. **Deterministic for screenshots.** Every animated piece takes a `seed` and a fixed `time`, and the same seed and time always draw the same frame.
+
+## Making a piece
+
+```sh
+npm run new -- --name "Paper sea" --category backgrounds --material paper \
+  --description "Folded paper waves that drift and catch the light."
+```
+
+Options: `--template effect` (a 2D canvas, the default for decorative pieces), `--template shader` (a WebGL2 fragment shader on the shared helper) or `--template component` (the default in the `components` category). The command writes a complete, passing piece. Then:
+
+| Command                   | What it does                                                                               |
+| ------------------------- | ------------------------------------------------------------------------------------------ |
+| `npm run harness:build`   | Builds the five framework test apps with every piece in them.                              |
+| `npm run playground`      | Opens every piece in every framework with controls from piece.json, at localhost:5170.     |
+| `npm run test:contract`   | Runs the contract tests below. Needs the harness apps built.                               |
+| `npm run screenshots`     | Writes `screenshot-light.webp` and `screenshot-dark.webp`, 1600 by 1000.                   |
+| `npm run size -- --write` | Measures the core and writes `performance.coreBytes`.                                      |
+| `npm run readme`          | Writes the piece's README.md from piece.json, and the catalog in the root README.          |
+| `npm run registry`        | Builds `registry/`, which installers read.                                                 |
+| `npm run ssr:build`       | Builds the Next.js, Nuxt, SvelteKit and Angular server-rendering apps and checks the HTML. |
+
+`npm run playground -- --built` uses the built harness apps instead of five dev servers.
+
+## The folder
+
+```
+pieces/<category>/<slug>/
+  piece.json                 the description of the piece; schema/piece.schema.json checks it
+  README.md                  generated by npm run readme; do not edit
+  screenshot-light.webp      generated by npm run screenshots
+  screenshot-dark.webp
+  core/<slug>.ts             mount, update, destroy, and the exported defaults
+  core/<slug>.css            all styles, in @layer swatchbook
+  core/*.ts                  optional helpers, such as shader source
+  react/<Pascal>.tsx
+  vue/<Pascal>.vue
+  svelte/<Pascal>.svelte
+  angular/<slug>.component.ts
+  vanilla/<slug>.element.ts
+  vanilla/usage.html         a complete page that uses the custom element
+```
+
+- `category` is one of `heroes`, `motion`, `components`, `backgrounds`. Interface components go in `components`; everything else is decorative.
+- `slug` is lowercase words joined by hyphens, unique across the whole library (installers name items by slug alone). `Pascal` is the slug in PascalCase: `paper-sea` becomes `PaperSea`.
+- Nothing else goes in the folder. No images, no fonts, no `node_modules`.
+
+## piece.json
+
+`schema/piece.schema.json` is the full schema. The tools also check rules a schema cannot express (listed after the fields).
+
+| Field              | Required    | Meaning                                                                                                                                                                        |
+| ------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `name`             | yes         | Display name in sentence case: "Paper sea".                                                                                                                                    |
+| `slug`             | yes         | Must equal the folder name.                                                                                                                                                    |
+| `category`         | yes         | Must equal the parent folder name.                                                                                                                                             |
+| `material`         | yes         | `paper`, `clay`, `line`, `print`, `ink` or `glass-and-light`.                                                                                                                  |
+| `description`      | yes         | One plain sentence saying what the piece does. No hype words.                                                                                                                  |
+| `added`            | yes         | The library version that first ships the piece, such as `1.0.0`.                                                                                                               |
+| `animated`         | yes         | True if it runs a frame loop or a CSS animation.                                                                                                                               |
+| `template`         | yes         | `effect`, `shader` or `component`: what it was generated from.                                                                                                                 |
+| `stage`            | yes         | How tools lay it out: `fill` (fills a full-window box), `center` (its own size, centered) or `page` (on a scrolling page, for scroll effects).                                 |
+| `props`            | yes         | The props, below. May be empty.                                                                                                                                                |
+| `events`           | no          | Events other than the change event of a bindable prop, below.                                                                                                                  |
+| `slots`            | no          | `{ "name": "default", "description": ... }` for children; other names for named slots.                                                                                         |
+| `cssVars`          | yes         | Every custom property, with `name`, `light`, `dark` and `description`.                                                                                                         |
+| `peerDependencies` | no          | Only `{ "three": "<range>" }` is allowed.                                                                                                                                      |
+| `example`          | no          | `{ "props": {...}, "children": "..." }`: what the harness, playground, screenshots and README examples pass. `children` may be HTML.                                           |
+| `screenshot`       | if animated | `{ "seed": 1, "time": 2, "props": {...} }`: the frame the screenshots show.                                                                                                    |
+| `accessibility`    | yes         | `role` (`decorative` or `interactive`), `notes`, and for components `pattern` (the ARIA Authoring Practices pattern) and `keyboard` (steps the tests replay, below).           |
+| `performance`      | yes         | `notes`, `coreBytes` (written by `npm run size -- --write`) and `frameMs` (median frame time with the CPU slowed four times at 1440 by 900; measured when the piece is built). |
+
+### Props
+
+Each prop has `name`, `type`, `description`, and either `default` or `"optional": true`.
+
+- `type` is `number` (with optional `min`, `max`, `step`, `unit`), `boolean`, `string`, or `enum` (with `options`, lowercase words).
+- Names are camelCase and may not be `class`, `className`, `style`, `children`, `key`, `ref`, `slot` or `id`, which the frameworks reserve.
+- Boolean props default to `false`, the way HTML boolean attributes work. Name them so that false is the normal state: `paused`, not `playing`; `disabled`, not `enabled`.
+- `"optional": true` means the prop has no default and "unset" means something. The standard case is `time`: unset means "animate", a number means "draw this frame".
+- `"bindable": true` marks the component's value (at most one per piece). It implies an event named `<prop>Change` whose detail is the new value, and two-way binding in every framework (see the table below). Do not list that event in `events`.
+- Every animated piece has `seed`, `time` and `paused`. The templates also give decorative pieces `speed` and `intensity`. These five are the standard decorative props:
+
+  | Prop        | Type                      | Default | Meaning                                                |
+  | ----------- | ------------------------- | ------- | ------------------------------------------------------ |
+  | `seed`      | number, 0 to 9999, step 1 | 1       | Every random choice comes from it.                     |
+  | `time`      | number, optional, seconds | not set | When set, draw that frame and do not animate.          |
+  | `paused`    | boolean                   | false   | Stop on the current frame.                             |
+  | `speed`     | number, 0 to 3            | 1       | Multiplies how fast animation time passes.             |
+  | `intensity` | number, 0 to 1            | 0.6     | How strongly the effect shows and follows the pointer. |
+
+### Events
+
+`events` lists `{ "name", "detail", "description" }`. `name` is camelCase (`select`, `valueCommit`); `detail` is `none`, `number`, `boolean`, `string` or `object`. An event may not share a name with a prop.
+
+### Keyboard steps
+
+Components list the keyboard behavior the tests replay in all five frameworks:
+
+```json
+{
+  "name": "Space presses the button",
+  "focus": "button",
+  "keys": ["Space"],
+  "expect": [
+    { "selector": "button", "attribute": "aria-pressed", "equals": "true" },
+    { "event": "pressedChange", "detail": true },
+    { "focused": "button" }
+  ]
+}
+```
+
+`focus` and the selectors are CSS selectors inside the piece. Without `focus`, a step continues from where the previous one left focus. `keys` use Playwright key names (`Space`, `Enter`, `ArrowRight`, `Shift+Tab`). Each expectation checks one thing: an element's attribute (`equals: null` means the attribute is absent), which element has focus, or that an event fired with a detail.
+
+### Rules the tools add
+
+- `slug` and `category` match the folders.
+- Prop names are unique; an enum default is one of its options; a number default is within `min` and `max`.
+- Animated pieces declare `seed`, `time` and `paused`, and have `screenshot`.
+- At most one bindable prop; events do not clash with prop names; keyboard steps only expect declared events (or `<prop>Change` of the bindable prop).
+- Every custom property starts with `--sb-<slug>-`.
+
+## The core
+
+`core/<slug>.ts` exports:
+
+```ts
+export interface PaperSeaOptions {
+  seed: number;
+  time: number | undefined;
+  paused: boolean;
+  speed: number;
+  intensity: number;
+}
+
+export const defaults: PaperSeaOptions = {
+  seed: 1,
+  time: undefined,
+  paused: false,
+  speed: 1,
+  intensity: 0.6,
+};
+
+export function mount(
+  element: HTMLElement,
+  input?: OptionsInput<PaperSeaOptions>,
+): PieceInstance<PaperSeaOptions>;
+```
+
+- The options interface has exactly the props from piece.json, and `defaults` has exactly their defaults (optional props default to `undefined`). For decorative pieces a test compares them.
+- `mount` takes the element the piece lives in. The element is already in the document and already sized by CSS. `mount` adds the piece's class to it with `claimRoot(element, 'sb-<slug>')` (a no-op when a framework already rendered the class) and draws into children it creates, such as a canvas. It must not remove or reorder existing children: they are the user's content.
+- `update(options)` replaces the options. Options left out or `undefined` go back to their defaults: use `withDefaults(defaults, next)`. Frameworks call `update` with every prop on every change, so `update` must be cheap when nothing changed.
+- `destroy()` removes everything `mount` added and undoes `claimRoot`. After `destroy`, the element is as it was before `mount`.
+- Nothing runs at import time except defining constants and functions. No `window`, `document`, `navigator`, `matchMedia`, `requestAnimationFrame` or `customElements` outside `mount`. The shared runtime guards its own browser access.
+- Decorative pieces set `aria-hidden="true"` on everything they draw (canvas, SVG, decorative elements), never on the root, so children stay accessible.
+- Animation goes through `createLoop` (below), which handles visibility, hidden tabs, reduced motion, pause, fixed time, speed and the frame-time monitor. Do not call `requestAnimationFrame` yourself.
+- Randomness comes from `createRandom(options.seed)`, never `Math.random`.
+- Colors are read from the piece's custom properties with `readColors(element, ['var(--sb-<slug>-ink)', ...])` and read again in `onThemeChange`. Size comes from `observeSize`. Canvases are sized with `fitCanvas` (device pixel ratio capped at 2, times the loop's quality).
+- Pointer input comes from `trackPointer(element)`. Read it once per frame; ease toward it with `createSpring`; snap springs on still frames. Before a pointer has been seen (`seen` is false, the normal case on touch screens) the piece shows its idle motion.
+- Interface components usually need no `mount`: their core exports class names (`classes`) and pure helpers that every framework version uses, so behavior is written once.
+
+## The stylesheet
+
+`core/<slug>.css` starts with `@layer swatchbook {` and everything is inside that block.
+
+```css
+@layer swatchbook {
+  /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */
+  :root {
+    --sb-paper-sea-ground: light-dark(#f2ede3, #1d1c1a);
+    --sb-paper-sea-ink: light-dark(#34465a, #cfc6b4);
+  }
+
+  .sb-paper-sea {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    background: var(--sb-paper-sea-ground);
+  }
+
+  .sb-paper-sea__canvas {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+}
+```
+
+- One `:root` rule holds the custom property defaults, each written as `--sb-<slug>-<role>: light-dark(<light>, <dark>);` with the exact values from piece.json, and nothing else.
+- Every other selector starts with `.sb-<slug>` (the root) or `.sb-<slug>__<part>` (a part). No element, id or global selectors.
+- Themes come from the page's `color-scheme`, which `light-dark()` follows. Never read a theme class.
+- No `@import`, no `url()` to another origin, no fonts.
+- Use logical properties (`inline-size`, `margin-inline-start`, `inset-inline-end`) so right to left works.
+- Components show a visible `:focus-visible` outline using one of their custom properties, keep text contrast at 4.5:1 and other contrast at 3:1 in both themes, and are at least 24 by 24 CSS pixels (44 is better).
+- Any CSS transition or animation has a `prefers-reduced-motion: reduce` rule that removes it.
+- The piece's root fills its container (`fill`) or sizes itself (`center`). It never sets its own position on the page.
+
+## Imports
+
+- Relative imports of code have no file extension: `import { mount } from '../core/paper-sea';`. Stylesheets keep theirs: `import '../core/paper-sea.css';`. Bundlers resolve extensionless imports everywhere; Turbopack, which Next.js uses, does not map a `.js` import to a `.ts` file.
+- Relative imports may reach only the piece's own folder and `shared/`.
+- Bare imports allowed: `react` in React files; `vue` in Vue files; `svelte` and `svelte/elements` (types) in Svelte files; `@angular/core` in Angular files; nothing in the core or the custom element; and `three` (and `three/...`) anywhere if piece.json declares it.
+- Type-only imports use `import type` or inline `type` (TypeScript's `verbatimModuleSyntax`), so removing types never changes what a file imports.
+- No `fetch`, no network URLs, nothing loaded at run time.
+
+The registry builder turns every file except the Angular component into JavaScript with the types removed and adds `.js` to relative imports, so the plain HTML version runs without a build step.
+
+## The five framework versions
+
+Every version renders the root element with class `sb-<slug>`, accepts a user class and other attributes, passes children through, and maps props and events as follows.
+
+| Concept          | React                                           | Vue                             | Svelte                                   | Angular                                                    | Plain HTML                                      |
+| ---------------- | ----------------------------------------------- | ------------------------------- | ---------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------- |
+| File             | `react/<Pascal>.tsx`, `'use client'` at the top | `vue/<Pascal>.vue`              | `svelte/<Pascal>.svelte`                 | `angular/<slug>.component.ts`                              | `vanilla/<slug>.element.ts`                     |
+| Export           | named `<Pascal>`                                | default                         | default                                  | `<Pascal>Component`, selector `sb-<slug>`                  | `<Pascal>Element`, tag `sb-<slug>`              |
+| Language         | hooks                                           | `<script setup lang="ts">`      | runes (`$props`, `$effect`, `$bindable`) | standalone, signals (`input`, `model`)                     | custom element on `ElementBase`                 |
+| Prop `seed`      | `seed={3}`                                      | `:seed="3"`                     | `seed={3}`                               | `[seed]="3"`                                               | attribute `seed="3"` or property `.seed`        |
+| Two-word prop    | `fadeOut`                                       | `fadeOut` (or `fade-out`)       | `fadeOut`                                | `fadeOut`                                                  | attribute `fade-out`, property `fadeOut`        |
+| Event `select`   | `onSelect`                                      | `@select` (`defineEmits`)       | `onselect` prop                          | `(select)` (`output()`)                                    | `select` CustomEvent with `detail`              |
+| Bindable `value` | `value` + `onValueChange`, or `defaultValue`    | `v-model:value` (`defineModel`) | `bind:value` (`$bindable`)               | `[(value)]` (`model()`)                                    | `valuechange` event; `value` attribute/property |
+| Children         | `children`                                      | default `<slot />`              | `children` snippet                       | `<ng-content />`                                           | child nodes                                     |
+| Class            | `className`                                     | `class` (falls through)         | `class`                                  | `class` on the host                                        | `class`                                         |
+| Styles           | imports `../core/<slug>.css`                    | imports `../core/<slug>.css`    | imports `../core/<slug>.css`             | `styleUrl: '../core/<slug>.css'`, `ViewEncapsulation.None` | the page links the stylesheet (see usage.html)  |
+
+How each one drives the core:
+
+- **React:** one `useEffect` with an empty dependency list calls `mount` and returns `destroy`; a second `useEffect`, declared after it, calls `update` with every prop and lists every prop as a dependency. Props are destructured so they never reach the DOM. Mount nothing during render.
+- **Vue:** `defineProps<{...}>()` with every prop optional and no `withDefaults` (the core owns defaults); `onMounted` calls `mount(root, { ...props })`; `watch(() => ({ ...props }), ...)` calls `update`; `onBeforeUnmount` calls `destroy`.
+- **Svelte:** `let { ...props, class: className, children, ...rest } = $props()`; one `$effect` mounts and returns the cleanup; a second `$effect`, declared after it, calls `update` with every prop. Declare each prop explicitly in the `Props` interface even if an HTML attribute type already has it.
+- **Angular:** an `input()` per prop (`booleanAttribute` transform for booleans), `model()` for the bindable prop, `output()` for events; a `computed` of all options; `afterNextRender` mounts (it never runs on the server); an `effect` calls `update`; `DestroyRef.onDestroy` destroys. `ChangeDetectionStrategy.OnPush`, host class `sb-<slug>`.
+- **Plain HTML:** `observedAttributes` from the props (kebab-case), a getter and setter per prop, `connectedCallback` mounts (after moving any property set before the element was defined through its setter), `disconnectedCallback` destroys, `attributeChangedCallback` updates. Register it with `defineElement('sb-<slug>', Element)`, which does nothing on the server, and extend `ElementBase`, which is a harmless stand-in there. Add the element to `HTMLElementTagNameMap`. Events are `CustomEvent`s named in lowercase (`valueCommit` becomes `valuecommit`) with `bubbles: true`. Svelte callback props are lowercase too (`onvaluecommit`).
+
+Interface components are written natively in each framework: the markup, ARIA attributes and keyboard handling live in each version, built on the class names and helpers from `core/`. They work in a form like the native element they replace (a toggle is a `type="button"` button; a field submits its value with a `name`).
+
+## The shared runtime and WebGL helper
+
+Import these from `shared/runtime/<file>` and `shared/gl/surface`. They are small, tested, and safe to import on the server.
+
+| Function                                                                   | File         | Use                                                                                                                                                                                                                                                                                                                                                                         |
+| -------------------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createLoop(element, { render, time, paused, speed, stillTime, quality })` | `loop`       | The frame loop. `render(frame)` gets `time`, `delta`, `quality`, `still` and `reducedMotion`. `set()` changes time, pause and speed; `invalidate()` asks for one more frame.                                                                                                                                                                                                |
+| `withDefaults`, `claimRoot`, `OptionsInput`, `PieceInstance`               | `options`    | The core's API types and helpers.                                                                                                                                                                                                                                                                                                                                           |
+| `createRandom(seed)`                                                       | `random`     | Seeded random numbers: `next`, `range`, `int`, `pick`, `gaussian`, `fork`.                                                                                                                                                                                                                                                                                                  |
+| `createSpring(initial, { stiffness, damping, mass })`                      | `spring`     | Frame-rate independent easing toward a target: set `target`, call `step(delta)`, read `value`; `snap()` for still frames.                                                                                                                                                                                                                                                   |
+| `trackPointer(element, { target, onChange })`                              | `pointer`    | Mouse, pen and touch over the element; `read()` once per frame.                                                                                                                                                                                                                                                                                                             |
+| `observeSize(element, callback)`, `fitCanvas`, `pixelRatio`                | `resize`     | One shared ResizeObserver; canvas sizing with the ratio capped at 2.                                                                                                                                                                                                                                                                                                        |
+| `readColors(element, values)`, `rgbaString`                                | `color`      | Resolves custom properties, including `light-dark()` and any color space, to RGBA.                                                                                                                                                                                                                                                                                          |
+| `onThemeChange(callback)`                                                  | `theme`      | Fires when the color scheme or the page's theme attributes change.                                                                                                                                                                                                                                                                                                          |
+| `prefersReducedMotion`, `onReducedMotionChange`                            | `media`      | Usually not needed: `createLoop` already handles reduced motion.                                                                                                                                                                                                                                                                                                            |
+| `observeVisibility`, `onPageVisibility`                                    | `visibility` | Usually not needed: `createLoop` already pauses off screen and in hidden tabs.                                                                                                                                                                                                                                                                                              |
+| `onFrame`, `nextFrame`                                                     | `ticker`     | The single shared animation frame. Use `createLoop` instead unless you need a raw frame.                                                                                                                                                                                                                                                                                    |
+| `createQualityMonitor`                                                     | `quality`    | Usually not needed: `createLoop` lowers quality when the median frame passes 20 ms.                                                                                                                                                                                                                                                                                         |
+| `defineElement`, `ElementBase`, `isBrowser`                                | `env`        | Server-safe custom element registration.                                                                                                                                                                                                                                                                                                                                    |
+| `observedAttributes`, `parseAttribute`, `propName`, `attributeName`        | `element`    | Attribute handling for the plain HTML version.                                                                                                                                                                                                                                                                                                                              |
+| `createGlSurface(element, options)`                                        | `gl/surface` | A WebGL2 canvas that sizes itself, caps the pixel ratio, compiles fragment shaders (`program()`), sets uniforms by name, renders to targets, survives context loss (`onRestore`) and releases its context after a second off screen. Returns null without WebGL2, so keep a CSS background as the fallback. Fragment shaders get `vUv`, `uResolution` and write `outColor`. |
+
+## What the tests check
+
+`npm run test:contract` runs two suites against every piece. With no pieces they pass with nothing to check.
+
+Static checks (`tools/contract/static.test.ts`, Vitest):
+
+- piece.json is valid and the folder has every file.
+- Imports follow the rules above.
+- Every prop is declared in all five versions (and in the core's options); every event, including `<prop>Change`, is wired in all five.
+- The stylesheet is in the layer, every selector is prefixed, the `:root` defaults match piece.json, and nothing is downloaded.
+- Every file imports in Node without a DOM, and React, Vue and Svelte render it to an HTML string containing `sb-<slug>`.
+- The core's `defaults` equal piece.json's defaults.
+- The core with its shared code and stylesheet is at most 12 kB gzipped, and `coreBytes`, if written, is current.
+- Angular and Vue point at the shared stylesheet.
+
+Browser checks (`tools/contract/browser.spec.ts`, Playwright and Chromium, in all five framework harness apps):
+
+- Fifty mounts and unmounts leave no extra listeners, observers, intervals, animation frames, live WebGL contexts or elements, measured by wrapping the browser APIs before the page loads.
+- Under reduced motion, an animated piece draws a still frame and requests no more frames.
+- It stops requesting frames when scrolled off screen and when the tab is hidden, and a WebGL piece releases its context off screen and gets it back when visible.
+- A touch tap causes no errors.
+- axe finds no violations in light, dark and right to left.
+- Decorative pieces expose nothing to assistive technology and take no focus; components show a focus outline, do not trap focus, and pass every keyboard step.
+- Every framework draws the same picture (under 0.2% of pixels differ), a prop change reaches the picture, and the dark theme differs from the light one.
+
+The server-rendering apps (`npm run ssr:build`) render every piece in Next.js, Nuxt, SvelteKit and Angular at build time; the build fails if a piece touches a browser API while rendering on the server, and a check confirms each piece's class is in the HTML.
+
+## Done means
+
+- `npm run lint`, `npm run typecheck`, `npm test` and `npm run test:contract` pass.
+- `npm run ssr:build` passes.
+- The piece looks right in the playground in both themes, at phone and desktop sizes, with reduced motion on, and with the CPU slowed four times.
+- `npm run size -- --write`, `npm run screenshots` and `npm run readme` have been run and their output committed.

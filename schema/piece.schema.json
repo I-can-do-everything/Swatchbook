@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/I-can-do-everything/Swatchbook/blob/main/schema/piece.schema.json",
+  "title": "Swatchbook piece",
+  "description": "The description of one piece: what it is, its props, its theme tokens and how it is tested. docs/contract.md explains every field.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "slug",
+    "category",
+    "material",
+    "description",
+    "added",
+    "animated",
+    "template",
+    "stage",
+    "props",
+    "cssVars",
+    "accessibility",
+    "performance"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": {
+      "description": "Display name in sentence case, for example \"Paper sea\".",
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 40
+    },
+    "slug": {
+      "description": "Folder name, CSS class suffix and custom element suffix.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 32
+    },
+    "category": { "enum": ["heroes", "motion", "components", "backgrounds"] },
+    "material": { "enum": ["paper", "clay", "line", "print", "ink", "glass-and-light"] },
+    "description": {
+      "description": "One plain sentence that says what the piece does.",
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 200
+    },
+    "added": {
+      "description": "The library version that first shipped the piece.",
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "animated": {
+      "description": "True when the piece runs a frame loop or CSS animation that must pause and honor reduced motion.",
+      "type": "boolean"
+    },
+    "template": {
+      "description": "The generator template the piece started from.",
+      "enum": ["effect", "shader", "component"]
+    },
+    "stage": {
+      "description": "How tools lay the piece out: fill its container, sit centered at its own size, or run on a scrolling page.",
+      "enum": ["fill", "center", "page"]
+    },
+    "props": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/prop" }
+    },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/event" }
+    },
+    "slots": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/slot" }
+    },
+    "cssVars": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/cssVar" }
+    },
+    "peerDependencies": {
+      "description": "The only allowed peer dependency is three, for pieces that need real 3D geometry and lighting.",
+      "type": "object",
+      "propertyNames": { "enum": ["three"] },
+      "additionalProperties": { "type": "string" }
+    },
+    "example": {
+      "description": "What tools pass to the piece when they show it: props and child content.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "props": { "type": "object" },
+        "children": {
+          "description": "HTML placed inside the piece, such as the headline over a hero.",
+          "type": "string"
+        }
+      }
+    },
+    "screenshot": {
+      "description": "The seed, time and props used for the screenshots.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seed", "time"],
+      "properties": {
+        "seed": { "type": "integer" },
+        "time": { "type": "number", "minimum": 0 },
+        "props": { "type": "object" }
+      }
+    },
+    "accessibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "notes"],
+      "properties": {
+        "role": {
+          "description": "Decorative pieces are hidden from assistive technology. Interactive pieces follow an ARIA Authoring Practices pattern.",
+          "enum": ["decorative", "interactive"]
+        },
+        "pattern": {
+          "description": "The ARIA Authoring Practices pattern an interactive piece follows, for example \"switch\" or \"tabs\".",
+          "type": "string"
+        },
+        "notes": { "type": "string" },
+        "keyboard": {
+          "description": "Keyboard behavior that the contract tests replay in every framework.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/keyboardStep" }
+        }
+      }
+    },
+    "performance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "notes": { "type": "string" },
+        "coreBytes": {
+          "description": "Gzipped size of the core with the shared code it uses, written by the size check.",
+          "type": ["integer", "null"]
+        },
+        "frameMs": {
+          "description": "Median frame time on a four-times throttled CPU at 1440 by 900, measured by the builder.",
+          "type": ["number", "null"]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "animated": { "const": true } } },
+      "then": { "required": ["screenshot"] }
+    },
+    {
+      "if": { "properties": { "category": { "const": "components" } } },
+      "then": {
+        "properties": {
+          "accessibility": {
+            "properties": { "role": { "const": "interactive" } },
+            "required": ["pattern", "keyboard"]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "propName": {
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9]*$",
+      "not": { "enum": ["class", "className", "style", "children", "key", "ref", "slot", "id"] }
+    },
+    "prop": {
+      "type": "object",
+      "required": ["name", "type", "description"],
+      "properties": {
+        "name": { "$ref": "#/$defs/propName" },
+        "type": { "enum": ["number", "boolean", "string", "enum"] },
+        "description": { "type": "string", "minLength": 3 },
+        "optional": {
+          "description": "The prop has no default and may be left unset, like a fixed time.",
+          "type": "boolean"
+        },
+        "bindable": {
+          "description": "The component's value, with two-way binding in each framework.",
+          "type": "boolean"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "name": true,
+            "description": true,
+            "optional": true,
+            "bindable": true,
+            "type": { "const": "number" },
+            "default": { "type": "number" },
+            "min": { "type": "number" },
+            "max": { "type": "number" },
+            "step": { "type": "number", "exclusiveMinimum": 0 },
+            "unit": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "name": true,
+            "description": true,
+            "optional": true,
+            "bindable": true,
+            "type": { "const": "boolean" },
+            "default": {
+              "description": "Boolean props default to false, as HTML boolean attributes do. Name them so that false is the default: paused, not playing.",
+              "const": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "name": true,
+            "description": true,
+            "optional": true,
+            "bindable": true,
+            "type": { "const": "string" },
+            "default": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "name": true,
+            "description": true,
+            "optional": true,
+            "bindable": true,
+            "type": { "const": "enum" },
+            "default": { "type": "string" },
+            "options": {
+              "type": "array",
+              "minItems": 2,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+            }
+          },
+          "required": ["options"],
+          "additionalProperties": false
+        }
+      ],
+      "if": { "properties": { "optional": { "const": true } }, "required": ["optional"] },
+      "else": { "required": ["default"] }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "detail", "description"],
+      "properties": {
+        "name": { "$ref": "#/$defs/propName" },
+        "detail": { "enum": ["none", "number", "boolean", "string", "object"] },
+        "description": { "type": "string" }
+      }
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description"],
+      "properties": {
+        "name": {
+          "description": "\"default\" for children, otherwise a named slot.",
+          "type": "string",
+          "pattern": "^(default|[a-z][a-zA-Z0-9]*)$"
+        },
+        "description": { "type": "string" }
+      }
+    },
+    "cssVar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "light", "dark", "description"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^--sb-[a-z0-9-]+$" },
+        "light": { "type": "string", "minLength": 1 },
+        "dark": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" }
+      }
+    },
+    "keyboardStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "keys", "expect"],
+      "properties": {
+        "name": { "type": "string" },
+        "focus": {
+          "description": "Selector, inside the piece, of the element to focus before pressing keys. Without it the step continues from the current focus.",
+          "type": "string"
+        },
+        "keys": {
+          "description": "Keys to press in order, using Playwright key names such as \"Space\", \"ArrowRight\" or \"Shift+Tab\".",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "expect": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "focused": {
+                "description": "Selector, inside the piece, of the element that must have focus.",
+                "type": "string"
+              },
+              "selector": { "type": "string" },
+              "attribute": { "type": "string" },
+              "equals": { "type": ["string", "null"] },
+              "event": {
+                "description": "Name of an event from \"events\" that must have fired during the step.",
+                "type": "string"
+              },
+              "detail": {}
+            }
+          }
+        }
+      }
+    }
+  }
+}
