@@ -51,7 +51,17 @@ function control(element: Element, settings: Parameters<typeof controlAnimations
 
 const states = (element: Element) =>
   pageAnimations(element).map((animation) => animation.playState);
-const settle = () => new Promise((resolve) => setTimeout(resolve, 100));
+// Waits for the first visibility report on the element rather than a fixed time, which a slow
+// runner can outlast. The runtime's shared observer was created before this one, so the browser
+// delivers its report first, in the same task.
+const settle = (element: Element) =>
+  new Promise<void>((resolve) => {
+    const observer = new IntersectionObserver(() => {
+      observer.disconnect();
+      setTimeout(resolve, 0);
+    });
+    observer.observe(element);
+  });
 
 function setHidden(value: boolean): void {
   hidden = value;
@@ -63,21 +73,21 @@ describe('controlAnimations', () => {
     const element = box();
     control(element);
     expect(states(element)).toEqual(['paused']);
-    await settle();
+    await settle(element);
     expect(states(element)).toEqual(['running']);
   });
 
   it('keeps them paused while the element is off screen', async () => {
     const element = box('spin', true);
     control(element);
-    await settle();
+    await settle(element);
     expect(states(element)).toEqual(['paused']);
   });
 
   it('pauses them in a hidden tab and resumes them when the tab returns', async () => {
     const element = box();
     control(element);
-    await settle();
+    await settle(element);
     setHidden(true);
     expect(states(element)).toEqual(['paused']);
     setHidden(false);
@@ -87,7 +97,7 @@ describe('controlAnimations', () => {
   it('holds the frame at a fixed time, counting the delay, and plays on when it is cleared', async () => {
     const element = box('late');
     const made = control(element, { time: 0.7 });
-    await settle();
+    await settle(element);
     const [animation] = pageAnimations(element);
     expect(animation?.playState).toBe('paused');
     expect(animation?.currentTime).toBe(700);
@@ -99,7 +109,7 @@ describe('controlAnimations', () => {
   it('pauses on request and follows speed', async () => {
     const element = box();
     const made = control(element, { speed: 2 });
-    await settle();
+    await settle(element);
     const [animation] = pageAnimations(element);
     expect(animation?.playbackRate).toBe(2);
     made.set({ paused: true });
@@ -115,7 +125,7 @@ describe('controlAnimations', () => {
     const late = document.createElement('div');
     late.className = 'spin';
     element.append(late);
-    await settle();
+    await settle(element);
     const [animation] = pageAnimations(element);
     expect(animation?.playState).toBe('paused');
     expect(animation?.currentTime).toBe(250);
@@ -129,7 +139,7 @@ describe('controlAnimations', () => {
     getComputedStyle(fading).opacity;
     fading.style.opacity = '0';
     control(element, { paused: true });
-    await settle();
+    await settle(element);
     expect(pageAnimations(element)).toEqual([]);
     const all = element.getAnimations({ subtree: true }).map((animation) => animation.playState);
     expect(all).toEqual(['running', 'running']);
@@ -138,7 +148,7 @@ describe('controlAnimations', () => {
   it('gives the animations back when destroyed', async () => {
     const element = box();
     const made = control(element, { paused: true, speed: 3 });
-    await settle();
+    await settle(element);
     made.destroy();
     const [animation] = pageAnimations(element);
     expect(animation?.playState).toBe('running');
