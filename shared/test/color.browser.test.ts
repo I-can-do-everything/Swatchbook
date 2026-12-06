@@ -33,6 +33,21 @@ describe('readColors', () => {
     expect(half?.[3]).toBeCloseTo(0.5, 2);
   });
 
+  it('keeps every channel between 0 and 1 for translucent modern colors', () => {
+    const element = host('');
+    const [solid, translucent] = readColors(element, [
+      'oklch(0.6 0.15 30)',
+      'oklch(0.6 0.15 30 / 0.5)',
+    ]);
+    expect(translucent?.[3]).toBeCloseTo(0.5, 2);
+    for (const channel of [0, 1, 2]) {
+      expect(translucent?.[channel]).toBeGreaterThanOrEqual(0);
+      expect(translucent?.[channel]).toBeLessThanOrEqual(1);
+      // A half-transparent pixel keeps its color to within the rounding of 8-bit storage.
+      expect(Math.abs((translucent?.[channel] ?? 0) - (solid?.[channel] ?? 0))).toBeLessThan(0.02);
+    }
+  });
+
   it('leaves no probe elements behind', () => {
     const element = host('');
     readColors(element, ['red', 'blue']);

@@ -22,8 +22,10 @@ function toRgba(color: string): Rgba {
   context.fillStyle = '#000';
   context.fillStyle = color;
   context.fillRect(0, 0, 1, 1);
+  // getImageData returns color channels that are already divided by alpha, so they are
+  // scaled by 255 like alpha itself.
   const [r = 0, g = 0, b = 0, a = 255] = context.getImageData(0, 0, 1, 1).data;
-  return a === 0 ? [0, 0, 0, 0] : [r / a, g / a, b / a, a / 255];
+  return a === 0 ? [0, 0, 0, 0] : [r / 255, g / 255, b / 255, a / 255];
 }
 
 /**
