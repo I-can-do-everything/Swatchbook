@@ -162,6 +162,13 @@ Other tokens in the stylesheet:
 
 <!-- palette:clay:end -->
 
+### Clay recipes
+
+- `clay.ts`: `clayForm` turns a flat path into a lit soft form (its distance from its own edge becomes a rounded height, and the slope becomes the normal); `clayColor` is the matcap as a function of the normal, with wrapped diffuse light, sky fill, ground bounce, sheen and warm light through thin edges; `drawContactShadow`; `CLAY_LIGHT`.
+- `clay-motion.ts`: `WEIGHTS` (light, medium and heavy springs), `createWeighted` (a spring that also says how to squash and stretch, keeping area), `dropAt` (a fall, landing and settle as a closed form of time) and `springEasing` (the same spring as a CSS `linear()` easing).
+- `clay-glsl.ts`: `clayGlsl` (`sbClayNormal`, `sbClayThin`, `sbClayMatcap`, `sbClayContact`).
+- `field.ts`: distance fields and blurs for the canvas recipes of clay and ink.
+
 ## Line
 
 Line reads as drawn with a pen when the pen is constant. A technical pen has one width, so every line of a weight is the same width, and the weights step by about the square root of two, as 0.25, 0.35, 0.5 and 0.7 mm pens do. On a screen that means widths that land on whole device pixels: a 1.5 px line at a ratio of 1 turns into two grey half pixels and loses its edge. Ends are chosen: a butt end stops at the point, a round end reaches past it, dimension lines end in narrow arrows or architects' ticks, leaders end in a dot. Dashed lines begin and end on a dash and meet at corners. Tone is built from hatching, one direction for the half tones and crossed directions for the shadows, with the lines kept apart so the paper shows between them.
