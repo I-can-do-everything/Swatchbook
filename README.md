@@ -32,7 +32,7 @@ npm run new -- --name "Paper sea" --category backgrounds --material paper
 | `npm run test:contract`   | Checks every piece against the contract.                                            |
 | `npm run ssr:build`       | Renders every piece on the server in Next.js, Nuxt, SvelteKit and Angular.          |
 | `npm run screenshots`     | Writes each piece's light and dark screenshots.                                     |
-| `npm run size -- --write` | Measures each piece's gzipped core and records it in piece.json.                    |
+| `npm run size -- --write` | Measures each piece's minified, gzipped core and records it in piece.json.          |
 | `npm run readme`          | Writes each piece's README and the catalog above.                                   |
 | `npm run registry`        | Builds `registry/`, the files that installers read.                                 |
 | `npm run lint`            | Biome checks. `npm run format` fixes formatting.                                    |

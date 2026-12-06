@@ -28,7 +28,7 @@ The working examples are the generator templates. Run `npm run new` (below) and 
 6. **Cleans up completely.** Unmounting removes every element, listener, observer, timer, animation frame and WebGL context the piece created.
 7. **Considerate.** Under `prefers-reduced-motion: reduce` it shows a designed still frame. It pauses when off screen and when the tab is hidden. It caps the device pixel ratio at 2 and lowers its own resolution when frames take longer than 20 ms. It survives a lost WebGL context. It works with touch as well as a mouse or pen.
 8. **Accessible.** Decorative pieces are hidden from assistive technology and never take focus. Interface components follow their ARIA Authoring Practices pattern, work with a keyboard, work in forms, work right to left, and meet WCAG 2.2 AA in both themes.
-9. **Small.** The core, with the shared code it uses and its stylesheet, is at most 12 kB gzipped, not counting `three`.
+9. **Small.** The core, bundled with the shared code it uses and minified, plus its minified stylesheet, is at most 12 kB gzipped, not counting `three`.
 10. **Deterministic for screenshots.** Every animated piece takes a `seed` and a fixed `time`, and the same seed and time always draw the same frame.
 
 ## Making a piece
@@ -298,7 +298,7 @@ Static checks (`tools/contract/static.test.ts`, Vitest):
 - The stylesheet is in the layer, every selector is prefixed, the `:root` defaults match piece.json, and nothing is downloaded.
 - Every file imports in Node without a DOM, and React, Vue and Svelte render it to an HTML string containing `sb-<slug>`.
 - The core's `defaults` equal piece.json's defaults.
-- The core with its shared code and stylesheet is at most 12 kB gzipped, and `coreBytes`, if written, is current.
+- The core, bundled with its shared code and minified the way an app would ship it, plus its minified stylesheet, is at most 12 kB gzipped, and `coreBytes`, if written, is current.
 - Angular and Vue point at the shared stylesheet.
 
 Browser checks (`tools/contract/browser.spec.ts`, Playwright and Chromium, in all five framework harness apps):
