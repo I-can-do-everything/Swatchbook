@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import {
@@ -112,17 +112,38 @@ export function validatePiece(json: unknown, dir?: string): string[] {
   return errors;
 }
 
-/** Reads every piece under `root` (pieces/ by default), sorted by id. Throws on invalid ones. */
+/** The description the generator writes when it is given none. The contract tests reject it. */
+export const PLACEHOLDER_DESCRIPTION = 'describe what it does in one sentence';
+
+// Names the OS or an editor leaves in folders, such as .DS_Store, are not pieces.
+const hidden = (name: string) => name.startsWith('.');
+
+/**
+ * Reads every piece under `root` (pieces/ by default), sorted by id. Throws on invalid ones, and
+ * on anything under pieces/ that is not a category folder holding piece folders, so a piece
+ * without its piece.json cannot sit there unseen by every tool.
+ */
 export function loadPieces(root = PIECES_DIR): Piece[] {
   const pieces: Piece[] = [];
   if (!existsSync(root)) return pieces;
+  const where = (target: string) => path.relative(ROOT, target) || target;
   for (const category of readdirSync(root).sort()) {
+    if (hidden(category)) continue;
     const categoryDir = path.join(root, category);
-    if (!CATEGORIES.includes(category as Category)) continue;
+    if (!CATEGORIES.includes(category as Category) || !statSync(categoryDir).isDirectory()) {
+      throw new Error(
+        `${where(categoryDir)} is not a category. Pieces live in ${CATEGORIES.map((name) => `pieces/${name}`).join(', ')}.`,
+      );
+    }
     for (const slug of readdirSync(categoryDir).sort()) {
+      if (hidden(slug)) continue;
       const dir = path.join(categoryDir, slug);
       const file = path.join(dir, 'piece.json');
-      if (!existsSync(file)) continue;
+      if (!existsSync(file)) {
+        throw new Error(
+          `${where(dir)} has no piece.json. Every entry in a category folder is a piece: add its piece.json or remove it.`,
+        );
+      }
       const json: unknown = JSON.parse(readFileSync(file, 'utf8'));
       const errors = validatePiece(json, dir);
       if (errors.length > 0) {

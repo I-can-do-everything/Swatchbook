@@ -60,9 +60,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Generate one piece from each template
         run: |
-          npm run new -- --name "Check sheet" --category backgrounds --material paper --template effect
-          npm run new -- --name "Check wash" --category heroes --material ink --template shader
-          npm run new -- --name "Check toggle" --category components --material print
+          npm run new -- --name "Check sheet" --category backgrounds --material paper --template effect --description "Rings of ink that breathe on a paper ground."
+          npm run new -- --name "Check wash" --category heroes --material ink --template shader --description "Bands of ink that bend toward the pointer."
+          npm run new -- --name "Check toggle" --category components --material print --description "A toggle button that stays pressed until pressed again."
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run harness:build

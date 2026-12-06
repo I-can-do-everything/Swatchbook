@@ -145,7 +145,8 @@ Components list the keyboard behavior the tests replay in all five frameworks:
 
 ### Rules the tools add
 
-- `slug` and `category` match the folders.
+- `slug` and `category` match the folders. Everything under `pieces/` is a category folder, and everything in a category folder is a piece folder with a piece.json; anything else stops every tool with an error.
+- `description` is not the generator's placeholder, and no piece text uses the hype words the writing rules ban.
 - Prop names are unique; an enum default is one of its options; a number default is within `min` and `max`.
 - Animated pieces declare `seed`, `time` and `paused`, and have `screenshot`.
 - At most one bindable prop; events do not clash with prop names; keyboard steps only expect declared events (or `<prop>Change` of the bindable prop).

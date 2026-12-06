@@ -8,6 +8,7 @@ import {
   loadPieces,
   PIECES_DIR,
   type Piece,
+  PLACEHOLDER_DESCRIPTION,
   pascalCase,
   ROOT,
 } from '../lib/piece.ts';
@@ -44,18 +45,39 @@ function resolveRelative(from: string, specifier: string): string | undefined {
 }
 
 describe('the pieces folder', () => {
-  it('holds only valid piece.json files, in category folders, with unique slugs', () => {
+  // loadPieces, above, already throws on a stray folder or a folder without piece.json.
+  it('holds only category folders of piece folders, with unique slugs', () => {
     if (!existsSync(PIECES_DIR)) return;
-    for (const entry of readdirSync(PIECES_DIR)) {
+    for (const entry of readdirSync(PIECES_DIR).filter((name) => !name.startsWith('.'))) {
       expect(CATEGORIES, `pieces/${entry} is not a category`).toContain(entry);
+      for (const folder of readdirSync(path.join(PIECES_DIR, entry))) {
+        if (folder.startsWith('.')) continue;
+        expect(
+          existsSync(path.join(PIECES_DIR, entry, folder, 'piece.json')),
+          `pieces/${entry}/${folder} has no piece.json`,
+        ).toBe(true);
+      }
     }
     const slugs = pieces.map((piece) => piece.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 });
 
+// Words the owner's writing rules ban, in any piece text a person reads.
+const HYPE =
+  /\b(revolutionary|game-changing|seamless(ly)?|effortless(ly)?|blazing|supercharge|unleash|unlock|elevate|next-level|cutting-edge|state-of-the-art|powerful|robust|delightful|magic(al)?|AI-powered)\b/i;
+
 describe.each(pieces.map((piece) => [piece.id, piece] as const))('%s', (_, piece) => {
   const decorative = piece.template !== 'component';
+
+  it('describes itself in its own words, not the placeholder or hype', () => {
+    expect(piece.description, 'replace the placeholder description').not.toContain(
+      PLACEHOLDER_DESCRIPTION,
+    );
+    for (const text of [piece.description, piece.accessibility.notes, piece.performance.notes]) {
+      expect(text ?? '', 'plain words only').not.toMatch(HYPE);
+    }
+  });
 
   it('has every file the contract lists', () => {
     for (const file of Object.values(piece.files)) {

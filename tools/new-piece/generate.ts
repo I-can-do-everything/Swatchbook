@@ -8,6 +8,7 @@ import {
   MATERIALS,
   type Material,
   PIECES_DIR,
+  PLACEHOLDER_DESCRIPTION,
   pascalCase,
   validatePiece,
 } from '../lib/piece.ts';
@@ -80,7 +81,7 @@ export function generatePiece(input: NewPiece): string[] {
     __template__: template,
     __stage__: stage,
     __added__: input.added ?? '1.0.0',
-    __description__: input.description ?? `${input.name}: describe what it does in one sentence.`,
+    __description__: input.description ?? `${input.name}: ${PLACEHOLDER_DESCRIPTION}.`,
   };
   // Names and descriptions are free text, so they are escaped for the file they land in.
   const escapes: Record<string, (value: string) => string> = {

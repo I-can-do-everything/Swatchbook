@@ -33,6 +33,11 @@ try {
   });
   console.log(`Created ${files.length} files:`);
   for (const file of files) console.log(`  ${path.relative(ROOT, file)}`);
+  if (!values.description) {
+    console.log(
+      '\npiece.json has a placeholder description, which the contract tests reject. Replace it with one plain sentence.',
+    );
+  }
   console.log('\nNext: npm run harness:build, then npm run playground to see it.');
 } catch (error) {
   console.error((error as Error).message);
