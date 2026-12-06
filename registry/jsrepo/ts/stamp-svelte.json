@@ -1,0 +1,54 @@
+{
+	"name": "stamp-svelte",
+	"title": "Stamp (svelte)",
+	"description": "A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "<script lang=\"ts\">\nimport type { HTMLButtonAttributes } from 'svelte/elements';\nimport { classes, mountMark, nextConfirmed, type StampMark, statusText } from '../core/stamp';\nimport '../core/stamp.css';\n\ninterface Props extends Omit<HTMLButtonAttributes, 'type' | 'name' | 'value'> {\n  confirmed?: boolean;\n  disabled?: boolean;\n  mark?: string;\n  seed?: number;\n  type?: 'submit' | 'button';\n  name?: string;\n  value?: string;\n  onconfirmedchange?: (confirmed: boolean) => void;\n}\n\nlet {\n  confirmed = $bindable(false),\n  disabled = false,\n  mark,\n  seed,\n  type = 'submit',\n  name,\n  value,\n  onconfirmedchange,\n  onclick,\n  class: className,\n  children,\n  ...rest\n}: Props = $props();\n\nlet stub: HTMLSpanElement;\nlet seal: StampMark | undefined;\n\n$effect(() => {\n  const instance = mountMark(stub);\n  seal = instance;\n  return () => {\n    instance.destroy();\n    seal = undefined;\n  };\n});\n\n// Declared after the mount effect, so it runs second and the first impression has these values.\n$effect(() => {\n  seal?.update({ confirmed, mark, seed });\n});\n\nfunction press(event: MouseEvent & { currentTarget: HTMLButtonElement }): void {\n  onclick?.(event);\n  if (event.defaultPrevented || disabled) return;\n  seal?.press();\n  const next = nextConfirmed(confirmed, Boolean(disabled));\n  if (next === confirmed) return;\n  confirmed = next;\n  onconfirmedchange?.(next);\n}\n</script>\n\n<span class={[classes.root, className]}>\n  <button {...rest} {type} {name} {value} class={classes.button} {disabled} onclick={press}>\n    <span class={classes.label}>{@render children?.()}</span>\n    <span bind:this={stub} class={classes.stub} aria-hidden=\"true\"></span>\n  </button>\n  <span class={classes.status} role=\"status\">{statusText(confirmed, mark)}</span>\n</span>\n",
+			"path": "Stamp.svelte",
+			"_imports_": [
+				{
+					"import": "../core/stamp",
+					"item": "stamp-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/stamp.css"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/stamp.css",
+					"item": "stamp-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/stamp.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"stamp-core"
+	],
+	"dependencies": [
+		{
+			"ecosystem": "js",
+			"name": "svelte",
+			"version": "^5.0.0"
+		}
+	],
+	"devDependencies": [],
+	"categories": [
+		"components",
+		"print",
+		"svelte"
+	]
+}

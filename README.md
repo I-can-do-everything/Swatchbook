@@ -16,6 +16,12 @@ The pieces are not built yet. This repository currently holds the foundations: t
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="pieces/heroes/diorama/screenshot-dark.webp" /><img src="pieces/heroes/diorama/screenshot-light.webp" alt="Diorama, a still frame" width="320" height="200" /></picture> | [Diorama](pieces/heroes/diorama/) | paper    | Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it. |
 
+### Components
+
+|                                                                                                                                                                                                                                         | Piece                             | Material | Description                                                                                                    |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------- |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="pieces/components/stamp/screenshot-dark.webp" /><img src="pieces/components/stamp/screenshot-light.webp" alt="Stamp, a still frame" width="320" height="200" /></picture> | [Stamp](pieces/components/stamp/) | print    | A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press. |
+
 <!-- catalog:end -->
 
 ## Working on Swatchbook

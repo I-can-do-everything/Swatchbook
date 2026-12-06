@@ -33,6 +33,46 @@
   "shared": "shared.json",
   "pieces": [
     {
+      "id": "components/stamp",
+      "slug": "stamp",
+      "name": "Stamp",
+      "category": "components",
+      "material": "print",
+      "description": "A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press.",
+      "added": "1.0.0",
+      "animated": false,
+      "template": "component",
+      "role": "interactive",
+      "peerDependencies": {},
+      "screenshots": {
+        "light": "pieces/components/stamp/screenshot-light.webp",
+        "dark": "pieces/components/stamp/screenshot-dark.webp"
+      },
+      "frameworks": {
+        "react": [
+          "ts",
+          "js"
+        ],
+        "vue": [
+          "ts",
+          "js"
+        ],
+        "svelte": [
+          "ts",
+          "js"
+        ],
+        "angular": [
+          "ts"
+        ],
+        "vanilla": [
+          "ts",
+          "js"
+        ]
+      },
+      "coreBytes": 5477,
+      "file": "pieces/stamp.json"
+    },
+    {
       "id": "heroes/diorama",
       "slug": "diorama",
       "name": "Diorama",

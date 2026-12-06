@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stamp</title>
+    <link rel="stylesheet" href="../core/stamp.css" />
+    <script type="module" src="./stamp.element.js"></script>
+    <style>
+      html {
+        color-scheme: light dark;
+      }
+    </style>
+  </head>
+  <body>
+    <form method="post" action="/orders/confirm">
+      <sb-stamp name="decision" value="approve" mark="Approved">Confirm order</sb-stamp>
+    </form>
+  </body>
+</html>

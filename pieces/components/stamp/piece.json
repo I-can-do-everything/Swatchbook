@@ -1,0 +1,155 @@
+{
+  "$schema": "../../../schema/piece.schema.json",
+  "name": "Stamp",
+  "slug": "stamp",
+  "category": "components",
+  "material": "print",
+  "description": "A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press.",
+  "added": "1.0.0",
+  "animated": false,
+  "template": "component",
+  "stage": "center",
+  "props": [
+    {
+      "name": "confirmed",
+      "type": "boolean",
+      "default": false,
+      "bindable": true,
+      "description": "Whether the seal has been stamped. Pressing the button sets it; pressing again stamps a fresh impression and leaves it set. Two-way bindable in every framework."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": false,
+      "description": "Stops the button from being pressed or focused."
+    },
+    {
+      "name": "mark",
+      "type": "string",
+      "default": "Approved",
+      "description": "The word set around the top of the seal, in capitals. An empty string leaves the rings and the check. Screen readers hear it when the seal is stamped."
+    },
+    {
+      "name": "seed",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 9999,
+      "step": 1,
+      "description": "Seed for how each impression turns, lands and takes the ink. The same seed and press always look the same."
+    },
+    {
+      "name": "type",
+      "type": "enum",
+      "options": ["submit", "button"],
+      "default": "submit",
+      "description": "The button's type. A submit button sends its form, with name and value if they are set."
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "optional": true,
+      "description": "The name the button submits its value under."
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "optional": true,
+      "description": "The value the button submits with its form."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "The button label, such as Confirm order or Approve."
+    }
+  ],
+  "cssVars": [
+    {
+      "name": "--sb-stamp-surface",
+      "light": "#f7f3e9",
+      "dark": "#272522",
+      "description": "The ticket the button is printed on."
+    },
+    {
+      "name": "--sb-stamp-text",
+      "light": "#252321",
+      "dark": "#ede6d6",
+      "description": "The label."
+    },
+    {
+      "name": "--sb-stamp-edge",
+      "light": "#827a6b",
+      "dark": "#80786b",
+      "description": "The ticket's border and the perforation before the stub."
+    },
+    {
+      "name": "--sb-stamp-ink",
+      "light": "#cc4c58",
+      "dark": "#e4806f",
+      "description": "The stamp pad's ink: a transparent red on light stock, a pale opaque red on dark."
+    },
+    {
+      "name": "--sb-stamp-shadow",
+      "light": "#25232140",
+      "dark": "#00000080",
+      "description": "The shadow under the ticket, which flattens as it is pressed."
+    },
+    {
+      "name": "--sb-stamp-focus",
+      "light": "#2b5ea7",
+      "dark": "#93bdf0",
+      "description": "The focus ring."
+    }
+  ],
+  "example": {
+    "props": {},
+    "children": "Confirm order"
+  },
+  "accessibility": {
+    "role": "interactive",
+    "pattern": "button",
+    "notes": "A native button, so Enter and Space press it and it submits its form with its name and value. The seal is drawn on a canvas hidden from assistive technology; a status region next to the button announces the seal's word, or Confirmed, when it is stamped. The label on the ticket has a contrast of 14.1:1 in the light theme and 12.3:1 in the dark, the border 3.8:1 and 3.5:1, and the focus ring 5.8:1 and 7.8:1. The ticket lays out from the inline start, so in right-to-left pages the stub is on the left. The press animation and the ticket's dip are left out under reduced motion, and the seal appears at once.",
+    "keyboard": [
+      {
+        "name": "Space stamps the seal",
+        "focus": "button",
+        "keys": ["Space"],
+        "expect": [
+          {
+            "event": "confirmedChange",
+            "detail": true
+          },
+          {
+            "focused": "button"
+          }
+        ]
+      },
+      {
+        "name": "Enter stamps it again and it stays confirmed",
+        "keys": ["Enter"],
+        "expect": [
+          {
+            "focused": "button"
+          },
+          {
+            "selector": "button",
+            "attribute": "disabled",
+            "equals": null
+          }
+        ]
+      }
+    ]
+  },
+  "performance": {
+    "notes": "Markup and CSS, with one small canvas in the stub. The impression is inked once per press, theme or size change; with the CPU slowed four times that takes about 22 ms (the median of seven presses at a pixel ratio of 2). The press is a 340 ms Web Animation that reduced motion leaves out.",
+    "coreBytes": 5477,
+    "frameMs": null
+  },
+  "screenshot": {
+    "seed": 1,
+    "props": {
+      "confirmed": true
+    }
+  }
+}

@@ -4,6 +4,93 @@
   "homepage": "https://github.com/I-can-do-everything/Swatchbook",
   "items": [
     {
+      "name": "stamp",
+      "type": "registry:component",
+      "title": "Stamp",
+      "description": "A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press.",
+      "dependencies": [],
+      "categories": [
+        "components",
+        "print"
+      ],
+      "meta": {
+        "swatchbook": "components/stamp",
+        "version": "0.0.0"
+      },
+      "files": [
+        {
+          "path": "swatchbook/Stamp.tsx",
+          "type": "registry:component",
+          "target": "components/swatchbook/Stamp.tsx"
+        },
+        {
+          "path": "swatchbook/core/stamp.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/core/stamp.ts"
+        },
+        {
+          "path": "swatchbook/core/stamp.css",
+          "type": "registry:lib",
+          "target": "components/swatchbook/core/stamp.css"
+        },
+        {
+          "path": "swatchbook/materials/noise.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/materials/noise.ts"
+        },
+        {
+          "path": "swatchbook/runtime/random.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/random.ts"
+        },
+        {
+          "path": "swatchbook/materials/print.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/materials/print.ts"
+        },
+        {
+          "path": "swatchbook/runtime/color.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/color.ts"
+        },
+        {
+          "path": "swatchbook/materials/field.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/materials/field.ts"
+        },
+        {
+          "path": "swatchbook/runtime/media.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/media.ts"
+        },
+        {
+          "path": "swatchbook/runtime/options.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/options.ts"
+        },
+        {
+          "path": "swatchbook/runtime/resize.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/resize.ts"
+        },
+        {
+          "path": "swatchbook/runtime/theme.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/theme.ts"
+        },
+        {
+          "path": "swatchbook/runtime/ticker.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/ticker.ts"
+        },
+        {
+          "path": "swatchbook/runtime/env.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/env.ts"
+        }
+      ]
+    },
+    {
       "name": "diorama",
       "type": "registry:component",
       "title": "Diorama",

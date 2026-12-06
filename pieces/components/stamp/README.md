@@ -1,0 +1,141 @@
+<!-- Generated from piece.json by `npm run readme`. Edit piece.json, not this file. -->
+
+# Stamp
+
+A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./screenshot-dark.webp" />
+  <img src="./screenshot-light.webp" alt="Stamp, a still frame" width="800" height="500" />
+</picture>
+
+Category: components. Material: print. Added in 1.0.0.
+
+## Install
+
+With [jsrepo](https://jsrepo.dev), which copies the files together with the shared code they use and fixes the import paths. Use `jsrepo/js` instead of `jsrepo/ts` in the address for JavaScript files; the Angular version is TypeScript only.
+
+```sh
+npx jsrepo init https://raw.githubusercontent.com/I-can-do-everything/Swatchbook/main/registry/jsrepo/ts
+npx jsrepo add stamp-react
+```
+
+Replace `react` with `vue`, `svelte`, `angular` or `vanilla` for the other versions. The React version is also a shadcn item:
+
+```sh
+npx shadcn add https://raw.githubusercontent.com/I-can-do-everything/Swatchbook/main/registry/shadcn/stamp.json
+```
+
+By hand: copy this folder and the repository's `shared` folder, keeping their paths from the repository root so the relative imports still work. Each version needs these files:
+
+- React: `react/Stamp.tsx`, `core/stamp.ts`, `core/stamp.css`, `shared/materials/noise.ts`, `shared/runtime/random.ts`, `shared/materials/print.ts`, `shared/runtime/color.ts`, `shared/materials/field.ts`, `shared/runtime/media.ts`, `shared/runtime/options.ts`, `shared/runtime/resize.ts`, `shared/runtime/theme.ts`, `shared/runtime/ticker.ts`, `shared/runtime/env.ts`.
+- Vue: `vue/Stamp.vue`, `core/stamp.ts`, `core/stamp.css`, `shared/materials/noise.ts`, `shared/runtime/random.ts`, `shared/materials/print.ts`, `shared/runtime/color.ts`, `shared/materials/field.ts`, `shared/runtime/media.ts`, `shared/runtime/options.ts`, `shared/runtime/resize.ts`, `shared/runtime/theme.ts`, `shared/runtime/ticker.ts`, `shared/runtime/env.ts`.
+- Svelte: `svelte/Stamp.svelte`, `core/stamp.ts`, `core/stamp.css`, `shared/materials/noise.ts`, `shared/runtime/random.ts`, `shared/materials/print.ts`, `shared/runtime/color.ts`, `shared/materials/field.ts`, `shared/runtime/media.ts`, `shared/runtime/options.ts`, `shared/runtime/resize.ts`, `shared/runtime/theme.ts`, `shared/runtime/ticker.ts`, `shared/runtime/env.ts`.
+- Angular: `angular/stamp.component.ts`, `core/stamp.ts`, `core/stamp.css`, `shared/materials/noise.ts`, `shared/runtime/random.ts`, `shared/materials/print.ts`, `shared/runtime/color.ts`, `shared/materials/field.ts`, `shared/runtime/media.ts`, `shared/runtime/options.ts`, `shared/runtime/resize.ts`, `shared/runtime/theme.ts`, `shared/runtime/ticker.ts`, `shared/runtime/env.ts`.
+- Plain HTML: `vanilla/stamp.element.ts`, `core/stamp.ts`, `core/stamp.css`, `shared/runtime/env.ts`, `shared/materials/noise.ts`, `shared/runtime/random.ts`, `shared/materials/print.ts`, `shared/runtime/color.ts`, `shared/materials/field.ts`, `shared/runtime/media.ts`, `shared/runtime/options.ts`, `shared/runtime/resize.ts`, `shared/runtime/theme.ts`, `shared/runtime/ticker.ts`.
+
+## Usage
+
+The imports assume the files are in `src/swatchbook`, as jsrepo installs them, and the example is in `src`.
+
+### React
+
+```tsx
+import { Stamp } from './swatchbook/Stamp';
+
+<Stamp>Confirm order</Stamp>;
+```
+
+### Vue
+
+```vue
+<script setup>
+import Stamp from './swatchbook/Stamp.vue';
+</script>
+
+<template>
+  <Stamp>Confirm order</Stamp>
+</template>
+```
+
+### Svelte
+
+```svelte
+<script>
+  import Stamp from './swatchbook/Stamp.svelte';
+</script>
+
+<Stamp>Confirm order</Stamp>
+```
+
+### Angular
+
+```ts
+import { Component } from '@angular/core';
+import { StampComponent } from './swatchbook/stamp.component';
+
+@Component({
+  selector: 'app-example',
+  imports: [StampComponent],
+  template: `<sb-stamp>Confirm order</sb-stamp>`,
+})
+export class Example {}
+```
+
+### Plain HTML
+
+```html
+<!-- A page without a build step needs the JavaScript files, from jsrepo/js. -->
+<link rel="stylesheet" href="./swatchbook/core/stamp.css" />
+<script type="module" src="./swatchbook/stamp.element.js"></script>
+
+<sb-stamp>Confirm order</sb-stamp>
+```
+
+## Props
+
+| Prop        | Type                  | Default      | Description                                                                                                                                                      |
+| ----------- | --------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `confirmed` | boolean               | `false`      | Whether the seal has been stamped. Pressing the button sets it; pressing again stamps a fresh impression and leaves it set. Two-way bindable in every framework. |
+| `disabled`  | boolean               | `false`      | Stops the button from being pressed or focused.                                                                                                                  |
+| `mark`      | string                | `'Approved'` | The word set around the top of the seal, in capitals. An empty string leaves the rings and the check. Screen readers hear it when the seal is stamped.           |
+| `seed`      | number from 0 to 9999 | `1`          | Seed for how each impression turns, lands and takes the ink. The same seed and press always look the same.                                                       |
+| `type`      | `submit` or `button`  | `'submit'`   | The button's type. A submit button sends its form, with name and value if they are set.                                                                          |
+| `name`      | string                | not set      | The name the button submits its value under.                                                                                                                     |
+| `value`     | string                | not set      | The value the button submits with its form.                                                                                                                      |
+
+Every framework takes the same props. The plain HTML element takes them as attributes in kebab case, or as properties.
+
+`confirmed` can be bound both ways: in React pass `confirmed` with `onConfirmedChange`, or `defaultConfirmed` alone; in Vue use `v-model:confirmed`; in Svelte use `bind:confirmed`; in Angular use `[(confirmed)]`; in plain HTML listen for `confirmedchange`.
+
+## Content
+
+- Children: the button label, such as Confirm order or Approve.
+
+## Custom properties
+
+Set these on the piece or any parent to change its colors. Each has a light and a dark value, chosen by the page's `color-scheme`.
+
+| Property             | Light       | Dark        | Description                                                                       |
+| -------------------- | ----------- | ----------- | --------------------------------------------------------------------------------- |
+| `--sb-stamp-surface` | `#f7f3e9`   | `#272522`   | The ticket the button is printed on.                                              |
+| `--sb-stamp-text`    | `#252321`   | `#ede6d6`   | The label.                                                                        |
+| `--sb-stamp-edge`    | `#827a6b`   | `#80786b`   | The ticket's border and the perforation before the stub.                          |
+| `--sb-stamp-ink`     | `#cc4c58`   | `#e4806f`   | The stamp pad's ink: a transparent red on light stock, a pale opaque red on dark. |
+| `--sb-stamp-shadow`  | `#25232140` | `#00000080` | The shadow under the ticket, which flattens as it is pressed.                     |
+| `--sb-stamp-focus`   | `#2b5ea7`   | `#93bdf0`   | The focus ring.                                                                   |
+
+## Accessibility
+
+A native button, so Enter and Space press it and it submits its form with its name and value. The seal is drawn on a canvas hidden from assistive technology; a status region next to the button announces the seal's word, or Confirmed, when it is stamped. The label on the ticket has a contrast of 14.1:1 in the light theme and 12.3:1 in the dark, the border 3.8:1 and 3.5:1, and the focus ring 5.8:1 and 7.8:1. The ticket lays out from the inline start, so in right-to-left pages the stub is on the left. The press animation and the ticket's dip are left out under reduced motion, and the seal appears at once.
+
+Keyboard behavior checked by the tests:
+
+- Space stamps the seal (`Space`).
+- Enter stamps it again and it stays confirmed (`Enter`).
+
+## Performance
+
+Markup and CSS, with one small canvas in the stub. The impression is inked once per press, theme or size change; with the CPU slowed four times that takes about 22 ms (the median of seven presses at a pixel ratio of 2). The press is a 340 ms Web Animation that reduced motion leaves out.
+
+The core is 5.3 kB compressed, including the shared code it uses.

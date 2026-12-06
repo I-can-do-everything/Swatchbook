@@ -352,6 +352,174 @@
 			]
 		},
 		{
+			"name": "stamp-core",
+			"title": "Stamp core",
+			"description": "The framework-free core of Stamp, used by every framework version.",
+			"type": "swatchbook",
+			"add": "when-needed",
+			"registryDependencies": [
+				"materials",
+				"runtime"
+			],
+			"dependencies": [],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "core/stamp.css",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "core/stamp.js",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			]
+		},
+		{
+			"name": "stamp-react",
+			"title": "Stamp (react)",
+			"description": "A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"stamp-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "react",
+					"version": "^19.0.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "Stamp.jsx",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"components",
+				"print",
+				"react"
+			]
+		},
+		{
+			"name": "stamp-vue",
+			"title": "Stamp (vue)",
+			"description": "A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"stamp-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "vue",
+					"version": "^3.5.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "Stamp.vue",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"components",
+				"print",
+				"vue"
+			]
+		},
+		{
+			"name": "stamp-svelte",
+			"title": "Stamp (svelte)",
+			"description": "A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"stamp-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "svelte",
+					"version": "^5.0.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "Stamp.svelte",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"components",
+				"print",
+				"svelte"
+			]
+		},
+		{
+			"name": "stamp-vanilla",
+			"title": "Stamp (vanilla)",
+			"description": "A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"runtime",
+				"stamp-core"
+			],
+			"dependencies": [],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "stamp.element.js",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "example",
+					"path": "usage.html",
+					"registryDependencies": [
+						"stamp-core"
+					],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"components",
+				"print",
+				"vanilla"
+			]
+		},
+		{
 			"name": "diorama-core",
 			"title": "Diorama core",
 			"description": "The framework-free core of Diorama, used by every framework version.",

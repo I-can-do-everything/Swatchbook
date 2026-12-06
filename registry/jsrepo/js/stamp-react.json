@@ -1,0 +1,54 @@
+{
+	"name": "stamp-react",
+	"title": "Stamp (react)",
+	"description": "A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "'use client';\n\nimport { useEffect, useRef, useState } from 'react';\nimport { classes, mountMark, nextConfirmed, statusText } from '../core/stamp.js';\nimport '../core/stamp.css';\n\nexport function Stamp({\n  confirmed,\n  defaultConfirmed = false,\n  onConfirmedChange,\n  mark,\n  seed,\n  type = 'submit',\n  disabled = false,\n  onClick,\n  className,\n  children,\n  ...rest\n}) {\n  const [own, setOwn] = useState(defaultConfirmed);\n  const current = confirmed ?? own;\n  const stub = useRef(null);\n  const seal = useRef(null);\n\n  useEffect(() => {\n    if (!stub.current) return;\n    const instance = mountMark(stub.current);\n    seal.current = instance;\n    return () => {\n      instance.destroy();\n      seal.current = null;\n    };\n  }, []);\n\n  // Runs after the mount effect in the same commit, so the first impression has these values.\n  useEffect(() => {\n    seal.current?.update({ confirmed: current, mark, seed });\n  }, [current, mark, seed]);\n\n  return (\n    <span className={className ? `${classes.root} ${className}` : classes.root}>\n      <button\n        {...rest}\n        type={type}\n        className={classes.button}\n        disabled={disabled}\n        onClick={(event) => {\n          onClick?.(event);\n          if (event.defaultPrevented || disabled) return;\n          seal.current?.press();\n          const next = nextConfirmed(current, disabled);\n          if (next === current) return;\n          setOwn(next);\n          onConfirmedChange?.(next);\n        }}\n      >\n        <span className={classes.label}>{children}</span>\n        <span ref={stub} className={classes.stub} aria-hidden=\"true\" />\n      </button>\n      <span className={classes.status} role=\"status\">\n        {statusText(current, mark)}\n      </span>\n    </span>\n  );\n}\n",
+			"path": "Stamp.jsx",
+			"_imports_": [
+				{
+					"import": "../core/stamp.js",
+					"item": "stamp-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/stamp.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/stamp.css",
+					"item": "stamp-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/stamp.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"stamp-core"
+	],
+	"dependencies": [
+		{
+			"ecosystem": "js",
+			"name": "react",
+			"version": "^19.0.0"
+		}
+	],
+	"devDependencies": [],
+	"categories": [
+		"components",
+		"print",
+		"react"
+	]
+}

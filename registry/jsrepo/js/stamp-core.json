@@ -1,0 +1,108 @@
+{
+	"name": "stamp-core",
+	"title": "Stamp core",
+	"description": "The framework-free core of Stamp, used by every framework version.",
+	"type": "swatchbook",
+	"add": "when-needed",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "@layer swatchbook {\n  /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */\n  :root {\n    --sb-stamp-surface: light-dark(#f7f3e9, #272522);\n    --sb-stamp-text: light-dark(#252321, #ede6d6);\n    --sb-stamp-edge: light-dark(#827a6b, #80786b);\n    --sb-stamp-ink: light-dark(#cc4c58, #e4806f);\n    --sb-stamp-shadow: light-dark(#25232140, #00000080);\n    --sb-stamp-focus: light-dark(#2b5ea7, #93bdf0);\n  }\n\n  .sb-stamp {\n    position: relative;\n    display: inline-flex;\n    vertical-align: middle;\n  }\n\n  /* A ticket with a stub, separated by a perforation, where the seal is stamped. */\n  .sb-stamp__button {\n    display: inline-flex;\n    align-items: stretch;\n    min-block-size: 3rem;\n    margin: 0;\n    padding: 0;\n    overflow: hidden;\n    border: 1px solid var(--sb-stamp-edge);\n    border-radius: 0.375rem;\n    background: var(--sb-stamp-surface);\n    box-shadow:\n      0 1px 0 var(--sb-stamp-shadow),\n      0 2px 6px -2px var(--sb-stamp-shadow);\n    color: var(--sb-stamp-text);\n    font: inherit;\n    font-weight: 600;\n    text-align: start;\n    cursor: pointer;\n    transition:\n      transform 90ms ease-out,\n      box-shadow 90ms ease-out;\n  }\n\n  .sb-stamp__button:focus-visible {\n    outline: 2px solid var(--sb-stamp-focus);\n    outline-offset: 3px;\n  }\n\n  .sb-stamp__button:disabled {\n    border-style: dashed;\n    box-shadow: none;\n    color: color-mix(in srgb, var(--sb-stamp-text) 62%, var(--sb-stamp-surface));\n    cursor: not-allowed;\n  }\n\n  .sb-stamp__button:active:not(:disabled) {\n    box-shadow: 0 0 0 var(--sb-stamp-shadow);\n    transform: translateY(1px);\n  }\n\n  .sb-stamp__label {\n    display: flex;\n    align-items: center;\n    padding-block: 0.75rem;\n    padding-inline: 1.125rem 1rem;\n  }\n\n  .sb-stamp__stub {\n    position: relative;\n    flex: none;\n    inline-size: 3.25rem;\n    border-inline-start: 2px dotted var(--sb-stamp-edge);\n  }\n\n  .sb-stamp__mark {\n    position: absolute;\n    inset: 0;\n    display: block;\n    inline-size: 100%;\n    block-size: 100%;\n    pointer-events: none;\n  }\n\n  .sb-stamp__status {\n    position: absolute;\n    inline-size: 1px;\n    block-size: 1px;\n    overflow: hidden;\n    clip-path: inset(50%);\n    white-space: nowrap;\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    .sb-stamp__button {\n      transition: none;\n    }\n  }\n}\n",
+			"path": "core/stamp.css",
+			"_imports_": [],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		},
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "import { noiseSeed } from '../../../../shared/materials/noise.js';\nimport {\n  drawPlate,\n  misregister,\n  printPlate,\n  SCREEN_ANGLES,\n  toneFromDrawing,\n} from '../../../../shared/materials/print.js';\nimport { readColors } from '../../../../shared/runtime/color.js';\nimport { prefersReducedMotion } from '../../../../shared/runtime/media.js';\nimport { withDefaults } from '../../../../shared/runtime/options.js';\nimport { createRandom } from '../../../../shared/runtime/random.js';\nimport { observeSize, pixelRatio } from '../../../../shared/runtime/resize.js';\nimport { onThemeChange } from '../../../../shared/runtime/theme.js';\n\n/** Class names shared by every framework version, so the stylesheet has one source. */\nexport const classes = {\n  root: 'sb-stamp',\n  button: 'sb-stamp__button',\n  label: 'sb-stamp__label',\n  stub: 'sb-stamp__stub',\n  mark: 'sb-stamp__mark',\n  status: 'sb-stamp__status',\n};\n\nexport const markDefaults = { confirmed: false, mark: 'Approved', seed: 1 };\n\n/** The confirmed state after a press. A disabled button keeps its state. */\nexport function nextConfirmed(confirmed, disabled) {\n  return disabled ? confirmed : true;\n}\n\n/**\n * What the status region announces: the seal's word once it is stamped, so a screen reader hears\n * the change the ink shows.\n */\nexport function statusText(confirmed, mark) {\n  if (!confirmed) return '';\n  return (mark ?? markDefaults.mark).trim() || 'Confirmed';\n}\n\n/**\n * Draws the seal as a film positive: a heavy outer rim, a thin inner ring, the word set in\n * capitals along the top of the band between them, two stars below and a check in the middle.\n */\nfunction drawSeal(context, radius, word, family) {\n  context.strokeStyle = '#000';\n  context.fillStyle = '#000';\n  context.lineCap = 'round';\n  context.lineJoin = 'round';\n  context.lineWidth = radius * 0.11;\n  context.beginPath();\n  context.arc(0, 0, radius * 0.94, 0, Math.PI * 2);\n  context.stroke();\n  context.lineWidth = radius * 0.04;\n  context.beginPath();\n  context.arc(0, 0, radius * 0.62, 0, Math.PI * 2);\n  context.stroke();\n  const text = word.trim().toUpperCase();\n  if (text) {\n    const size = radius * 0.2;\n    context.font = `700 ${size}px ${family}`;\n    context.textAlign = 'center';\n    context.textBaseline = 'middle';\n    const band = radius * 0.765;\n    const letters = [...text].map((letter) => context.measureText(letter).width);\n    const bare = letters.reduce((sum, width) => sum + width, 0);\n    // A short word is spaced out to span the top of the seal, as seal makers set it.\n    const spacing = Math.max(size * 0.18, (Math.PI * 0.5 * band - bare) / letters.length);\n    const widths = letters.map((width) => width + spacing);\n    const total = widths.reduce((sum, width) => sum + width, 0);\n    // Letters follow the arc, scaled down if a long word would run past the top half.\n    const fit = Math.min(1, (Math.PI * 0.95 * band) / total);\n    let angle = -Math.PI / 2 - (total * fit) / band / 2;\n    for (const [index, letter] of [...text].entries()) {\n      const step = ((widths[index] ?? 0) * fit) / band;\n      angle += step / 2;\n      context.save();\n      context.rotate(angle + Math.PI / 2);\n      context.translate(0, -band);\n      context.scale(fit, fit);\n      context.fillText(letter, 0, 0);\n      context.restore();\n      angle += step / 2;\n    }\n    for (const side of [-1, 1]) {\n      star(context, side * radius * 0.6, radius * 0.47, radius * 0.07);\n    }\n  }\n  context.lineWidth = radius * 0.13;\n  context.beginPath();\n  context.moveTo(-radius * 0.3, radius * 0.02);\n  context.lineTo(-radius * 0.08, radius * 0.24);\n  context.lineTo(radius * 0.32, -radius * 0.22);\n  context.stroke();\n}\n\nfunction star(context, x, y, r) {\n  context.beginPath();\n  for (let point = 0; point < 10; point++) {\n    const angle = -Math.PI / 2 + (point * Math.PI) / 5;\n    const reach = point % 2 === 0 ? r : r * 0.45;\n    context.lineTo(x + Math.cos(angle) * reach, y + Math.sin(angle) * reach);\n  }\n  context.fill();\n}\n\nconst COLORS = ['var(--sb-stamp-ink)', 'var(--sb-stamp-surface)'];\n\n/**\n * Inks the seal into the button's stub. Each impression comes from the seed and the number of\n * presses, so it turns and lands a little differently every time and the same press always\n * looks the same. The work is per pixel, so it is done once per press, size or theme.\n */\nexport function mountMark(stub, input = {}) {\n  let options = withDefaults(markDefaults, input);\n  const canvas = document.createElement('canvas');\n  canvas.className = classes.mark;\n  canvas.setAttribute('aria-hidden', 'true');\n  stub.append(canvas);\n  const context = canvas.getContext('2d');\n  let size = { width: stub.clientWidth, height: stub.clientHeight };\n  let colors = readColors(stub, COLORS);\n  let presses = 0;\n  let pressing = false;\n  let drawn = '';\n  let animation;\n  let push;\n\n  function draw() {\n    const shown = options.confirmed || pressing;\n    // A zoomed page or a CSS transform shows the stub larger than its layout size, so the\n    // impression is inked at the size it is seen, up to four device pixels per CSS pixel.\n    const seen = stub.getBoundingClientRect().width / Math.max(1, stub.clientWidth);\n    const ratio = Math.min(4, pixelRatio(2) * Math.max(1, seen));\n    // The seal's word is cut in the page's own typeface, as the label is.\n    const family = getComputedStyle(stub).fontFamily;\n    const key = shown\n      ? `${options.mark}|${options.seed}|${presses}|${size.width}x${size.height}@${ratio}|${colors.join()}|${family}`\n      : '';\n    if (key === drawn || !context) return;\n    drawn = key;\n    canvas.width = Math.max(1, Math.round(size.width * ratio));\n    canvas.height = Math.max(1, Math.round(size.height * ratio));\n    if (!shown || size.width < 1) return;\n    const [ink = [0.8, 0.3, 0.35, 1], surface = [1, 1, 1, 1]] = colors;\n    const dark = 0.2126 * surface[0] + 0.7152 * surface[1] + 0.0722 * surface[2] < 0.3;\n    // Transparent ink multiplies into a light ticket; on dark stock the pale ink covers.\n    canvas.style.mixBlendMode = dark ? 'normal' : 'multiply';\n    const random = createRandom(`${options.seed}:${presses}`);\n    const { width, height } = size;\n    const radius = Math.min(height * 0.5, width * 0.48);\n    const turn = random.range(-0.24, 0.1);\n    const cx = width / 2 + random.gaussian(0, radius * 0.07);\n    const cy = height / 2 + random.gaussian(0, radius * 0.07);\n    const tone = toneFromDrawing(width, height, ratio, (target) => {\n      target.translate(cx, cy);\n      target.rotate(turn);\n      drawSeal(target, radius, options.mark, family);\n    });\n    // The hand rocks the stamp toward one side, so the other side takes less ink.\n    const tilt = random.range(0, Math.PI * 2);\n    const lean = random.range(0.35, 0.6);\n    const pressure = (x, y) =>\n      0.84 + (lean * ((x - cx) * Math.cos(tilt) + (y - cy) * Math.sin(tilt))) / radius;\n    const plate = printPlate(width, height, {\n      ratio,\n      tone,\n      color: ink,\n      screen: { angle: SCREEN_ANGLES.k, cell: 3 },\n      gain: 0.1,\n      rough: 0.55,\n      starve: 0.45,\n      squeeze: 0.32,\n      pressure,\n      seed: noiseSeed(random),\n    });\n    context.setTransform(ratio, 0, 0, ratio, 0, 0);\n    const style = { mode: 'source-over', opacity: dark ? 0.92 : 1 };\n    // A faint second image where the rubber bounced as it lifted.\n    drawPlate(context, plate, 0, 0, ratio, misregister(random, 1.3), { ...style, opacity: 0.16 });\n    drawPlate(context, plate, 0, 0, ratio, { x: 0, y: 0, turn: 0 }, style);\n  }\n\n  const stops = [\n    observeSize(stub, () => {\n      size = { width: stub.clientWidth, height: stub.clientHeight };\n      draw();\n    }),\n    onThemeChange(() => {\n      colors = readColors(stub, COLORS);\n      draw();\n    }),\n  ];\n  draw();\n\n  return {\n    update(next) {\n      options = withDefaults(markDefaults, next);\n      if (options.confirmed) pressing = false;\n      draw();\n    },\n    press() {\n      presses++;\n      pressing = true;\n      draw();\n      if (prefersReducedMotion()) return;\n      // The stamp comes down fast from just above the ticket, lands with a little give, and the\n      // ticket dips under the weight.\n      animation?.cancel();\n      push?.cancel();\n      animation = canvas.animate(\n        [\n          { transform: 'scale(1.35)', opacity: 0, easing: 'cubic-bezier(0.55, 0, 0.9, 0.4)' },\n          { transform: 'scale(0.97)', opacity: 1, offset: 0.55, easing: 'ease-out' },\n          { transform: 'scale(1)', opacity: 1 },\n        ],\n        { duration: 340 },\n      );\n      push = stub.parentElement?.animate(\n        [\n          { transform: 'none' },\n          { transform: 'translateY(0)', offset: 0.5, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },\n          { transform: 'translateY(2px) scale(0.985)', offset: 0.6, easing: 'ease-out' },\n          { transform: 'none' },\n        ],\n        { duration: 340 },\n      );\n    },\n    destroy() {\n      animation?.cancel();\n      push?.cancel();\n      for (const stop of stops) stop();\n      canvas.remove();\n    },\n  };\n}\n",
+			"path": "core/stamp.js",
+			"_imports_": [
+				{
+					"import": "../../../../shared/materials/noise.js",
+					"item": "materials",
+					"file": {
+						"type": "swatchbook",
+						"path": "materials/noise.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/materials/print.js",
+					"item": "materials",
+					"file": {
+						"type": "swatchbook",
+						"path": "materials/print.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/color.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/color.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/media.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/media.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/options.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/options.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/random.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/random.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/resize.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/resize.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/theme.js",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/theme.js"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"materials",
+		"runtime"
+	],
+	"dependencies": [],
+	"devDependencies": []
+}

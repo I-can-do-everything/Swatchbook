@@ -1,0 +1,96 @@
+@layer swatchbook {
+  /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */
+  :root {
+    --sb-stamp-surface: light-dark(#f7f3e9, #272522);
+    --sb-stamp-text: light-dark(#252321, #ede6d6);
+    --sb-stamp-edge: light-dark(#827a6b, #80786b);
+    --sb-stamp-ink: light-dark(#cc4c58, #e4806f);
+    --sb-stamp-shadow: light-dark(#25232140, #00000080);
+    --sb-stamp-focus: light-dark(#2b5ea7, #93bdf0);
+  }
+
+  .sb-stamp {
+    position: relative;
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
+  /* A ticket with a stub, separated by a perforation, where the seal is stamped. */
+  .sb-stamp__button {
+    display: inline-flex;
+    align-items: stretch;
+    min-block-size: 3rem;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--sb-stamp-edge);
+    border-radius: 0.375rem;
+    background: var(--sb-stamp-surface);
+    box-shadow:
+      0 1px 0 var(--sb-stamp-shadow),
+      0 2px 6px -2px var(--sb-stamp-shadow);
+    color: var(--sb-stamp-text);
+    font: inherit;
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+    transition:
+      transform 90ms ease-out,
+      box-shadow 90ms ease-out;
+  }
+
+  .sb-stamp__button:focus-visible {
+    outline: 2px solid var(--sb-stamp-focus);
+    outline-offset: 3px;
+  }
+
+  .sb-stamp__button:disabled {
+    border-style: dashed;
+    box-shadow: none;
+    color: color-mix(in srgb, var(--sb-stamp-text) 62%, var(--sb-stamp-surface));
+    cursor: not-allowed;
+  }
+
+  .sb-stamp__button:active:not(:disabled) {
+    box-shadow: 0 0 0 var(--sb-stamp-shadow);
+    transform: translateY(1px);
+  }
+
+  .sb-stamp__label {
+    display: flex;
+    align-items: center;
+    padding-block: 0.75rem;
+    padding-inline: 1.125rem 1rem;
+  }
+
+  .sb-stamp__stub {
+    position: relative;
+    flex: none;
+    inline-size: 3.25rem;
+    border-inline-start: 2px dotted var(--sb-stamp-edge);
+  }
+
+  .sb-stamp__mark {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  .sb-stamp__status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sb-stamp__button {
+      transition: none;
+    }
+  }
+}

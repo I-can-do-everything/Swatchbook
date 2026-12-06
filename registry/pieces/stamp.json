@@ -1,0 +1,508 @@
+{
+  "formatVersion": 1,
+  "id": "components/stamp",
+  "name": "Stamp",
+  "slug": "stamp",
+  "category": "components",
+  "material": "print",
+  "description": "A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press.",
+  "added": "1.0.0",
+  "animated": false,
+  "template": "component",
+  "stage": "center",
+  "props": [
+    {
+      "name": "confirmed",
+      "type": "boolean",
+      "default": false,
+      "bindable": true,
+      "description": "Whether the seal has been stamped. Pressing the button sets it; pressing again stamps a fresh impression and leaves it set. Two-way bindable in every framework."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": false,
+      "description": "Stops the button from being pressed or focused."
+    },
+    {
+      "name": "mark",
+      "type": "string",
+      "default": "Approved",
+      "description": "The word set around the top of the seal, in capitals. An empty string leaves the rings and the check. Screen readers hear it when the seal is stamped."
+    },
+    {
+      "name": "seed",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 9999,
+      "step": 1,
+      "description": "Seed for how each impression turns, lands and takes the ink. The same seed and press always look the same."
+    },
+    {
+      "name": "type",
+      "type": "enum",
+      "options": [
+        "submit",
+        "button"
+      ],
+      "default": "submit",
+      "description": "The button's type. A submit button sends its form, with name and value if they are set."
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "optional": true,
+      "description": "The name the button submits its value under."
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "optional": true,
+      "description": "The value the button submits with its form."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "The button label, such as Confirm order or Approve."
+    }
+  ],
+  "cssVars": [
+    {
+      "name": "--sb-stamp-surface",
+      "light": "#f7f3e9",
+      "dark": "#272522",
+      "description": "The ticket the button is printed on."
+    },
+    {
+      "name": "--sb-stamp-text",
+      "light": "#252321",
+      "dark": "#ede6d6",
+      "description": "The label."
+    },
+    {
+      "name": "--sb-stamp-edge",
+      "light": "#827a6b",
+      "dark": "#80786b",
+      "description": "The ticket's border and the perforation before the stub."
+    },
+    {
+      "name": "--sb-stamp-ink",
+      "light": "#cc4c58",
+      "dark": "#e4806f",
+      "description": "The stamp pad's ink: a transparent red on light stock, a pale opaque red on dark."
+    },
+    {
+      "name": "--sb-stamp-shadow",
+      "light": "#25232140",
+      "dark": "#00000080",
+      "description": "The shadow under the ticket, which flattens as it is pressed."
+    },
+    {
+      "name": "--sb-stamp-focus",
+      "light": "#2b5ea7",
+      "dark": "#93bdf0",
+      "description": "The focus ring."
+    }
+  ],
+  "example": {
+    "props": {},
+    "children": "Confirm order"
+  },
+  "accessibility": {
+    "role": "interactive",
+    "pattern": "button",
+    "notes": "A native button, so Enter and Space press it and it submits its form with its name and value. The seal is drawn on a canvas hidden from assistive technology; a status region next to the button announces the seal's word, or Confirmed, when it is stamped. The label on the ticket has a contrast of 14.1:1 in the light theme and 12.3:1 in the dark, the border 3.8:1 and 3.5:1, and the focus ring 5.8:1 and 7.8:1. The ticket lays out from the inline start, so in right-to-left pages the stub is on the left. The press animation and the ticket's dip are left out under reduced motion, and the seal appears at once.",
+    "keyboard": [
+      {
+        "name": "Space stamps the seal",
+        "focus": "button",
+        "keys": [
+          "Space"
+        ],
+        "expect": [
+          {
+            "event": "confirmedChange",
+            "detail": true
+          },
+          {
+            "focused": "button"
+          }
+        ]
+      },
+      {
+        "name": "Enter stamps it again and it stays confirmed",
+        "keys": [
+          "Enter"
+        ],
+        "expect": [
+          {
+            "focused": "button"
+          },
+          {
+            "selector": "button",
+            "attribute": "disabled",
+            "equals": null
+          }
+        ]
+      }
+    ]
+  },
+  "performance": {
+    "notes": "Markup and CSS, with one small canvas in the stub. The impression is inked once per press, theme or size change; with the CPU slowed four times that takes about 22 ms (the median of seven presses at a pixel ratio of 2). The press is a 340 ms Web Animation that reduced motion leaves out.",
+    "coreBytes": 5477,
+    "frameMs": null
+  },
+  "screenshot": {
+    "seed": 1,
+    "props": {
+      "confirmed": true
+    }
+  },
+  "screenshots": {
+    "light": "pieces/components/stamp/screenshot-light.webp",
+    "dark": "pieces/components/stamp/screenshot-dark.webp"
+  },
+  "usage": {
+    "react": "import { Stamp } from './swatchbook/Stamp';\n\n<Stamp>Confirm order</Stamp>",
+    "vue": "<script setup>\nimport Stamp from './swatchbook/Stamp.vue';\n</script>\n\n<template>\n  <Stamp>Confirm order</Stamp>\n</template>",
+    "svelte": "<script>\n  import Stamp from './swatchbook/Stamp.svelte';\n</script>\n\n<Stamp>Confirm order</Stamp>",
+    "angular": "import { Component } from '@angular/core';\nimport { StampComponent } from './swatchbook/stamp.component';\n\n@Component({\n  selector: 'app-example',\n  imports: [StampComponent],\n  template: `<sb-stamp>Confirm order</sb-stamp>`,\n})\nexport class Example {}",
+    "vanilla": "<!-- A page without a build step needs the JavaScript files, from jsrepo/js. -->\n<link rel=\"stylesheet\" href=\"./swatchbook/core/stamp.css\" />\n<script type=\"module\" src=\"./swatchbook/stamp.element.js\"></script>\n\n<sb-stamp>Confirm order</sb-stamp>"
+  },
+  "dependencies": {
+    "react": {
+      "react": "^19.0.0"
+    },
+    "vue": {
+      "vue": "^3.5.0"
+    },
+    "svelte": {
+      "svelte": "^5.0.0"
+    },
+    "angular": {
+      "@angular/core": "^22.0.0"
+    },
+    "vanilla": {}
+  },
+  "frameworks": {
+    "react": {
+      "ts": {
+        "entry": "Stamp.tsx",
+        "export": "Stamp",
+        "files": [
+          "Stamp.tsx",
+          "core/stamp.ts",
+          "core/stamp.css"
+        ],
+        "shared": [
+          "materials/noise.ts",
+          "runtime/random.ts",
+          "materials/print.ts",
+          "runtime/color.ts",
+          "materials/field.ts",
+          "runtime/media.ts",
+          "runtime/options.ts",
+          "runtime/resize.ts",
+          "runtime/theme.ts",
+          "runtime/ticker.ts",
+          "runtime/env.ts"
+        ],
+        "examples": []
+      },
+      "js": {
+        "entry": "Stamp.jsx",
+        "export": "Stamp",
+        "files": [
+          "Stamp.jsx",
+          "core/stamp.js",
+          "core/stamp.css"
+        ],
+        "shared": [
+          "materials/noise.js",
+          "materials/print.js",
+          "materials/field.js",
+          "runtime/color.js",
+          "runtime/media.js",
+          "runtime/options.js",
+          "runtime/random.js",
+          "runtime/resize.js",
+          "runtime/theme.js",
+          "runtime/ticker.js",
+          "runtime/env.js"
+        ],
+        "examples": []
+      }
+    },
+    "vue": {
+      "ts": {
+        "entry": "Stamp.vue",
+        "export": "Stamp",
+        "files": [
+          "Stamp.vue",
+          "core/stamp.ts",
+          "core/stamp.css"
+        ],
+        "shared": [
+          "materials/noise.ts",
+          "runtime/random.ts",
+          "materials/print.ts",
+          "runtime/color.ts",
+          "materials/field.ts",
+          "runtime/media.ts",
+          "runtime/options.ts",
+          "runtime/resize.ts",
+          "runtime/theme.ts",
+          "runtime/ticker.ts",
+          "runtime/env.ts"
+        ],
+        "examples": []
+      },
+      "js": {
+        "entry": "Stamp.vue",
+        "export": "Stamp",
+        "files": [
+          "Stamp.vue",
+          "core/stamp.js",
+          "core/stamp.css"
+        ],
+        "shared": [
+          "materials/noise.js",
+          "materials/print.js",
+          "materials/field.js",
+          "runtime/color.js",
+          "runtime/media.js",
+          "runtime/options.js",
+          "runtime/random.js",
+          "runtime/resize.js",
+          "runtime/theme.js",
+          "runtime/ticker.js",
+          "runtime/env.js"
+        ],
+        "examples": []
+      }
+    },
+    "svelte": {
+      "ts": {
+        "entry": "Stamp.svelte",
+        "export": "Stamp",
+        "files": [
+          "Stamp.svelte",
+          "core/stamp.ts",
+          "core/stamp.css"
+        ],
+        "shared": [
+          "materials/noise.ts",
+          "runtime/random.ts",
+          "materials/print.ts",
+          "runtime/color.ts",
+          "materials/field.ts",
+          "runtime/media.ts",
+          "runtime/options.ts",
+          "runtime/resize.ts",
+          "runtime/theme.ts",
+          "runtime/ticker.ts",
+          "runtime/env.ts"
+        ],
+        "examples": []
+      },
+      "js": {
+        "entry": "Stamp.svelte",
+        "export": "Stamp",
+        "files": [
+          "Stamp.svelte",
+          "core/stamp.js",
+          "core/stamp.css"
+        ],
+        "shared": [
+          "materials/noise.js",
+          "materials/print.js",
+          "materials/field.js",
+          "runtime/color.js",
+          "runtime/media.js",
+          "runtime/options.js",
+          "runtime/random.js",
+          "runtime/resize.js",
+          "runtime/theme.js",
+          "runtime/ticker.js",
+          "runtime/env.js"
+        ],
+        "examples": []
+      }
+    },
+    "angular": {
+      "ts": {
+        "entry": "stamp.component.ts",
+        "export": "StampComponent",
+        "files": [
+          "stamp.component.ts",
+          "core/stamp.ts",
+          "core/stamp.css"
+        ],
+        "shared": [
+          "materials/noise.ts",
+          "runtime/random.ts",
+          "materials/print.ts",
+          "runtime/color.ts",
+          "materials/field.ts",
+          "runtime/media.ts",
+          "runtime/options.ts",
+          "runtime/resize.ts",
+          "runtime/theme.ts",
+          "runtime/ticker.ts",
+          "runtime/env.ts"
+        ],
+        "examples": []
+      }
+    },
+    "vanilla": {
+      "ts": {
+        "entry": "stamp.element.ts",
+        "export": "StampElement",
+        "files": [
+          "stamp.element.ts",
+          "core/stamp.ts",
+          "core/stamp.css"
+        ],
+        "shared": [
+          "runtime/env.ts",
+          "materials/noise.ts",
+          "runtime/random.ts",
+          "materials/print.ts",
+          "runtime/color.ts",
+          "materials/field.ts",
+          "runtime/media.ts",
+          "runtime/options.ts",
+          "runtime/resize.ts",
+          "runtime/theme.ts",
+          "runtime/ticker.ts"
+        ],
+        "examples": [
+          "usage.html"
+        ]
+      },
+      "js": {
+        "entry": "stamp.element.js",
+        "export": "StampElement",
+        "files": [
+          "stamp.element.js",
+          "core/stamp.js",
+          "core/stamp.css"
+        ],
+        "shared": [
+          "runtime/env.js",
+          "materials/noise.js",
+          "materials/print.js",
+          "materials/field.js",
+          "runtime/color.js",
+          "runtime/media.js",
+          "runtime/options.js",
+          "runtime/random.js",
+          "runtime/resize.js",
+          "runtime/theme.js",
+          "runtime/ticker.js"
+        ],
+        "examples": [
+          "usage.html"
+        ]
+      }
+    }
+  },
+  "files": {
+    "ts": [
+      {
+        "path": "core/stamp.css",
+        "source": "pieces/components/stamp/core/stamp.css",
+        "sha256": "85f545ece82937b15440209434874b94fe68e4a01860000cc946859af9886438",
+        "content": "@layer swatchbook {\n  /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */\n  :root {\n    --sb-stamp-surface: light-dark(#f7f3e9, #272522);\n    --sb-stamp-text: light-dark(#252321, #ede6d6);\n    --sb-stamp-edge: light-dark(#827a6b, #80786b);\n    --sb-stamp-ink: light-dark(#cc4c58, #e4806f);\n    --sb-stamp-shadow: light-dark(#25232140, #00000080);\n    --sb-stamp-focus: light-dark(#2b5ea7, #93bdf0);\n  }\n\n  .sb-stamp {\n    position: relative;\n    display: inline-flex;\n    vertical-align: middle;\n  }\n\n  /* A ticket with a stub, separated by a perforation, where the seal is stamped. */\n  .sb-stamp__button {\n    display: inline-flex;\n    align-items: stretch;\n    min-block-size: 3rem;\n    margin: 0;\n    padding: 0;\n    overflow: hidden;\n    border: 1px solid var(--sb-stamp-edge);\n    border-radius: 0.375rem;\n    background: var(--sb-stamp-surface);\n    box-shadow:\n      0 1px 0 var(--sb-stamp-shadow),\n      0 2px 6px -2px var(--sb-stamp-shadow);\n    color: var(--sb-stamp-text);\n    font: inherit;\n    font-weight: 600;\n    text-align: start;\n    cursor: pointer;\n    transition:\n      transform 90ms ease-out,\n      box-shadow 90ms ease-out;\n  }\n\n  .sb-stamp__button:focus-visible {\n    outline: 2px solid var(--sb-stamp-focus);\n    outline-offset: 3px;\n  }\n\n  .sb-stamp__button:disabled {\n    border-style: dashed;\n    box-shadow: none;\n    color: color-mix(in srgb, var(--sb-stamp-text) 62%, var(--sb-stamp-surface));\n    cursor: not-allowed;\n  }\n\n  .sb-stamp__button:active:not(:disabled) {\n    box-shadow: 0 0 0 var(--sb-stamp-shadow);\n    transform: translateY(1px);\n  }\n\n  .sb-stamp__label {\n    display: flex;\n    align-items: center;\n    padding-block: 0.75rem;\n    padding-inline: 1.125rem 1rem;\n  }\n\n  .sb-stamp__stub {\n    position: relative;\n    flex: none;\n    inline-size: 3.25rem;\n    border-inline-start: 2px dotted var(--sb-stamp-edge);\n  }\n\n  .sb-stamp__mark {\n    position: absolute;\n    inset: 0;\n    display: block;\n    inline-size: 100%;\n    block-size: 100%;\n    pointer-events: none;\n  }\n\n  .sb-stamp__status {\n    position: absolute;\n    inline-size: 1px;\n    block-size: 1px;\n    overflow: hidden;\n    clip-path: inset(50%);\n    white-space: nowrap;\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    .sb-stamp__button {\n      transition: none;\n    }\n  }\n}\n"
+      },
+      {
+        "path": "core/stamp.ts",
+        "source": "pieces/components/stamp/core/stamp.ts",
+        "sha256": "0a25579adda30812aa9b1653fc86e2ceaea79ed82c9555f7932cb823c393b96d",
+        "content": "import { noiseSeed } from '../materials/noise';\nimport {\n  drawPlate,\n  misregister,\n  printPlate,\n  SCREEN_ANGLES,\n  toneFromDrawing,\n} from '../materials/print';\nimport { type Rgba, readColors } from '../runtime/color';\nimport { prefersReducedMotion } from '../runtime/media';\nimport {\n  type OptionsInput,\n  type PieceInstance,\n  withDefaults,\n} from '../runtime/options';\nimport { createRandom } from '../runtime/random';\nimport { observeSize, pixelRatio, type Size } from '../runtime/resize';\nimport { onThemeChange } from '../runtime/theme';\n\n/** Class names shared by every framework version, so the stylesheet has one source. */\nexport const classes = {\n  root: 'sb-stamp',\n  button: 'sb-stamp__button',\n  label: 'sb-stamp__label',\n  stub: 'sb-stamp__stub',\n  mark: 'sb-stamp__mark',\n  status: 'sb-stamp__status',\n} as const;\n\n/** What the inked seal shows. The frameworks pass these from their props. */\nexport interface StampMarkOptions {\n  /** Whether the seal has been stamped. */\n  confirmed: boolean;\n  /** The word set around the top of the seal. An empty string leaves only the check. */\n  mark: string;\n  /** Seed for the impression: its turn, its offset and how the ink took. */\n  seed: number;\n}\n\nexport const markDefaults: StampMarkOptions = { confirmed: false, mark: 'Approved', seed: 1 };\n\n/** The confirmed state after a press. A disabled button keeps its state. */\nexport function nextConfirmed(confirmed: boolean, disabled: boolean): boolean {\n  return disabled ? confirmed : true;\n}\n\n/**\n * What the status region announces: the seal's word once it is stamped, so a screen reader hears\n * the change the ink shows.\n */\nexport function statusText(confirmed: boolean, mark: string | undefined): string {\n  if (!confirmed) return '';\n  return (mark ?? markDefaults.mark).trim() || 'Confirmed';\n}\n\n/**\n * Draws the seal as a film positive: a heavy outer rim, a thin inner ring, the word set in\n * capitals along the top of the band between them, two stars below and a check in the middle.\n */\nfunction drawSeal(\n  context: CanvasRenderingContext2D,\n  radius: number,\n  word: string,\n  family: string,\n): void {\n  context.strokeStyle = '#000';\n  context.fillStyle = '#000';\n  context.lineCap = 'round';\n  context.lineJoin = 'round';\n  context.lineWidth = radius * 0.11;\n  context.beginPath();\n  context.arc(0, 0, radius * 0.94, 0, Math.PI * 2);\n  context.stroke();\n  context.lineWidth = radius * 0.04;\n  context.beginPath();\n  context.arc(0, 0, radius * 0.62, 0, Math.PI * 2);\n  context.stroke();\n  const text = word.trim().toUpperCase();\n  if (text) {\n    const size = radius * 0.2;\n    context.font = `700 ${size}px ${family}`;\n    context.textAlign = 'center';\n    context.textBaseline = 'middle';\n    const band = radius * 0.765;\n    const letters = [...text].map((letter) => context.measureText(letter).width);\n    const bare = letters.reduce((sum, width) => sum + width, 0);\n    // A short word is spaced out to span the top of the seal, as seal makers set it.\n    const spacing = Math.max(size * 0.18, (Math.PI * 0.5 * band - bare) / letters.length);\n    const widths = letters.map((width) => width + spacing);\n    const total = widths.reduce((sum, width) => sum + width, 0);\n    // Letters follow the arc, scaled down if a long word would run past the top half.\n    const fit = Math.min(1, (Math.PI * 0.95 * band) / total);\n    let angle = -Math.PI / 2 - (total * fit) / band / 2;\n    for (const [index, letter] of [...text].entries()) {\n      const step = ((widths[index] ?? 0) * fit) / band;\n      angle += step / 2;\n      context.save();\n      context.rotate(angle + Math.PI / 2);\n      context.translate(0, -band);\n      context.scale(fit, fit);\n      context.fillText(letter, 0, 0);\n      context.restore();\n      angle += step / 2;\n    }\n    for (const side of [-1, 1]) {\n      star(context, side * radius * 0.6, radius * 0.47, radius * 0.07);\n    }\n  }\n  context.lineWidth = radius * 0.13;\n  context.beginPath();\n  context.moveTo(-radius * 0.3, radius * 0.02);\n  context.lineTo(-radius * 0.08, radius * 0.24);\n  context.lineTo(radius * 0.32, -radius * 0.22);\n  context.stroke();\n}\n\nfunction star(context: CanvasRenderingContext2D, x: number, y: number, r: number): void {\n  context.beginPath();\n  for (let point = 0; point < 10; point++) {\n    const angle = -Math.PI / 2 + (point * Math.PI) / 5;\n    const reach = point % 2 === 0 ? r : r * 0.45;\n    context.lineTo(x + Math.cos(angle) * reach, y + Math.sin(angle) * reach);\n  }\n  context.fill();\n}\n\nconst COLORS = ['var(--sb-stamp-ink)', 'var(--sb-stamp-surface)'];\n\nexport interface StampMark extends PieceInstance<StampMarkOptions> {\n  /** Stamps a fresh impression with a little more weight, then shows it as confirmed. */\n  press(): void;\n}\n\n/**\n * Inks the seal into the button's stub. Each impression comes from the seed and the number of\n * presses, so it turns and lands a little differently every time and the same press always\n * looks the same. The work is per pixel, so it is done once per press, size or theme.\n */\nexport function mountMark(\n  stub: HTMLElement,\n  input: OptionsInput<StampMarkOptions> = {},\n): StampMark {\n  let options = withDefaults(markDefaults, input);\n  const canvas = document.createElement('canvas');\n  canvas.className = classes.mark;\n  canvas.setAttribute('aria-hidden', 'true');\n  stub.append(canvas);\n  const context = canvas.getContext('2d');\n  let size: Size = { width: stub.clientWidth, height: stub.clientHeight };\n  let colors: Rgba[] = readColors(stub, COLORS);\n  let presses = 0;\n  let pressing = false;\n  let drawn = '';\n  let animation: Animation | undefined;\n  let push: Animation | undefined;\n\n  function draw(): void {\n    const shown = options.confirmed || pressing;\n    // A zoomed page or a CSS transform shows the stub larger than its layout size, so the\n    // impression is inked at the size it is seen, up to four device pixels per CSS pixel.\n    const seen = stub.getBoundingClientRect().width / Math.max(1, stub.clientWidth);\n    const ratio = Math.min(4, pixelRatio(2) * Math.max(1, seen));\n    // The seal's word is cut in the page's own typeface, as the label is.\n    const family = getComputedStyle(stub).fontFamily;\n    const key = shown\n      ? `${options.mark}|${options.seed}|${presses}|${size.width}x${size.height}@${ratio}|${colors.join()}|${family}`\n      : '';\n    if (key === drawn || !context) return;\n    drawn = key;\n    canvas.width = Math.max(1, Math.round(size.width * ratio));\n    canvas.height = Math.max(1, Math.round(size.height * ratio));\n    if (!shown || size.width < 1) return;\n    const [ink = [0.8, 0.3, 0.35, 1], surface = [1, 1, 1, 1]] = colors;\n    const dark = 0.2126 * surface[0] + 0.7152 * surface[1] + 0.0722 * surface[2] < 0.3;\n    // Transparent ink multiplies into a light ticket; on dark stock the pale ink covers.\n    canvas.style.mixBlendMode = dark ? 'normal' : 'multiply';\n    const random = createRandom(`${options.seed}:${presses}`);\n    const { width, height } = size;\n    const radius = Math.min(height * 0.5, width * 0.48);\n    const turn = random.range(-0.24, 0.1);\n    const cx = width / 2 + random.gaussian(0, radius * 0.07);\n    const cy = height / 2 + random.gaussian(0, radius * 0.07);\n    const tone = toneFromDrawing(width, height, ratio, (target) => {\n      target.translate(cx, cy);\n      target.rotate(turn);\n      drawSeal(target, radius, options.mark, family);\n    });\n    // The hand rocks the stamp toward one side, so the other side takes less ink.\n    const tilt = random.range(0, Math.PI * 2);\n    const lean = random.range(0.35, 0.6);\n    const pressure = (x: number, y: number) =>\n      0.84 + (lean * ((x - cx) * Math.cos(tilt) + (y - cy) * Math.sin(tilt))) / radius;\n    const plate = printPlate(width, height, {\n      ratio,\n      tone,\n      color: ink,\n      screen: { angle: SCREEN_ANGLES.k, cell: 3 },\n      gain: 0.1,\n      rough: 0.55,\n      starve: 0.45,\n      squeeze: 0.32,\n      pressure,\n      seed: noiseSeed(random),\n    });\n    context.setTransform(ratio, 0, 0, ratio, 0, 0);\n    const style = { mode: 'source-over' as GlobalCompositeOperation, opacity: dark ? 0.92 : 1 };\n    // A faint second image where the rubber bounced as it lifted.\n    drawPlate(context, plate, 0, 0, ratio, misregister(random, 1.3), { ...style, opacity: 0.16 });\n    drawPlate(context, plate, 0, 0, ratio, { x: 0, y: 0, turn: 0 }, style);\n  }\n\n  const stops = [\n    observeSize(stub, () => {\n      size = { width: stub.clientWidth, height: stub.clientHeight };\n      draw();\n    }),\n    onThemeChange(() => {\n      colors = readColors(stub, COLORS);\n      draw();\n    }),\n  ];\n  draw();\n\n  return {\n    update(next) {\n      options = withDefaults(markDefaults, next);\n      if (options.confirmed) pressing = false;\n      draw();\n    },\n    press() {\n      presses++;\n      pressing = true;\n      draw();\n      if (prefersReducedMotion()) return;\n      // The stamp comes down fast from just above the ticket, lands with a little give, and the\n      // ticket dips under the weight.\n      animation?.cancel();\n      push?.cancel();\n      animation = canvas.animate(\n        [\n          { transform: 'scale(1.35)', opacity: 0, easing: 'cubic-bezier(0.55, 0, 0.9, 0.4)' },\n          { transform: 'scale(0.97)', opacity: 1, offset: 0.55, easing: 'ease-out' },\n          { transform: 'scale(1)', opacity: 1 },\n        ],\n        { duration: 340 },\n      );\n      push = stub.parentElement?.animate(\n        [\n          { transform: 'none' },\n          { transform: 'translateY(0)', offset: 0.5, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },\n          { transform: 'translateY(2px) scale(0.985)', offset: 0.6, easing: 'ease-out' },\n          { transform: 'none' },\n        ],\n        { duration: 340 },\n      );\n    },\n    destroy() {\n      animation?.cancel();\n      push?.cancel();\n      for (const stop of stops) stop();\n      canvas.remove();\n    },\n  };\n}\n"
+      },
+      {
+        "path": "stamp.component.ts",
+        "source": "pieces/components/stamp/angular/stamp.component.ts",
+        "sha256": "24a153bd4066500102fa127de233bdd80171d75e636b6451afbe6d1d339a0db3",
+        "content": "import {\n  afterNextRender,\n  booleanAttribute,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  DestroyRef,\n  type ElementRef,\n  effect,\n  inject,\n  input,\n  model,\n  numberAttribute,\n  ViewEncapsulation,\n  viewChild,\n} from '@angular/core';\nimport { classes, mountMark, nextConfirmed, type StampMark, statusText } from './core/stamp';\n\n@Component({\n  selector: 'sb-stamp',\n  template: `\n    <span [class]=\"classes.root\">\n      <button\n        [attr.type]=\"type()\"\n        [class]=\"classes.button\"\n        [attr.name]=\"name() ?? null\"\n        [attr.value]=\"value() ?? null\"\n        [disabled]=\"disabled()\"\n        (click)=\"press()\"\n      >\n        <span [class]=\"classes.label\"><ng-content /></span>\n        <span #stub [class]=\"classes.stub\" aria-hidden=\"true\"></span>\n      </button>\n      <span [class]=\"classes.status\" role=\"status\">{{ status() }}</span>\n    </span>\n  `,\n  styleUrl: './core/stamp.css',\n  // The stylesheet is already scoped by its sb- class prefix and cascade layer.\n  encapsulation: ViewEncapsulation.None,\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class StampComponent {\n  /** Two-way bindable: `[(confirmed)]=\"value\"`. */\n  readonly confirmed = model(false);\n  readonly disabled = input(false, { transform: booleanAttribute });\n  readonly mark = input<string | undefined>(undefined);\n  readonly seed = input<number | undefined, unknown>(undefined, {\n    transform: (value: unknown) => (value === undefined ? undefined : numberAttribute(value)),\n  });\n  readonly type = input<'submit' | 'button'>('submit');\n  readonly name = input<string | undefined>(undefined);\n  readonly value = input<string | undefined>(undefined);\n\n  protected readonly classes = classes;\n  protected readonly status = computed(() => statusText(this.confirmed(), this.mark()));\n  private readonly stub = viewChild.required<ElementRef<HTMLSpanElement>>('stub');\n  private seal: StampMark | undefined;\n\n  constructor() {\n    const options = computed(() => ({\n      confirmed: this.confirmed(),\n      mark: this.mark(),\n      seed: this.seed(),\n    }));\n    // afterNextRender never runs during server rendering, so the seal is only drawn in a browser.\n    afterNextRender(() => {\n      this.seal = mountMark(this.stub().nativeElement, options());\n    });\n    effect(() => {\n      const next = options();\n      this.seal?.update(next);\n    });\n    inject(DestroyRef).onDestroy(() => {\n      this.seal?.destroy();\n      this.seal = undefined;\n    });\n  }\n\n  protected press(): void {\n    if (this.disabled()) return;\n    this.seal?.press();\n    this.confirmed.set(nextConfirmed(this.confirmed(), this.disabled()));\n  }\n}\n"
+      },
+      {
+        "path": "stamp.element.ts",
+        "source": "pieces/components/stamp/vanilla/stamp.element.ts",
+        "sha256": "30aacbeda092817e0cca7776b41b4c4337afd69b3d95a8466348ec7acf3082f9",
+        "content": "import { defineElement, ElementBase } from './runtime/env';\nimport { classes, mountMark, nextConfirmed, type StampMark, statusText } from './core/stamp';\n\n/**\n * `<sb-stamp>`: the plain HTML version. Its children become the button label. The button sits\n * in the element's own light DOM, so it submits a surrounding form like any button. Fires\n * `confirmedchange` with the new state in `event.detail`.\n */\nexport class StampElement extends ElementBase {\n  static readonly observedAttributes = [\n    'confirmed',\n    'disabled',\n    'mark',\n    'seed',\n    'type',\n    'name',\n    'value',\n  ];\n\n  #button: HTMLButtonElement | undefined;\n  #status: HTMLSpanElement | undefined;\n  #root: HTMLSpanElement | undefined;\n  #seal: StampMark | undefined;\n\n  connectedCallback(): void {\n    // A property set before the element was defined hides the setter; move it through the setter.\n    for (const key of ['confirmed', 'disabled', 'mark', 'seed', 'type', 'name', 'value'] as const) {\n      if (!Object.hasOwn(this, key)) continue;\n      const value = this[key];\n      Reflect.deleteProperty(this, key);\n      (this as Record<typeof key, unknown>)[key] = value;\n    }\n    if (this.#root) {\n      this.append(this.#root);\n    } else {\n      const root = document.createElement('span');\n      root.className = classes.root;\n      const button = document.createElement('button');\n      button.className = classes.button;\n      const label = document.createElement('span');\n      label.className = classes.label;\n      label.append(...this.childNodes);\n      const stub = document.createElement('span');\n      stub.className = classes.stub;\n      stub.setAttribute('aria-hidden', 'true');\n      button.append(label, stub);\n      button.addEventListener('click', () => this.#press());\n      const status = document.createElement('span');\n      status.className = classes.status;\n      status.setAttribute('role', 'status');\n      root.append(button, status);\n      this.append(root);\n      this.#root = root;\n      this.#button = button;\n      this.#status = status;\n    }\n    const stub = this.#button?.querySelector<HTMLElement>(`.${classes.stub}`);\n    if (stub) this.#seal ??= mountMark(stub, this.#options());\n    this.#render();\n  }\n\n  disconnectedCallback(): void {\n    this.#seal?.destroy();\n    this.#seal = undefined;\n  }\n\n  attributeChangedCallback(): void {\n    this.#render();\n  }\n\n  get confirmed(): boolean {\n    return this.#flag('confirmed');\n  }\n  set confirmed(value: boolean) {\n    this.toggleAttribute('confirmed', Boolean(value));\n  }\n\n  get disabled(): boolean {\n    return this.#flag('disabled');\n  }\n  set disabled(value: boolean) {\n    this.toggleAttribute('disabled', Boolean(value));\n  }\n\n  get mark(): string | undefined {\n    return this.getAttribute('mark') ?? undefined;\n  }\n  set mark(value: string | undefined) {\n    this.#text('mark', value);\n  }\n\n  get seed(): number | undefined {\n    const value = this.getAttribute('seed');\n    return value === null || value === '' ? undefined : Number(value);\n  }\n  set seed(value: number | undefined) {\n    this.#text('seed', value === undefined ? undefined : String(value));\n  }\n\n  get type(): 'submit' | 'button' {\n    return this.getAttribute('type') === 'button' ? 'button' : 'submit';\n  }\n  set type(value: 'submit' | 'button' | undefined) {\n    this.#text('type', value);\n  }\n\n  get name(): string | undefined {\n    return this.getAttribute('name') ?? undefined;\n  }\n  set name(value: string | undefined) {\n    this.#text('name', value);\n  }\n\n  get value(): string | undefined {\n    return this.getAttribute('value') ?? undefined;\n  }\n  set value(value: string | undefined) {\n    this.#text('value', value);\n  }\n\n  #flag(name: string): boolean {\n    return this.hasAttribute(name) && this.getAttribute(name) !== 'false';\n  }\n\n  #text(name: string, value: string | undefined | null): void {\n    if (value === undefined || value === null) this.removeAttribute(name);\n    else this.setAttribute(name, value);\n  }\n\n  #options() {\n    return { confirmed: this.confirmed, mark: this.mark, seed: this.seed };\n  }\n\n  #press(): void {\n    if (this.disabled) return;\n    this.#seal?.press();\n    const next = nextConfirmed(this.confirmed, this.disabled);\n    if (next === this.confirmed) return;\n    this.confirmed = next;\n    this.dispatchEvent(new CustomEvent('confirmedchange', { detail: next, bubbles: true }));\n  }\n\n  #render(): void {\n    const button = this.#button;\n    if (!button) return;\n    button.type = this.type;\n    button.disabled = this.disabled;\n    for (const name of ['name', 'value'] as const) {\n      const value = this[name];\n      if (value === undefined) button.removeAttribute(name);\n      else button.setAttribute(name, value);\n    }\n    if (this.#status) this.#status.textContent = statusText(this.confirmed, this.mark);\n    this.#seal?.update(this.#options());\n  }\n}\n\ndefineElement('sb-stamp', StampElement);\n\ndeclare global {\n  interface HTMLElementTagNameMap {\n    'sb-stamp': StampElement;\n  }\n}\n"
+      },
+      {
+        "path": "Stamp.svelte",
+        "source": "pieces/components/stamp/svelte/Stamp.svelte",
+        "sha256": "3d0093f04992ad9f2305c0dae59666ff08733a09104852ffcb08001baddf759d",
+        "content": "<script lang=\"ts\">\nimport type { HTMLButtonAttributes } from 'svelte/elements';\nimport { classes, mountMark, nextConfirmed, type StampMark, statusText } from './core/stamp';\nimport './core/stamp.css';\n\ninterface Props extends Omit<HTMLButtonAttributes, 'type' | 'name' | 'value'> {\n  confirmed?: boolean;\n  disabled?: boolean;\n  mark?: string;\n  seed?: number;\n  type?: 'submit' | 'button';\n  name?: string;\n  value?: string;\n  onconfirmedchange?: (confirmed: boolean) => void;\n}\n\nlet {\n  confirmed = $bindable(false),\n  disabled = false,\n  mark,\n  seed,\n  type = 'submit',\n  name,\n  value,\n  onconfirmedchange,\n  onclick,\n  class: className,\n  children,\n  ...rest\n}: Props = $props();\n\nlet stub: HTMLSpanElement;\nlet seal: StampMark | undefined;\n\n$effect(() => {\n  const instance = mountMark(stub);\n  seal = instance;\n  return () => {\n    instance.destroy();\n    seal = undefined;\n  };\n});\n\n// Declared after the mount effect, so it runs second and the first impression has these values.\n$effect(() => {\n  seal?.update({ confirmed, mark, seed });\n});\n\nfunction press(event: MouseEvent & { currentTarget: HTMLButtonElement }): void {\n  onclick?.(event);\n  if (event.defaultPrevented || disabled) return;\n  seal?.press();\n  const next = nextConfirmed(confirmed, Boolean(disabled));\n  if (next === confirmed) return;\n  confirmed = next;\n  onconfirmedchange?.(next);\n}\n</script>\n\n<span class={[classes.root, className]}>\n  <button {...rest} {type} {name} {value} class={classes.button} {disabled} onclick={press}>\n    <span class={classes.label}>{@render children?.()}</span>\n    <span bind:this={stub} class={classes.stub} aria-hidden=\"true\"></span>\n  </button>\n  <span class={classes.status} role=\"status\">{statusText(confirmed, mark)}</span>\n</span>\n"
+      },
+      {
+        "path": "Stamp.tsx",
+        "source": "pieces/components/stamp/react/Stamp.tsx",
+        "sha256": "a8139454362398f96011a4f2a49a62fd9a98291c26cfce59b593f1b4c4cd2fac",
+        "content": "'use client';\n\nimport { type ButtonHTMLAttributes, useEffect, useRef, useState } from 'react';\nimport { classes, mountMark, nextConfirmed, type StampMark, statusText } from './core/stamp';\nimport './core/stamp.css';\n\nexport interface StampProps\n  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'name' | 'value'> {\n  /** Controlled state. Leave it out and use defaultConfirmed to let the button keep its own. */\n  confirmed?: boolean;\n  defaultConfirmed?: boolean;\n  onConfirmedChange?: (confirmed: boolean) => void;\n  /** The word around the seal. An empty string leaves only the check. */\n  mark?: string;\n  seed?: number;\n  type?: 'submit' | 'button';\n  name?: string;\n  value?: string;\n}\n\nexport function Stamp({\n  confirmed,\n  defaultConfirmed = false,\n  onConfirmedChange,\n  mark,\n  seed,\n  type = 'submit',\n  disabled = false,\n  onClick,\n  className,\n  children,\n  ...rest\n}: StampProps) {\n  const [own, setOwn] = useState(defaultConfirmed);\n  const current = confirmed ?? own;\n  const stub = useRef<HTMLSpanElement>(null);\n  const seal = useRef<StampMark | null>(null);\n\n  useEffect(() => {\n    if (!stub.current) return;\n    const instance = mountMark(stub.current);\n    seal.current = instance;\n    return () => {\n      instance.destroy();\n      seal.current = null;\n    };\n  }, []);\n\n  // Runs after the mount effect in the same commit, so the first impression has these values.\n  useEffect(() => {\n    seal.current?.update({ confirmed: current, mark, seed });\n  }, [current, mark, seed]);\n\n  return (\n    <span className={className ? `${classes.root} ${className}` : classes.root}>\n      <button\n        {...rest}\n        type={type}\n        className={classes.button}\n        disabled={disabled}\n        onClick={(event) => {\n          onClick?.(event);\n          if (event.defaultPrevented || disabled) return;\n          seal.current?.press();\n          const next = nextConfirmed(current, disabled);\n          if (next === current) return;\n          setOwn(next);\n          onConfirmedChange?.(next);\n        }}\n      >\n        <span className={classes.label}>{children}</span>\n        <span ref={stub} className={classes.stub} aria-hidden=\"true\" />\n      </button>\n      <span className={classes.status} role=\"status\">\n        {statusText(current, mark)}\n      </span>\n    </span>\n  );\n}\n"
+      },
+      {
+        "path": "Stamp.vue",
+        "source": "pieces/components/stamp/vue/Stamp.vue",
+        "sha256": "aa2651514878f0f0656167d6eb2ab3c5f98e09d5f076843567e575b4639866c1",
+        "content": "<script setup lang=\"ts\">\nimport { computed, onBeforeUnmount, onMounted, useAttrs, useTemplateRef, watch } from 'vue';\nimport { classes, mountMark, nextConfirmed, type StampMark, statusText } from './core/stamp';\nimport './core/stamp.css';\n\ndefineOptions({ inheritAttrs: false });\n\nconst confirmed = defineModel<boolean>('confirmed', { default: false });\n\nconst props = defineProps<{\n  disabled?: boolean;\n  mark?: string;\n  seed?: number;\n  type?: 'submit' | 'button';\n  name?: string;\n  value?: string;\n}>();\n\n// A class goes on the root, as with any component; every other attribute goes on the button.\nconst attrs = useAttrs();\nconst buttonAttrs = computed(() => {\n  const { class: _class, ...rest } = attrs;\n  return rest;\n});\n\nconst stub = useTemplateRef<HTMLSpanElement>('stub');\nlet seal: StampMark | undefined;\n\nonMounted(() => {\n  if (stub.value) {\n    seal = mountMark(stub.value, {\n      confirmed: confirmed.value,\n      mark: props.mark,\n      seed: props.seed,\n    });\n  }\n});\n\nwatch(\n  () => ({ confirmed: confirmed.value, mark: props.mark, seed: props.seed }),\n  (options) => seal?.update(options),\n);\n\nonBeforeUnmount(() => {\n  seal?.destroy();\n  seal = undefined;\n});\n\nfunction press(): void {\n  if (props.disabled) return;\n  seal?.press();\n  confirmed.value = nextConfirmed(confirmed.value, props.disabled);\n}\n</script>\n\n<template>\n  <span :class=\"[classes.root, attrs.class]\">\n    <button\n      v-bind=\"buttonAttrs\"\n      :type=\"props.type ?? 'submit'\"\n      :class=\"classes.button\"\n      :name=\"props.name\"\n      :value=\"props.value\"\n      :disabled=\"props.disabled\"\n      @click=\"press\"\n    >\n      <span :class=\"classes.label\"><slot /></span>\n      <span ref=\"stub\" :class=\"classes.stub\" aria-hidden=\"true\"></span>\n    </button>\n    <span :class=\"classes.status\" role=\"status\">{{ statusText(confirmed, props.mark) }}</span>\n  </span>\n</template>\n"
+      },
+      {
+        "path": "usage.html",
+        "source": "pieces/components/stamp/vanilla/usage.html",
+        "sha256": "a229985913b9cadbf207708173c6fc8d6318d96bb5741dd66669ed23a48bb073",
+        "content": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>Stamp</title>\n    <link rel=\"stylesheet\" href=\"./core/stamp.css\" />\n    <script type=\"module\" src=\"./stamp.element.js\"></script>\n    <style>\n      html {\n        color-scheme: light dark;\n      }\n    </style>\n  </head>\n  <body>\n    <form method=\"post\" action=\"/orders/confirm\">\n      <sb-stamp name=\"decision\" value=\"approve\" mark=\"Approved\">Confirm order</sb-stamp>\n    </form>\n  </body>\n</html>\n"
+      }
+    ],
+    "js": [
+      {
+        "path": "core/stamp.css",
+        "source": "pieces/components/stamp/core/stamp.css",
+        "sha256": "85f545ece82937b15440209434874b94fe68e4a01860000cc946859af9886438",
+        "content": "@layer swatchbook {\n  /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */\n  :root {\n    --sb-stamp-surface: light-dark(#f7f3e9, #272522);\n    --sb-stamp-text: light-dark(#252321, #ede6d6);\n    --sb-stamp-edge: light-dark(#827a6b, #80786b);\n    --sb-stamp-ink: light-dark(#cc4c58, #e4806f);\n    --sb-stamp-shadow: light-dark(#25232140, #00000080);\n    --sb-stamp-focus: light-dark(#2b5ea7, #93bdf0);\n  }\n\n  .sb-stamp {\n    position: relative;\n    display: inline-flex;\n    vertical-align: middle;\n  }\n\n  /* A ticket with a stub, separated by a perforation, where the seal is stamped. */\n  .sb-stamp__button {\n    display: inline-flex;\n    align-items: stretch;\n    min-block-size: 3rem;\n    margin: 0;\n    padding: 0;\n    overflow: hidden;\n    border: 1px solid var(--sb-stamp-edge);\n    border-radius: 0.375rem;\n    background: var(--sb-stamp-surface);\n    box-shadow:\n      0 1px 0 var(--sb-stamp-shadow),\n      0 2px 6px -2px var(--sb-stamp-shadow);\n    color: var(--sb-stamp-text);\n    font: inherit;\n    font-weight: 600;\n    text-align: start;\n    cursor: pointer;\n    transition:\n      transform 90ms ease-out,\n      box-shadow 90ms ease-out;\n  }\n\n  .sb-stamp__button:focus-visible {\n    outline: 2px solid var(--sb-stamp-focus);\n    outline-offset: 3px;\n  }\n\n  .sb-stamp__button:disabled {\n    border-style: dashed;\n    box-shadow: none;\n    color: color-mix(in srgb, var(--sb-stamp-text) 62%, var(--sb-stamp-surface));\n    cursor: not-allowed;\n  }\n\n  .sb-stamp__button:active:not(:disabled) {\n    box-shadow: 0 0 0 var(--sb-stamp-shadow);\n    transform: translateY(1px);\n  }\n\n  .sb-stamp__label {\n    display: flex;\n    align-items: center;\n    padding-block: 0.75rem;\n    padding-inline: 1.125rem 1rem;\n  }\n\n  .sb-stamp__stub {\n    position: relative;\n    flex: none;\n    inline-size: 3.25rem;\n    border-inline-start: 2px dotted var(--sb-stamp-edge);\n  }\n\n  .sb-stamp__mark {\n    position: absolute;\n    inset: 0;\n    display: block;\n    inline-size: 100%;\n    block-size: 100%;\n    pointer-events: none;\n  }\n\n  .sb-stamp__status {\n    position: absolute;\n    inline-size: 1px;\n    block-size: 1px;\n    overflow: hidden;\n    clip-path: inset(50%);\n    white-space: nowrap;\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    .sb-stamp__button {\n      transition: none;\n    }\n  }\n}\n"
+      },
+      {
+        "path": "core/stamp.js",
+        "source": "pieces/components/stamp/core/stamp.js",
+        "sha256": "eafc394b9b08c4e15f0907a3ec02bbd66582300c3f39038dc50623090c9730e7",
+        "content": "import { noiseSeed } from '../materials/noise.js';\nimport {\n  drawPlate,\n  misregister,\n  printPlate,\n  SCREEN_ANGLES,\n  toneFromDrawing,\n} from '../materials/print.js';\nimport { readColors } from '../runtime/color.js';\nimport { prefersReducedMotion } from '../runtime/media.js';\nimport { withDefaults } from '../runtime/options.js';\nimport { createRandom } from '../runtime/random.js';\nimport { observeSize, pixelRatio } from '../runtime/resize.js';\nimport { onThemeChange } from '../runtime/theme.js';\n\n/** Class names shared by every framework version, so the stylesheet has one source. */\nexport const classes = {\n  root: 'sb-stamp',\n  button: 'sb-stamp__button',\n  label: 'sb-stamp__label',\n  stub: 'sb-stamp__stub',\n  mark: 'sb-stamp__mark',\n  status: 'sb-stamp__status',\n};\n\nexport const markDefaults = { confirmed: false, mark: 'Approved', seed: 1 };\n\n/** The confirmed state after a press. A disabled button keeps its state. */\nexport function nextConfirmed(confirmed, disabled) {\n  return disabled ? confirmed : true;\n}\n\n/**\n * What the status region announces: the seal's word once it is stamped, so a screen reader hears\n * the change the ink shows.\n */\nexport function statusText(confirmed, mark) {\n  if (!confirmed) return '';\n  return (mark ?? markDefaults.mark).trim() || 'Confirmed';\n}\n\n/**\n * Draws the seal as a film positive: a heavy outer rim, a thin inner ring, the word set in\n * capitals along the top of the band between them, two stars below and a check in the middle.\n */\nfunction drawSeal(context, radius, word, family) {\n  context.strokeStyle = '#000';\n  context.fillStyle = '#000';\n  context.lineCap = 'round';\n  context.lineJoin = 'round';\n  context.lineWidth = radius * 0.11;\n  context.beginPath();\n  context.arc(0, 0, radius * 0.94, 0, Math.PI * 2);\n  context.stroke();\n  context.lineWidth = radius * 0.04;\n  context.beginPath();\n  context.arc(0, 0, radius * 0.62, 0, Math.PI * 2);\n  context.stroke();\n  const text = word.trim().toUpperCase();\n  if (text) {\n    const size = radius * 0.2;\n    context.font = `700 ${size}px ${family}`;\n    context.textAlign = 'center';\n    context.textBaseline = 'middle';\n    const band = radius * 0.765;\n    const letters = [...text].map((letter) => context.measureText(letter).width);\n    const bare = letters.reduce((sum, width) => sum + width, 0);\n    // A short word is spaced out to span the top of the seal, as seal makers set it.\n    const spacing = Math.max(size * 0.18, (Math.PI * 0.5 * band - bare) / letters.length);\n    const widths = letters.map((width) => width + spacing);\n    const total = widths.reduce((sum, width) => sum + width, 0);\n    // Letters follow the arc, scaled down if a long word would run past the top half.\n    const fit = Math.min(1, (Math.PI * 0.95 * band) / total);\n    let angle = -Math.PI / 2 - (total * fit) / band / 2;\n    for (const [index, letter] of [...text].entries()) {\n      const step = ((widths[index] ?? 0) * fit) / band;\n      angle += step / 2;\n      context.save();\n      context.rotate(angle + Math.PI / 2);\n      context.translate(0, -band);\n      context.scale(fit, fit);\n      context.fillText(letter, 0, 0);\n      context.restore();\n      angle += step / 2;\n    }\n    for (const side of [-1, 1]) {\n      star(context, side * radius * 0.6, radius * 0.47, radius * 0.07);\n    }\n  }\n  context.lineWidth = radius * 0.13;\n  context.beginPath();\n  context.moveTo(-radius * 0.3, radius * 0.02);\n  context.lineTo(-radius * 0.08, radius * 0.24);\n  context.lineTo(radius * 0.32, -radius * 0.22);\n  context.stroke();\n}\n\nfunction star(context, x, y, r) {\n  context.beginPath();\n  for (let point = 0; point < 10; point++) {\n    const angle = -Math.PI / 2 + (point * Math.PI) / 5;\n    const reach = point % 2 === 0 ? r : r * 0.45;\n    context.lineTo(x + Math.cos(angle) * reach, y + Math.sin(angle) * reach);\n  }\n  context.fill();\n}\n\nconst COLORS = ['var(--sb-stamp-ink)', 'var(--sb-stamp-surface)'];\n\n/**\n * Inks the seal into the button's stub. Each impression comes from the seed and the number of\n * presses, so it turns and lands a little differently every time and the same press always\n * looks the same. The work is per pixel, so it is done once per press, size or theme.\n */\nexport function mountMark(stub, input = {}) {\n  let options = withDefaults(markDefaults, input);\n  const canvas = document.createElement('canvas');\n  canvas.className = classes.mark;\n  canvas.setAttribute('aria-hidden', 'true');\n  stub.append(canvas);\n  const context = canvas.getContext('2d');\n  let size = { width: stub.clientWidth, height: stub.clientHeight };\n  let colors = readColors(stub, COLORS);\n  let presses = 0;\n  let pressing = false;\n  let drawn = '';\n  let animation;\n  let push;\n\n  function draw() {\n    const shown = options.confirmed || pressing;\n    // A zoomed page or a CSS transform shows the stub larger than its layout size, so the\n    // impression is inked at the size it is seen, up to four device pixels per CSS pixel.\n    const seen = stub.getBoundingClientRect().width / Math.max(1, stub.clientWidth);\n    const ratio = Math.min(4, pixelRatio(2) * Math.max(1, seen));\n    // The seal's word is cut in the page's own typeface, as the label is.\n    const family = getComputedStyle(stub).fontFamily;\n    const key = shown\n      ? `${options.mark}|${options.seed}|${presses}|${size.width}x${size.height}@${ratio}|${colors.join()}|${family}`\n      : '';\n    if (key === drawn || !context) return;\n    drawn = key;\n    canvas.width = Math.max(1, Math.round(size.width * ratio));\n    canvas.height = Math.max(1, Math.round(size.height * ratio));\n    if (!shown || size.width < 1) return;\n    const [ink = [0.8, 0.3, 0.35, 1], surface = [1, 1, 1, 1]] = colors;\n    const dark = 0.2126 * surface[0] + 0.7152 * surface[1] + 0.0722 * surface[2] < 0.3;\n    // Transparent ink multiplies into a light ticket; on dark stock the pale ink covers.\n    canvas.style.mixBlendMode = dark ? 'normal' : 'multiply';\n    const random = createRandom(`${options.seed}:${presses}`);\n    const { width, height } = size;\n    const radius = Math.min(height * 0.5, width * 0.48);\n    const turn = random.range(-0.24, 0.1);\n    const cx = width / 2 + random.gaussian(0, radius * 0.07);\n    const cy = height / 2 + random.gaussian(0, radius * 0.07);\n    const tone = toneFromDrawing(width, height, ratio, (target) => {\n      target.translate(cx, cy);\n      target.rotate(turn);\n      drawSeal(target, radius, options.mark, family);\n    });\n    // The hand rocks the stamp toward one side, so the other side takes less ink.\n    const tilt = random.range(0, Math.PI * 2);\n    const lean = random.range(0.35, 0.6);\n    const pressure = (x, y) =>\n      0.84 + (lean * ((x - cx) * Math.cos(tilt) + (y - cy) * Math.sin(tilt))) / radius;\n    const plate = printPlate(width, height, {\n      ratio,\n      tone,\n      color: ink,\n      screen: { angle: SCREEN_ANGLES.k, cell: 3 },\n      gain: 0.1,\n      rough: 0.55,\n      starve: 0.45,\n      squeeze: 0.32,\n      pressure,\n      seed: noiseSeed(random),\n    });\n    context.setTransform(ratio, 0, 0, ratio, 0, 0);\n    const style = { mode: 'source-over', opacity: dark ? 0.92 : 1 };\n    // A faint second image where the rubber bounced as it lifted.\n    drawPlate(context, plate, 0, 0, ratio, misregister(random, 1.3), { ...style, opacity: 0.16 });\n    drawPlate(context, plate, 0, 0, ratio, { x: 0, y: 0, turn: 0 }, style);\n  }\n\n  const stops = [\n    observeSize(stub, () => {\n      size = { width: stub.clientWidth, height: stub.clientHeight };\n      draw();\n    }),\n    onThemeChange(() => {\n      colors = readColors(stub, COLORS);\n      draw();\n    }),\n  ];\n  draw();\n\n  return {\n    update(next) {\n      options = withDefaults(markDefaults, next);\n      if (options.confirmed) pressing = false;\n      draw();\n    },\n    press() {\n      presses++;\n      pressing = true;\n      draw();\n      if (prefersReducedMotion()) return;\n      // The stamp comes down fast from just above the ticket, lands with a little give, and the\n      // ticket dips under the weight.\n      animation?.cancel();\n      push?.cancel();\n      animation = canvas.animate(\n        [\n          { transform: 'scale(1.35)', opacity: 0, easing: 'cubic-bezier(0.55, 0, 0.9, 0.4)' },\n          { transform: 'scale(0.97)', opacity: 1, offset: 0.55, easing: 'ease-out' },\n          { transform: 'scale(1)', opacity: 1 },\n        ],\n        { duration: 340 },\n      );\n      push = stub.parentElement?.animate(\n        [\n          { transform: 'none' },\n          { transform: 'translateY(0)', offset: 0.5, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },\n          { transform: 'translateY(2px) scale(0.985)', offset: 0.6, easing: 'ease-out' },\n          { transform: 'none' },\n        ],\n        { duration: 340 },\n      );\n    },\n    destroy() {\n      animation?.cancel();\n      push?.cancel();\n      for (const stop of stops) stop();\n      canvas.remove();\n    },\n  };\n}\n"
+      },
+      {
+        "path": "stamp.element.js",
+        "source": "pieces/components/stamp/vanilla/stamp.element.js",
+        "sha256": "d0539889f1a63cc1c16d2418fdd644fdbdb46f5815903734369803ec31acd8eb",
+        "content": "import { defineElement, ElementBase } from './runtime/env.js';\nimport { classes, mountMark, nextConfirmed, statusText } from './core/stamp.js';\n\n/**\n * `<sb-stamp>`: the plain HTML version. Its children become the button label. The button sits\n * in the element's own light DOM, so it submits a surrounding form like any button. Fires\n * `confirmedchange` with the new state in `event.detail`.\n */\nexport class StampElement extends ElementBase {\n  static observedAttributes = ['confirmed', 'disabled', 'mark', 'seed', 'type', 'name', 'value'];\n\n  #button;\n  #status;\n  #root;\n  #seal;\n\n  connectedCallback() {\n    // A property set before the element was defined hides the setter; move it through the setter.\n    for (const key of ['confirmed', 'disabled', 'mark', 'seed', 'type', 'name', 'value']) {\n      if (!Object.hasOwn(this, key)) continue;\n      const value = this[key];\n      Reflect.deleteProperty(this, key);\n      this[key] = value;\n    }\n    if (this.#root) {\n      this.append(this.#root);\n    } else {\n      const root = document.createElement('span');\n      root.className = classes.root;\n      const button = document.createElement('button');\n      button.className = classes.button;\n      const label = document.createElement('span');\n      label.className = classes.label;\n      label.append(...this.childNodes);\n      const stub = document.createElement('span');\n      stub.className = classes.stub;\n      stub.setAttribute('aria-hidden', 'true');\n      button.append(label, stub);\n      button.addEventListener('click', () => this.#press());\n      const status = document.createElement('span');\n      status.className = classes.status;\n      status.setAttribute('role', 'status');\n      root.append(button, status);\n      this.append(root);\n      this.#root = root;\n      this.#button = button;\n      this.#status = status;\n    }\n    const stub = this.#button?.querySelector(`.${classes.stub}`);\n    if (stub) this.#seal ??= mountMark(stub, this.#options());\n    this.#render();\n  }\n\n  disconnectedCallback() {\n    this.#seal?.destroy();\n    this.#seal = undefined;\n  }\n\n  attributeChangedCallback() {\n    this.#render();\n  }\n\n  get confirmed() {\n    return this.#flag('confirmed');\n  }\n  set confirmed(value) {\n    this.toggleAttribute('confirmed', Boolean(value));\n  }\n\n  get disabled() {\n    return this.#flag('disabled');\n  }\n  set disabled(value) {\n    this.toggleAttribute('disabled', Boolean(value));\n  }\n\n  get mark() {\n    return this.getAttribute('mark') ?? undefined;\n  }\n  set mark(value) {\n    this.#text('mark', value);\n  }\n\n  get seed() {\n    const value = this.getAttribute('seed');\n    return value === null || value === '' ? undefined : Number(value);\n  }\n  set seed(value) {\n    this.#text('seed', value === undefined ? undefined : String(value));\n  }\n\n  get type() {\n    return this.getAttribute('type') === 'button' ? 'button' : 'submit';\n  }\n  set type(value) {\n    this.#text('type', value);\n  }\n\n  get name() {\n    return this.getAttribute('name') ?? undefined;\n  }\n  set name(value) {\n    this.#text('name', value);\n  }\n\n  get value() {\n    return this.getAttribute('value') ?? undefined;\n  }\n  set value(value) {\n    this.#text('value', value);\n  }\n\n  #flag(name) {\n    return this.hasAttribute(name) && this.getAttribute(name) !== 'false';\n  }\n\n  #text(name, value) {\n    if (value === undefined || value === null) this.removeAttribute(name);\n    else this.setAttribute(name, value);\n  }\n\n  #options() {\n    return { confirmed: this.confirmed, mark: this.mark, seed: this.seed };\n  }\n\n  #press() {\n    if (this.disabled) return;\n    this.#seal?.press();\n    const next = nextConfirmed(this.confirmed, this.disabled);\n    if (next === this.confirmed) return;\n    this.confirmed = next;\n    this.dispatchEvent(new CustomEvent('confirmedchange', { detail: next, bubbles: true }));\n  }\n\n  #render() {\n    const button = this.#button;\n    if (!button) return;\n    button.type = this.type;\n    button.disabled = this.disabled;\n    for (const name of ['name', 'value']) {\n      const value = this[name];\n      if (value === undefined) button.removeAttribute(name);\n      else button.setAttribute(name, value);\n    }\n    if (this.#status) this.#status.textContent = statusText(this.confirmed, this.mark);\n    this.#seal?.update(this.#options());\n  }\n}\n\ndefineElement('sb-stamp', StampElement);\n"
+      },
+      {
+        "path": "Stamp.jsx",
+        "source": "pieces/components/stamp/react/Stamp.jsx",
+        "sha256": "048ccc2c4f0180d309cd70eeca5b68db770241bb9b43eea1c3f9c4dee7e96f27",
+        "content": "'use client';\n\nimport { useEffect, useRef, useState } from 'react';\nimport { classes, mountMark, nextConfirmed, statusText } from './core/stamp.js';\nimport './core/stamp.css';\n\nexport function Stamp({\n  confirmed,\n  defaultConfirmed = false,\n  onConfirmedChange,\n  mark,\n  seed,\n  type = 'submit',\n  disabled = false,\n  onClick,\n  className,\n  children,\n  ...rest\n}) {\n  const [own, setOwn] = useState(defaultConfirmed);\n  const current = confirmed ?? own;\n  const stub = useRef(null);\n  const seal = useRef(null);\n\n  useEffect(() => {\n    if (!stub.current) return;\n    const instance = mountMark(stub.current);\n    seal.current = instance;\n    return () => {\n      instance.destroy();\n      seal.current = null;\n    };\n  }, []);\n\n  // Runs after the mount effect in the same commit, so the first impression has these values.\n  useEffect(() => {\n    seal.current?.update({ confirmed: current, mark, seed });\n  }, [current, mark, seed]);\n\n  return (\n    <span className={className ? `${classes.root} ${className}` : classes.root}>\n      <button\n        {...rest}\n        type={type}\n        className={classes.button}\n        disabled={disabled}\n        onClick={(event) => {\n          onClick?.(event);\n          if (event.defaultPrevented || disabled) return;\n          seal.current?.press();\n          const next = nextConfirmed(current, disabled);\n          if (next === current) return;\n          setOwn(next);\n          onConfirmedChange?.(next);\n        }}\n      >\n        <span className={classes.label}>{children}</span>\n        <span ref={stub} className={classes.stub} aria-hidden=\"true\" />\n      </button>\n      <span className={classes.status} role=\"status\">\n        {statusText(current, mark)}\n      </span>\n    </span>\n  );\n}\n"
+      },
+      {
+        "path": "Stamp.svelte",
+        "source": "pieces/components/stamp/svelte/Stamp.svelte",
+        "sha256": "4147424491e14060a753b19a328261e402e3f69d2df2d89a192d4568d4905d96",
+        "content": "<script>\nimport { classes, mountMark, nextConfirmed, statusText } from './core/stamp.js';\nimport './core/stamp.css';\n\nlet {\n  confirmed = $bindable(false),\n  disabled = false,\n  mark,\n  seed,\n  type = 'submit',\n  name,\n  value,\n  onconfirmedchange,\n  onclick,\n  class: className,\n  children,\n  ...rest\n} = $props();\n\nlet stub;\nlet seal;\n\n$effect(() => {\n  const instance = mountMark(stub);\n  seal = instance;\n  return () => {\n    instance.destroy();\n    seal = undefined;\n  };\n});\n\n// Declared after the mount effect, so it runs second and the first impression has these values.\n$effect(() => {\n  seal?.update({ confirmed, mark, seed });\n});\n\nfunction press(event) {\n  onclick?.(event);\n  if (event.defaultPrevented || disabled) return;\n  seal?.press();\n  const next = nextConfirmed(confirmed, Boolean(disabled));\n  if (next === confirmed) return;\n  confirmed = next;\n  onconfirmedchange?.(next);\n}\n</script>\n\n<span class={[classes.root, className]}>\n  <button {...rest} {type} {name} {value} class={classes.button} {disabled} onclick={press}>\n    <span class={classes.label}>{@render children?.()}</span>\n    <span bind:this={stub} class={classes.stub} aria-hidden=\"true\"></span>\n  </button>\n  <span class={classes.status} role=\"status\">{statusText(confirmed, mark)}</span>\n</span>\n"
+      },
+      {
+        "path": "Stamp.vue",
+        "source": "pieces/components/stamp/vue/Stamp.vue",
+        "sha256": "6eb8997891354a2a25d38efecb378de08ff949a56f7539da56182f7c69f3181c",
+        "content": "<script setup>\nimport { computed, onBeforeUnmount, onMounted, useAttrs, useTemplateRef, watch } from 'vue';\nimport { classes, mountMark, nextConfirmed, statusText } from './core/stamp.js';\nimport './core/stamp.css';\n\ndefineOptions({ inheritAttrs: false });\n\nconst confirmed = defineModel('confirmed', { type: Boolean, default: false });\n\nconst props = defineProps({\n  disabled: Boolean,\n  mark: String,\n  seed: Number,\n  type: String,\n  name: String,\n  value: String,\n});\n\n// A class goes on the root, as with any component; every other attribute goes on the button.\nconst attrs = useAttrs();\nconst buttonAttrs = computed(() => {\n  const { class: _class, ...rest } = attrs;\n  return rest;\n});\n\nconst stub = useTemplateRef('stub');\nlet seal;\n\nonMounted(() => {\n  if (stub.value) {\n    seal = mountMark(stub.value, {\n      confirmed: confirmed.value,\n      mark: props.mark,\n      seed: props.seed,\n    });\n  }\n});\n\nwatch(\n  () => ({ confirmed: confirmed.value, mark: props.mark, seed: props.seed }),\n  (options) => seal?.update(options),\n);\n\nonBeforeUnmount(() => {\n  seal?.destroy();\n  seal = undefined;\n});\n\nfunction press() {\n  if (props.disabled) return;\n  seal?.press();\n  confirmed.value = nextConfirmed(confirmed.value, props.disabled);\n}\n</script>\n\n<template>\n  <span :class=\"[classes.root, attrs.class]\">\n    <button\n      v-bind=\"buttonAttrs\"\n      :type=\"props.type ?? 'submit'\"\n      :class=\"classes.button\"\n      :name=\"props.name\"\n      :value=\"props.value\"\n      :disabled=\"props.disabled\"\n      @click=\"press\"\n    >\n      <span :class=\"classes.label\"><slot /></span>\n      <span ref=\"stub\" :class=\"classes.stub\" aria-hidden=\"true\"></span>\n    </button>\n    <span :class=\"classes.status\" role=\"status\">{{ statusText(confirmed, props.mark) }}</span>\n  </span>\n</template>\n"
+      },
+      {
+        "path": "usage.html",
+        "source": "pieces/components/stamp/vanilla/usage.html",
+        "sha256": "a229985913b9cadbf207708173c6fc8d6318d96bb5741dd66669ed23a48bb073",
+        "content": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>Stamp</title>\n    <link rel=\"stylesheet\" href=\"./core/stamp.css\" />\n    <script type=\"module\" src=\"./stamp.element.js\"></script>\n    <style>\n      html {\n        color-scheme: light dark;\n      }\n    </style>\n  </head>\n  <body>\n    <form method=\"post\" action=\"/orders/confirm\">\n      <sb-stamp name=\"decision\" value=\"approve\" mark=\"Approved\">Confirm order</sb-stamp>\n    </form>\n  </body>\n</html>\n"
+      }
+    ]
+  }
+}
