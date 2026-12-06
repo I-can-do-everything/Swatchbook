@@ -222,6 +222,12 @@ Other tokens in the stylesheet:
 
 <!-- palette:line:end -->
 
+### Line recipes
+
+- `line.ts`: `crispWidth` and `crispCoord` (whole device pixels), `drawEnd` and `endInset` (butt, round, square, tick, arrow, dot and bar), `polylineLength`, `slicePolyline`, `endAngle`, `fitDashes` and `strokeDashed` (dashes fitted to the length), `hatchLines` and `hatchLayers` (tone by hatching).
+- `draw-on.ts`: `strokeProgress` (several strokes drawn in order at one pen speed), `drawOn` and `drawOnInOrder` for SVG, using `pathLength` so nothing has to be measured.
+- `line-glsl.ts`: `lineGlsl` (`sbCover`, `sbStroke`, `sbSegment`, `sbSegmentButt`, `sbHatch`, `sbHatchTone`), antialiased distance-field strokes.
+
 ## Print
 
 Print reads as print when it shows how ink got onto paper. Tints are halftone dots set on a screen at an angle, and two plates are set 30 degrees apart so their dots form a fine rosette instead of a coarse moire. A round dot grows into a checkerboard at 50 percent and into round holes in the shadows. Ink spreads into the paper, so dots print larger than they were set, most in the middle tones, and their edges are ragged on uncoated stock. Two inks overprint into a third color. The plates never land exactly on top of each other. In solids, a risograph or a letterpress leaves the ink a little uneven and starves it in small specks where the paper's tooth is low.
