@@ -19,6 +19,8 @@ describe('ink', () => {
     const heavy = inkTransmit(indigo, 2, true);
     expect(heavy[3]).toBeGreaterThan(thin[3]);
     expect(heavy.slice(0, 3)).toEqual(indigo.slice(0, 3));
+    // An ordinary load covers most of the paper, so a pale ink reads as paint, not a grey film.
+    expect(inkTransmit(indigo, 0.55, true)[3]).toBeGreaterThan(0.75);
     expect(inkStyle(true)).toBe('source-over');
     expect(inkStyle(false)).toBe('multiply');
   });

@@ -1,7 +1,8 @@
 // A stand-in for a heavy piece: paper, print and ink recipes on a canvas, their shaders, the
 // shared shadow model and the runtime, so the size test can check that a piece built on several
-// recipes stays in budget. Pieces combine two or three materials, not all six. When this was
-// written it measured 11,721 bytes gzipped, 567 under the budget; the test prints the current size.
+// recipes stays in budget. Pieces combine two or three materials, not all six. When the ink
+// recipes last changed it measured 12,115 bytes gzipped, 173 under the budget; the test prints
+// the current size.
 import { createGlSurface } from '../../../../shared/gl/surface';
 import { linkGlsl } from '../../../../shared/materials/glsl';
 import { drawBristles, drawWash, inkWash } from '../../../../shared/materials/ink';

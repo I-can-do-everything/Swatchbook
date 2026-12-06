@@ -85,9 +85,11 @@ export function blurField(field: Field, radius: number, passes = 3): Field {
 /**
  * For each pixel inside a mask, the distance in pixels to the nearest pixel outside it; zero
  * outside. A two-pass chamfer transform with 1 and √2 steps (Borgefors), then nudged by the
- * edge coverage so antialiased edges give fractional distances.
+ * edge coverage so antialiased edges give fractional distances. Beyond the field counts as outside
+ * the mask, or, with `openBorder`, as part of it, so a mask can be inverted to measure distance
+ * outside a shape without its border reading as an edge.
  */
-export function insideDistance(mask: Field, threshold = 0.5): Field {
+export function insideDistance(mask: Field, threshold = 0.5, openBorder = false): Field {
   const { width, height } = mask;
   const out = createField(width, height);
   const d = out.data;
@@ -96,7 +98,7 @@ export function insideDistance(mask: Field, threshold = 0.5): Field {
     d[index] = (mask.data[index] ?? 0) >= threshold ? big : 0;
   const diagonal = Math.SQRT2;
   const at = (x: number, y: number) =>
-    x < 0 || y < 0 || x >= width || y >= height ? 0 : (d[y * width + x] ?? 0);
+    x < 0 || y < 0 || x >= width || y >= height ? (openBorder ? big : 0) : (d[y * width + x] ?? 0);
   // The forward pass carries distances down and right from the neighbors already visited, and
   // the backward pass, the same steps mirrored, carries them up and left.
   for (const step of [1, -1]) {

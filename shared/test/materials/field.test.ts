@@ -17,6 +17,17 @@ describe('fields', () => {
     expect(distance.data[10 * 20 + 10]).toBeGreaterThan(5);
   });
 
+  it('measures the distance outside a shape without the border counting as an edge', () => {
+    const outside = square(20, 4, 16);
+    outside.data.forEach((value, index) => {
+      outside.data[index] = 1 - value;
+    });
+    const distance = insideDistance(outside, 0.5, true);
+    expect(distance.data[0]).toBeGreaterThan(5);
+    expect(distance.data[10 * 20 + 10]).toBe(0);
+    expect(insideDistance(outside).data[0]).toBeLessThanOrEqual(1);
+  });
+
   it('blurs without moving the total much and samples between pixels', () => {
     const field = square(40, 10, 30);
     const before = field.data.reduce((a, b) => a + b, 0);

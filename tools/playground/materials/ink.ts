@@ -229,23 +229,28 @@ export const inkDemo: MaterialDemo = {
 uniform float uRatio;
 uniform vec3 uPaper, uBlue, uBrown;
 uniform float uDark;
-float sdCircle(vec2 p, vec2 c, float r) {
-  return length(p - c) - r;
-}
-void main() {
-  vec2 p = gl_FragCoord.xy / uRatio;
-  vec2 size = uResolution / uRatio;
-  p.y = size.y - p.y;
-  float aa = 1.0 / uRatio;
-  vec2 seed = vec2(23.0, 7.0);
-  vec3 color = sbSoftLight(uPaper, sbPaper(p, seed, vec2(-0.6, -0.8), uDark > 0.5 ? 0.7 : 0.35));
-  // A wobbly disc and a band, each a distance function.
+vec2 size;
+// A wobbly disc and a band, each a distance function.
+float disc(vec2 p) {
   vec2 c = vec2(size.x * 0.38, size.y * 0.46);
   float angle = atan(p.y - c.y, p.x - c.x);
-  float disc = sdCircle(p, c, size.y * 0.28 * (1.0 + 0.07 * sin(angle * 3.0 + 1.0) + 0.04 * sin(angle * 5.0)));
-  float band = max(abs(p.y - size.y * 0.62) - size.y * 0.12, abs(p.x - size.x * 0.64) - size.x * 0.26);
-  float blue = sbInkWash(disc, p, seed, 0.1, 6.0, 0.6, 0.6, 0.6, aa);
-  float brown = sbInkWash(band, p, seed + 17.0, 0.1, 4.0, 0.5, 0.3, 0.5, aa);
+  return length(p - c) - size.y * 0.28 * (1.0 + 0.07 * sin(angle * 3.0 + 1.0) + 0.04 * sin(angle * 5.0));
+}
+float band(vec2 p) {
+  return max(abs(p.y - size.y * 0.62) - size.y * 0.12, abs(p.x - size.x * 0.64) - size.x * 0.26);
+}
+// The outward normal, by central differences.
+#define NORMAL(f, p) normalize(vec2(f(p + vec2(1, 0)) - f(p - vec2(1, 0)), f(p + vec2(0, 1)) - f(p - vec2(0, 1))) + 1e-6)
+void main() {
+  vec2 p = gl_FragCoord.xy / uRatio;
+  size = uResolution / uRatio;
+  p.y = size.y - p.y;
+  float aa = 0.5 / uRatio;
+  vec2 seed = vec2(23.0, 7.0);
+  vec3 color = sbSoftLight(uPaper, sbPaper(p, seed, vec2(-0.6, -0.8), uDark > 0.5 ? 0.7 : 0.35));
+  // The disc was laid on damp paper and feathers; the band went down on dry paper.
+  float blue = sbInkWash(disc(p), NORMAL(disc, p), p, seed, 0.1, 14.0, 0.6, 0.6, 0.6, aa);
+  float brown = sbInkWash(band(p), NORMAL(band, p), p, seed + 17.0, 0.1, 3.0, 0.7, 0.3, 0.5, aa);
   color = sbInkOver(color, uBrown, brown, uDark);
   color = sbInkOver(color, uBlue, blue, uDark);
   outColor = vec4(color, 1.0);
