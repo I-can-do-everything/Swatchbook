@@ -6,4 +6,12 @@ export default defineNuxtConfig({
   telemetry: false,
   // A fixed preset, so the output lands in .output/public wherever the build runs.
   nitro: { preset: 'static', prerender: { routes: ['/'], failOnError: true } },
+  hooks: {
+    // Nuxt 4.7's Vite builder always sets css.devSourcemap, which Vite 8 has deprecated in favor
+    // of dev.sourcemap.css, so every build warned. This app is only ever built, never served in
+    // development, so the option does nothing here and can go.
+    'vite:extendConfig'(config) {
+      if (config.css) delete config.css.devSourcemap;
+    },
+  },
 });
