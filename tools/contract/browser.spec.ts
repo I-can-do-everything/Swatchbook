@@ -312,6 +312,49 @@ for (const piece of pieces) {
         );
       });
 
+      if (piece.stage === 'page') {
+        test(`${framework}: follows the scroll the same way with and without scroll-driven animations`, async ({
+          page,
+        }) => {
+          // Viewport pictures and animation progress at two scroll positions; the harness's
+          // scrollFallback makes CSS.supports deny scroll timelines, so the piece uses its script.
+          const visit = async (params: Params) => {
+            await open(page, framework, piece, params);
+            const pictures: Buffer[] = [];
+            const progress: string[] = [];
+            for (const share of [0.3, 0.9]) {
+              await page.evaluate((y) => window.scrollTo(0, y * innerHeight), share);
+              await wait(page, 250);
+              pictures.push(await page.screenshot());
+              progress.push(
+                await page.evaluate(() =>
+                  (document.querySelector('.harness-stage')?.getAnimations({ subtree: true }) ?? [])
+                    .map((animation) => animation.effect?.getComputedTiming().progress?.toFixed(3))
+                    .join(' '),
+                ),
+              );
+            }
+            return { pictures, progress };
+          };
+          const native = await visit({});
+          const fallback = await visit({ scrollFallback: 1 });
+          for (const [index, picture] of native.pictures.entries()) {
+            expect(
+              await difference(picture, fallback.pictures[index] as Buffer),
+              `the scripted fallback draws what scroll-driven animations draw (position ${index + 1})`,
+            ).toBeLessThan(0.002);
+          }
+          if (piece.template === 'scroll') {
+            expect(native.progress[0], 'the animations follow the scroll').not.toBe(
+              native.progress[1],
+            );
+            expect(fallback.progress[0], 'the fallback follows the scroll').not.toBe(
+              fallback.progress[1],
+            );
+          }
+        });
+      }
+
       test(`${framework}: passes every prop to the piece`, async ({ page }) => {
         await open(page, framework, piece);
         const changed = changedProps(piece, true);

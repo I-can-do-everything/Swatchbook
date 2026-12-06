@@ -13,7 +13,7 @@ import {
   validatePiece,
 } from '../lib/piece.ts';
 
-export const TEMPLATES = ['effect', 'shader', 'component'] as const;
+export const TEMPLATES = ['effect', 'shader', 'three', 'scroll', 'component'] as const;
 export type Template = (typeof TEMPLATES)[number];
 
 export interface NewPiece {
@@ -28,6 +28,62 @@ export interface NewPiece {
 }
 
 const TEMPLATE_DIR = path.join(import.meta.dirname, 'templates');
+
+interface TemplateProp {
+  name: string;
+  type: 'number' | 'boolean' | 'string' | 'enum';
+  options?: string[];
+}
+
+/**
+ * The framework files of decorative pieces are shared by every decorative template. Their prop
+ * code is written from the props in the template's piece.json, so each template can have its own.
+ */
+function propTokens(template: Template): Record<string, string> {
+  if (template === 'component') return {};
+  const { props } = JSON.parse(
+    readFileSync(path.join(TEMPLATE_DIR, template, 'piece.json.tpl'), 'utf8'),
+  ) as { props: TemplateProp[] };
+  const tsType = (prop: TemplateProp) =>
+    prop.type === 'enum'
+      ? (prop.options ?? []).map((option) => `'${option}'`).join(' | ')
+      : prop.type;
+  const typeLines = (indent: string) =>
+    props.map((prop) => `${indent}${prop.name}?: ${tsType(prop)};`).join('\n');
+  const angular = ['afterNextRender', 'ChangeDetectionStrategy', 'Component', 'computed'];
+  angular.push('DestroyRef', 'ElementRef', 'effect', 'inject', 'input', 'ViewEncapsulation');
+  if (props.some((prop) => prop.type === 'boolean')) angular.push('booleanAttribute');
+  return {
+    __propNames__: props.map((prop) => prop.name).join(', '),
+    __vueProps__: typeLines('  '),
+    __svelteProps__: typeLines('    '),
+    __angularImports__: angular.join(', '),
+    __angularInputs__: props
+      .map((prop) =>
+        prop.type === 'boolean'
+          ? `  readonly ${prop.name} = input(false, { transform: booleanAttribute });`
+          : `  readonly ${prop.name} = input<${tsType(prop)}>();`,
+      )
+      .join('\n'),
+    __angularOptions__: props.map((prop) => `    ${prop.name}: this.${prop.name}(),`).join('\n'),
+    __attributeTypes__: props
+      .map((prop) => `  ${prop.name}: '${prop.type === 'enum' ? 'string' : prop.type}',`)
+      .join('\n'),
+    __accessors__: props
+      .map((prop) =>
+        [
+          `  get ${prop.name}(): ${tsType(prop)} | undefined {`,
+          `    return this.#options.${prop.name};`,
+          '  }',
+          `  set ${prop.name}(value: ${tsType(prop)} | undefined) {`,
+          `    this.#set('${prop.name}', value);`,
+          '  }',
+        ].join('\n'),
+      )
+      .join('\n\n'),
+    __usageAttributes__: props.some((prop) => prop.name === 'seed') ? ' seed="1"' : '',
+  };
+}
 
 /** `Paper sea` becomes `paper-sea`. */
 export function slugify(name: string): string {
@@ -82,6 +138,7 @@ export function generatePiece(input: NewPiece): string[] {
     __stage__: stage,
     __added__: input.added ?? '1.0.0',
     __description__: input.description ?? `${input.name}: ${PLACEHOLDER_DESCRIPTION}.`,
+    ...propTokens(template),
   };
   // Names and descriptions are free text, so they are escaped for the file they land in.
   const escapes: Record<string, (value: string) => string> = {

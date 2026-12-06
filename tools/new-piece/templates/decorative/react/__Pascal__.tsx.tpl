@@ -10,11 +10,7 @@ export interface __Pascal__Props
     Omit<HTMLAttributes<HTMLDivElement>, keyof __Pascal__Options> {}
 
 export function __Pascal__({
-  seed,
-  time,
-  paused,
-  speed,
-  intensity,
+  __propNames__,
   className,
   children,
   ...rest
@@ -34,8 +30,8 @@ export function __Pascal__({
 
   // Runs after the mount effect in the same commit, so the first frame already has these values.
   useEffect(() => {
-    piece.current?.update({ seed, time, paused, speed, intensity });
-  }, [seed, time, paused, speed, intensity]);
+    piece.current?.update({ __propNames__ });
+  }, [__propNames__]);
 
   return (
     <div {...rest} ref={root} className={className ? `sb-__slug__ ${className}` : 'sb-__slug__'}>

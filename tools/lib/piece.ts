@@ -82,6 +82,9 @@ export function validatePiece(json: unknown, dir?: string): string[] {
       }
     }
   }
+  if (piece.template === 'three' && !piece.peerDependencies?.three) {
+    errors.push('pieces from the three template declare three in peerDependencies');
+  }
   if (piece.props.filter((prop) => prop.bindable).length > 1) {
     errors.push('a piece can have at most one bindable prop');
   }

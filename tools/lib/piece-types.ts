@@ -61,7 +61,7 @@ export interface PieceJson {
   description: string;
   added: string;
   animated: boolean;
-  template: 'effect' | 'shader' | 'component';
+  template: 'effect' | 'shader' | 'three' | 'scroll' | 'component';
   stage: 'fill' | 'center' | 'page';
   props: PropSpec[];
   events?: EventSpec[];
@@ -69,7 +69,7 @@ export interface PieceJson {
   cssVars: CssVarSpec[];
   peerDependencies?: { three?: string };
   example?: { props?: Record<string, PropValue>; children?: string };
-  screenshot?: { seed: number; time: number; props?: Record<string, PropValue> };
+  screenshot?: { seed?: number; time?: number; props?: Record<string, PropValue> };
   accessibility: {
     role: 'decorative' | 'interactive';
     pattern?: string;

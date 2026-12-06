@@ -1,16 +1,4 @@
-import {
-  afterNextRender,
-  booleanAttribute,
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  ElementRef,
-  effect,
-  inject,
-  input,
-  ViewEncapsulation,
-} from '@angular/core';
+import { __angularImports__ } from '@angular/core';
 import type { PieceInstance } from '../../../../shared/runtime/options';
 import { type __Pascal__Options, mount } from '../core/__slug__';
 
@@ -24,18 +12,10 @@ import { type __Pascal__Options, mount } from '../core/__slug__';
   host: { class: 'sb-__slug__' },
 })
 export class __Pascal__Component {
-  readonly seed = input<number>();
-  readonly time = input<number>();
-  readonly paused = input(false, { transform: booleanAttribute });
-  readonly speed = input<number>();
-  readonly intensity = input<number>();
+__angularInputs__
 
   private readonly options = computed(() => ({
-    seed: this.seed(),
-    time: this.time(),
-    paused: this.paused(),
-    speed: this.speed(),
-    intensity: this.intensity(),
+__angularOptions__
   }));
 
   constructor() {

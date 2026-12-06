@@ -20,6 +20,8 @@ describe('generatePiece', () => {
   it.each([
     ['backgrounds', 'effect'],
     ['heroes', 'shader'],
+    ['backgrounds', 'three'],
+    ['motion', 'scroll'],
     ['components', 'component'],
   ] as const)('creates a valid %s piece from the %s template', (category, template) => {
     const files = generatePiece({

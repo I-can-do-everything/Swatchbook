@@ -20,6 +20,6 @@
     </style>
   </head>
   <body>
-    <sb-__slug__ seed="1"></sb-__slug__>
+    <sb-__slug____usageAttributes__></sb-__slug__>
   </body>
 </html>

@@ -5,7 +5,7 @@ import { ROOT } from '../lib/piece.ts';
 import { generatePiece, type Template } from './generate.ts';
 
 const usage = `Usage: npm run new -- --name "Paper sea" --category backgrounds --material paper
-  [--template effect|shader|component] [--description "One sentence."]`;
+  [--template effect|shader|three|scroll|component] [--description "One sentence."]`;
 
 const { values } = parseArgs({
   options: {

@@ -83,6 +83,8 @@ jobs:
           npm run new -- --name "Check sheet" --category backgrounds --material paper --template effect --description "Rings of ink that breathe on a paper ground."
           npm run new -- --name "Check wash" --category heroes --material ink --template shader --description "Bands of ink that bend toward the pointer."
           npm run new -- --name "Check toggle" --category components --material print --description "A toggle button that stays pressed until pressed again."
+          npm run new -- --name "Check pebbles" --category backgrounds --material clay --template three --description "Clay pebbles drift and turn toward the pointer."
+          npm run new -- --name "Check rise" --category motion --material line --template scroll --description "Content rises into place as it scrolls into view."
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run harness:build

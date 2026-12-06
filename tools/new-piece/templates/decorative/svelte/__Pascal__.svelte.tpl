@@ -5,15 +5,10 @@
   import '../core/__slug__.css';
 
   interface Props extends HTMLAttributes<HTMLDivElement> {
-    seed?: number;
-    time?: number;
-    paused?: boolean;
-    speed?: number;
-    intensity?: number;
+__svelteProps__
   }
 
-  let { seed, time, paused, speed, intensity, class: className, children, ...rest }: Props =
-    $props();
+  let { __propNames__, class: className, children, ...rest }: Props = $props();
 
   let root: HTMLDivElement;
   let piece: PieceInstance<__Pascal__Options> | undefined;
@@ -29,7 +24,7 @@
 
   // Declared after the mount effect, so it runs second and the first frame has these values.
   $effect(() => {
-    piece?.update({ seed, time, paused, speed, intensity });
+    piece?.update({ __propNames__ });
   });
 </script>
 

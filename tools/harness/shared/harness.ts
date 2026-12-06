@@ -84,6 +84,19 @@ function readProps(params: URLSearchParams): Props {
   return props;
 }
 
+/**
+ * Makes CSS.supports deny scroll-driven animations, so a scroll piece takes its scripted
+ * fallback in a browser that has them. The tests compare the two.
+ */
+function hideScrollTimelines(): void {
+  const real = CSS.supports.bind(CSS);
+  const supports = (property: string, value?: string): boolean => {
+    if (/(animation|view|scroll)-timeline/.test(property)) return false;
+    return value === undefined ? real(property) : real(property, value);
+  };
+  CSS.supports = supports as typeof CSS.supports;
+}
+
 function simulateReducedMotion(): void {
   const real = window.matchMedia.bind(window);
   window.matchMedia = (query: string) => {
@@ -132,6 +145,7 @@ function layout(stage: HTMLElement, meta: PieceJson): void {
  * URL parameters: theme (light or dark), props (JSON), seed, time, dir (ltr or rtl),
  * reducedMotion (1 to simulate the preference), bare (1 to hide everything but the piece),
  * zoom (a CSS zoom for small components in screenshots), idle (1 to wait for a mount call),
+ * scrollFallback (1 to deny scroll-driven animations, so scroll pieces use their script),
  * parent (the playground's origin, which may then drive the page with messages).
  */
 export async function startHarness<Component>(adapter: Adapter<Component>): Promise<void> {
@@ -146,6 +160,7 @@ export async function startHarness<Component>(adapter: Adapter<Component>): Prom
   const zoom = Number(params.get('zoom'));
   if (zoom > 0) root.style.setProperty('--harness-zoom', String(zoom));
   if (params.get('reducedMotion') === '1') simulateReducedMotion();
+  if (params.get('scrollFallback') === '1') hideScrollTimelines();
   await fontsLoaded();
 
   const main = document.createElement('main');

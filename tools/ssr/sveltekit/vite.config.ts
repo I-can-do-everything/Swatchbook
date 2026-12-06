@@ -5,4 +5,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [sveltekit({ adapter: adapter({ strict: true }), preprocess: vitePreprocess() })],
+  // The page renders every piece, three.js included, so it passes Vite's 500 kB hint. It is a
+  // build check and is never shipped.
+  build: { chunkSizeWarningLimit: 8000 },
 });

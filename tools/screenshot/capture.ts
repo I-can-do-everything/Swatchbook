@@ -49,9 +49,9 @@ export async function capture(pieces: Piece[], quality = 82): Promise<Shot[]> {
           bare: '1',
           props: JSON.stringify({ ...piece.example?.props, ...piece.screenshot?.props }),
         });
-        if (piece.screenshot) {
-          search.set('seed', String(piece.screenshot.seed));
-          search.set('time', String(piece.screenshot.time));
+        for (const key of ['seed', 'time'] as const) {
+          const value = piece.screenshot?.[key];
+          if (value !== undefined) search.set(key, String(value));
         }
         // Interface components are small, so they are shown larger to fill the frame.
         if (piece.stage === 'center') search.set('zoom', '2');

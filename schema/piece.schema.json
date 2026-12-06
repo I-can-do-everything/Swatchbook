@@ -53,7 +53,7 @@
     },
     "template": {
       "description": "The generator template the piece started from.",
-      "enum": ["effect", "shader", "component"]
+      "enum": ["effect", "shader", "three", "scroll", "component"]
     },
     "stage": {
       "description": "How tools lay the piece out: fill its container, sit centered at its own size, or run on a scrolling page.",
@@ -94,10 +94,9 @@
       }
     },
     "screenshot": {
-      "description": "The seed, time and props used for the screenshots.",
+      "description": "The seed, time and props used for the screenshots. Animated pieces give a seed and a time; a scroll piece gives a fixed progress in props.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["seed", "time"],
       "properties": {
         "seed": { "type": "integer" },
         "time": { "type": "number", "minimum": 0 },
@@ -144,7 +143,10 @@
   "allOf": [
     {
       "if": { "properties": { "animated": { "const": true } } },
-      "then": { "required": ["screenshot"] }
+      "then": {
+        "required": ["screenshot"],
+        "properties": { "screenshot": { "required": ["seed", "time"] } }
+      }
     },
     {
       "if": { "properties": { "category": { "const": "components" } } },

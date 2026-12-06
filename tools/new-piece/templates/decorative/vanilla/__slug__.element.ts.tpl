@@ -9,11 +9,7 @@ import type { OptionsInput, PieceInstance } from '../../../../shared/runtime/opt
 import { type __Pascal__Options, mount } from '../core/__slug__';
 
 const types = {
-  seed: 'number',
-  time: 'number',
-  paused: 'boolean',
-  speed: 'number',
-  intensity: 'number',
+__attributeTypes__
 } satisfies Record<keyof __Pascal__Options, AttributeType>;
 
 type Key = keyof __Pascal__Options;
@@ -51,40 +47,7 @@ export class __Pascal__Element extends ElementBase {
     this.#piece?.update(this.#options);
   }
 
-  get seed(): number | undefined {
-    return this.#options.seed;
-  }
-  set seed(value: number | undefined) {
-    this.#set('seed', value);
-  }
-
-  get time(): number | undefined {
-    return this.#options.time;
-  }
-  set time(value: number | undefined) {
-    this.#set('time', value);
-  }
-
-  get paused(): boolean | undefined {
-    return this.#options.paused;
-  }
-  set paused(value: boolean | undefined) {
-    this.#set('paused', value);
-  }
-
-  get speed(): number | undefined {
-    return this.#options.speed;
-  }
-  set speed(value: number | undefined) {
-    this.#set('speed', value);
-  }
-
-  get intensity(): number | undefined {
-    return this.#options.intensity;
-  }
-  set intensity(value: number | undefined) {
-    this.#set('intensity', value);
-  }
+__accessors__
 }
 
 defineElement('sb-__slug__', __Pascal__Element);

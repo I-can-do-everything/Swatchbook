@@ -5,11 +5,7 @@ import { type __Pascal__Options, mount } from '../core/__slug__';
 import '../core/__slug__.css';
 
 const props = defineProps<{
-  seed?: number;
-  time?: number;
-  paused?: boolean;
-  speed?: number;
-  intensity?: number;
+__vueProps__
 }>();
 
 const root = useTemplateRef<HTMLDivElement>('root');
