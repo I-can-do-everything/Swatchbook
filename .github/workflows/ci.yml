@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  NUXT_TELEMETRY_DISABLED: "1"
+  NG_CLI_ANALYTICS: "false"
+
+jobs:
+  check:
+    name: Lint, test and check every piece
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: npm run harness:build
+      - run: npm run test:contract
+      - run: npm run ssr:build
+      - name: Check that the generated READMEs are current
+        run: npm run readme -- --check
+
+  tools:
+    # The library may hold no pieces yet, so this job runs every tool on pieces made by the
+    # generator, one from each template, to catch a tool that only works on an empty library.
+    name: Run the tools on generated pieces
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Generate one piece from each template
+        run: |
+          npm run new -- --name "Check sheet" --category backgrounds --material paper --template effect
+          npm run new -- --name "Check wash" --category heroes --material ink --template shader
+          npm run new -- --name "Check toggle" --category components --material print
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run harness:build
+      - run: npm run test:contract
+      - run: npm run screenshots
+      - run: npm run size -- --write
+      - run: npm run readme
+      - run: npm run registry
+      - run: npm run ssr:build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: generated-pieces
+          path: |
+            pieces/**/*.webp
+            registry/
+          retention-days: 7
