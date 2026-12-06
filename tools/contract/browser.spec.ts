@@ -12,6 +12,7 @@ import {
   type PropValue,
 } from '../lib/piece.ts';
 import { instrument, type Snapshot } from './instrument.ts';
+import { roleKeyFailures } from './keys.ts';
 
 const pieces = loadPieces();
 
@@ -453,6 +454,12 @@ for (const piece of pieces) {
             back = await inside();
           }
           expect(back, 'Shift+Tab moves back into the component').toBe(true);
+
+          await open(page, framework, piece);
+          expect(
+            await roleKeyFailures(page),
+            'every element answers the keys its role calls for',
+          ).toEqual([]);
 
           await open(page, framework, piece);
           for (const step of piece.accessibility.keyboard ?? []) {

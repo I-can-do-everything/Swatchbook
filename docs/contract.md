@@ -126,7 +126,7 @@ Each prop has `name`, `type`, `description`, and either `default` or `"optional"
 
 ### Keyboard steps
 
-Components list the keyboard behavior the tests replay in all five frameworks:
+Components list the keyboard behavior the tests replay in all five frameworks, at least one step (an interactive piece with an empty list is invalid). The tests also press the usual keys of each role on their own, so the steps are for what is particular to the pattern:
 
 ```json
 {
@@ -317,6 +317,7 @@ The harness pages, the playground and the screenshots set their text in Hanken G
 - A touch tap causes no errors.
 - axe finds no violations in light, dark and right to left.
 - Decorative pieces expose nothing to assistive technology and take no focus; components show a focus outline, do not trap focus, and pass every keyboard step.
+- Whatever the keyboard steps say, every element a person can Tab to inside a component answers the keys of its role, from its `role` attribute or its tag: a button Enter and Space, a link Enter, a checkbox or switch Space, a slider the arrows, Home (its minimum) and End (its maximum), a spin button an arrow, a text box typing, a combobox the down arrow, and a radio or tab with others in its group an arrow. An answer is a click, an event, a change to the element's state or to the markup, or focus moving. Elements with `aria-disabled="true"` are skipped.
 - Every framework draws the same picture (under 0.2% of pixels differ), a prop change reaches the picture, and the dark theme differs from the light one.
 
 The server-rendering apps (`npm run ssr:build`) render every piece in Next.js, Nuxt, SvelteKit and Angular at build time; the build fails if a piece touches a browser API while rendering on the server, and a check confirms each piece's class is in the HTML.

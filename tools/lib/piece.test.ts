@@ -1,9 +1,9 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { generatePiece } from '../new-piece/generate.ts';
-import { loadPieces } from './piece.ts';
+import { loadPieces, validatePiece } from './piece.ts';
 
 let root: string;
 
@@ -46,5 +46,25 @@ describe('loadPieces', () => {
     withPiece();
     mkdirSync(path.join(root, 'widgets', 'thing'), { recursive: true });
     expect(() => loadPieces(root)).toThrow(/widgets is not a category/);
+  });
+});
+
+describe('validatePiece', () => {
+  it('requires at least one keyboard step from an interactive piece', () => {
+    root = mkdtempSync(path.join(tmpdir(), 'sb-keys-'));
+    generatePiece({
+      name: 'Press',
+      category: 'components',
+      material: 'clay',
+      template: 'component',
+      description: 'A button that stays pressed.',
+      root,
+    });
+    const piece = JSON.parse(
+      readFileSync(path.join(root, 'components', 'press', 'piece.json'), 'utf8'),
+    );
+    expect(validatePiece(piece)).toEqual([]);
+    const silent = { ...piece, accessibility: { ...piece.accessibility, keyboard: [] } };
+    expect(validatePiece(silent).join('\n')).toMatch(/keyboard/);
   });
 });

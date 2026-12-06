@@ -119,7 +119,7 @@
         },
         "notes": { "type": "string" },
         "keyboard": {
-          "description": "Keyboard behavior that the contract tests replay in every framework.",
+          "description": "Keyboard behavior that the contract tests replay in every framework. Interactive pieces list at least one step; the tests also check the usual keys for each role they find, whatever this says.",
           "type": "array",
           "items": { "$ref": "#/$defs/keyboardStep" }
         }
@@ -150,9 +150,21 @@
       "if": { "properties": { "category": { "const": "components" } } },
       "then": {
         "properties": {
+          "accessibility": { "properties": { "role": { "const": "interactive" } } }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "accessibility": { "properties": { "role": { "const": "interactive" } } }
+        }
+      },
+      "then": {
+        "properties": {
           "accessibility": {
-            "properties": { "role": { "const": "interactive" } },
-            "required": ["pattern", "keyboard"]
+            "required": ["pattern", "keyboard"],
+            "properties": { "keyboard": { "minItems": 1 } }
           }
         }
       }
