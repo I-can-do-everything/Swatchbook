@@ -102,6 +102,11 @@ button {
   background: var(--pg-panel);
 }
 
+.bar-link {
+  margin-inline-start: auto;
+  color: var(--pg-accent);
+}
+
 .choice {
   display: flex;
   gap: 0.75rem;
