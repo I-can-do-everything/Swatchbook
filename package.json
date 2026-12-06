@@ -24,7 +24,8 @@
     "test:contract": "vitest run --project contract && playwright test --pass-with-no-tests",
     "playground": "node tools/playground/server.ts",
     "screenshots": "node tools/screenshot/cli.ts",
-    "size": "node tools/size/cli.ts"
+    "size": "node tools/size/cli.ts",
+    "registry": "node tools/registry/cli.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -36,10 +37,12 @@
     "@vitest/browser-playwright": "5.1.2",
     "ajv": "8.20.0",
     "happy-dom": "21.0.4",
+    "jsrepo": "3.8.5",
     "playwright": "1.65.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "0.35.6",
+    "sucrase": "3.35.1",
     "typescript": "7.0.2",
     "vite": "8.4.1",
     "vitest": "5.1.2"
