@@ -6,7 +6,10 @@ export type OptionsInput<Options> = { [Key in keyof Options]?: Options[Key] | un
 
 /** What every piece's `mount` returns. */
 export interface PieceInstance<Options> {
-  /** Applies changed options. Options that are left out keep their current value. */
+  /**
+   * Replaces the options. Options that are left out or undefined go back to their defaults,
+   * the way a framework prop does when it is removed, so call it with every option each time.
+   */
   update(options: OptionsInput<Options>): void;
   /** Removes everything the piece added: elements, listeners, observers, frames and contexts. */
   destroy(): void;

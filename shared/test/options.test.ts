@@ -12,6 +12,15 @@ describe('withDefaults', () => {
     });
     expect(defaults.seed).toBe(1);
   });
+
+  it('gives an update that leaves an option out its default, not the previous value', () => {
+    const defaults = { speed: 1, seed: 1 };
+    const first = withDefaults(defaults, { speed: 2, seed: 4 });
+    expect(first).toEqual({ speed: 2, seed: 4 });
+    // update(next) resolves its options from the defaults alone, never from the previous ones.
+    expect(withDefaults(defaults, { seed: 4 })).toEqual({ speed: 1, seed: 4 });
+    expect(withDefaults(defaults, {})).toEqual(defaults);
+  });
 });
 
 describe('changedKeys', () => {
