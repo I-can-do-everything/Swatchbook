@@ -298,7 +298,7 @@ Import these from `shared/runtime/<file>` and `shared/gl/surface`. They are smal
 
 ## What the tests check
 
-`npm run test:contract` runs two suites against every piece. With no pieces they pass with nothing to check.
+`npm run test:contract` runs two suites against every piece. With no pieces they pass with nothing to check. CI runs the browser suite in ten parallel shards against harness apps built once (`npx playwright test --shard=1/10` runs the first shard), so a hundred pieces fit in its time limit.
 
 Static checks (`tools/contract/static.test.ts`, Vitest):
 
