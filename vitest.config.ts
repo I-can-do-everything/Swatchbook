@@ -1,3 +1,5 @@
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+import vue from '@vitejs/plugin-vue';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
@@ -40,6 +42,16 @@ export default defineConfig({
           include: ['tools/**/*.test.ts'],
           exclude: ['tools/harness/**', 'tools/ssr/**', 'tools/contract/**'],
           environment: 'node',
+        },
+      },
+      {
+        // The static half of the contract tests. The browser half runs in Playwright.
+        plugins: [vue(), svelte()],
+        test: {
+          name: 'contract',
+          include: ['tools/contract/*.test.ts'],
+          environment: 'node',
+          testTimeout: 30_000,
         },
       },
     ],

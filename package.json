@@ -20,10 +20,13 @@
     "test": "vitest run --project runtime --project browser --project tools",
     "new": "node tools/new-piece/cli.ts",
     "harness:generate": "node tools/harness/generate.ts",
-    "harness:build": "npm run harness:generate && npm run build -w tools/harness/react -w tools/harness/vue -w tools/harness/svelte -w tools/harness/angular -w tools/harness/vanilla"
+    "harness:build": "npm run harness:generate && npm run build -w tools/harness/react -w tools/harness/vue -w tools/harness/svelte -w tools/harness/angular -w tools/harness/vanilla",
+    "test:contract": "vitest run --project contract && playwright test --pass-with-no-tests"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.10",
+    "@playwright/test": "1.65.2",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
@@ -33,7 +36,9 @@
     "playwright": "1.65.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "0.35.6",
     "typescript": "7.0.2",
+    "vite": "8.4.1",
     "vitest": "5.1.2"
   },
   "workspaces": [
