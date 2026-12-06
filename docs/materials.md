@@ -322,6 +322,11 @@ Contrast, computed by `npm run materials` (WCAG 2 ratio, with the APCA Lc in bra
 
 <!-- palette:ink:end -->
 
+### Ink recipes
+
+- `ink.ts`: `inkWash` (a density field with a ragged front along the fibers, a wet edge, pooling and granulation), `drawWash`, `washImage`, `inkTransmit` and `inkStyle` (Beer-Lambert filtering on light stock, opaque coverage on dark), and `drawBristles` with `pressAndLift` (a dry-brush stroke drawn hair by hair, after Strassmann's "Hairy Brushes", SIGGRAPH 1986).
+- `ink-glsl.ts`: `inkGlsl` (`sbInkWash`, `sbInkOver`), a wash from a signed distance.
+
 ## Glass and light
 
 Glass is invisible, so it reads through what it does to light. Reeded or fluted glass breaks the scene behind it into vertical bands: each rib is a small lens that shows a mirrored, stretched sliver of the scene, sharp inside the rib and jumping at the joints, with a bright shoulder toward the light and a dark crease where ribs meet. A reading glass magnifies, more toward its rim. Glass casts a lighter shadow than a solid object, and the shadow holds the light it has gathered: a bright spot under a lens, a net of caustic lines under rippled glass or water. Every shadow softens with distance from what casts it, because the penumbra widens in step with the gap, so the bars of a blind are sharp near the window and a soft wash far from it.
