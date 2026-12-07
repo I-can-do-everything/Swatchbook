@@ -11,13 +11,27 @@ import { chunk, linkGlsl } from './glsl';
  * - `float sbStripes(float x, float period, float duty, float width)`: light through slats,
  *   box filtered over a penumbra of `width` pixels; widen it with distance from the slats.
  * - `vec3 sbSunlit(vec3 base, vec3 light, float amount, float dark)`: a surface in a share of
- *   direct light, as `sunlit` in `glass.ts`.
+ *   direct light, as `sunlit` in `glass.ts`. It rolls bright values off with `sbRollOff`.
  * - `vec2 sbWaveSlope(vec2 p)` in `wavesGlsl`: the slope of a surface that is the sum of the waves
  *   (kx, ky, amplitude, phase) from `wavesUniform`. Declare `#define SB_WAVES n` and
  *   `uniform vec4 uWaves[SB_WAVES];` before it.
  * - `causticVertex` and `causticFragment`: caustics cast forward on the GPU, below.
  */
-export const glassGlsl = chunk(`
+/**
+ * `vec3 sbRollOff(vec3 v, float knee, float ceiling)`, the twin of `rollOff` in `glass.ts`:
+ * values up to `knee` pass unchanged, and brighter ones bend smoothly toward `ceiling` without
+ * reaching it, so gathered light keeps its shape instead of flattening to a clipped patch. A
+ * ceiling below 1 keeps the brightest highlight short of white, as docs/materials.md asks.
+ */
+export const rollOffGlsl = chunk(`
+vec3 sbRollOff(vec3 v, float knee, float ceiling) {
+float room = ceiling - knee;
+return mix(v, ceiling - room * exp((knee - v) / room), step(knee, v));
+}
+`);
+
+export const glassGlsl = chunk(
+  `
 float sbRibSource(float x, float pitch, float magnification) {
 float center = (floor(x / pitch) + 0.5) * pitch;
 return center + (x - center) * magnification;
@@ -45,9 +59,11 @@ return (sbStripeOpen(x + width * 0.5, period, duty) - sbStripeOpen(x - width * 0
 }
 vec3 sbSunlit(vec3 base, vec3 light, float amount, float dark) {
 vec3 v = dark > 0.5 ? base + light * 0.42 * amount : base * 0.72 + (light - base * 0.72) * 0.9 * amount;
-return mix(v, 1.0 - 0.2 * exp((0.8 - v) / 0.2), step(0.8, v));
+return sbRollOff(v, 0.8, 1.0);
 }
-`);
+`,
+  rollOffGlsl,
+);
 
 export const wavesGlsl = chunk(`
 vec2 sbWaveSlope(vec2 p) {

@@ -63,6 +63,34 @@ describe('the pieces folder', () => {
   });
 });
 
+// The constants of the fract(sin(dot(...))) hash that circulates in shader demos. It is not
+// ours, and it gives different answers on different GPUs; sbHash in shared/materials/glsl.ts
+// (with sbDither for dithering) is the library's hash.
+const BORROWED_HASH = /12\.9898|78\.233|43758\.5453/;
+
+function textFiles(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter(
+      (entry) =>
+        entry.isFile() &&
+        /\.(ts|tsx|vue|svelte|css|glsl|html|tpl)$/.test(entry.name) &&
+        !path.join(entry.parentPath, entry.name).includes(`${path.sep}node_modules${path.sep}`),
+    )
+    .map((entry) => path.join(entry.parentPath, entry.name));
+}
+
+describe('the shader code', () => {
+  it('never uses the borrowed sin hash, under pieces/, shared/, the templates or the playground', () => {
+    const roots = ['pieces', 'shared', 'tools/new-piece/templates', 'tools/playground'];
+    const offenders = roots
+      .flatMap((root) => textFiles(path.join(ROOT, root)))
+      .filter((file) => BORROWED_HASH.test(readFileSync(file, 'utf8')))
+      .map((file) => path.relative(ROOT, file));
+    expect(offenders, 'use sbHash or sbDither from shared/materials/glsl.ts').toEqual([]);
+  });
+});
+
 // Words the owner's writing rules ban, in any piece text a person reads.
 const HYPE =
   /\b(revolutionary|game-changing|seamless(ly)?|effortless(ly)?|blazing|supercharge|unleash|unlock|elevate|next-level|cutting-edge|state-of-the-art|powerful|robust|delightful|magic(al)?|AI-powered)\b/i;

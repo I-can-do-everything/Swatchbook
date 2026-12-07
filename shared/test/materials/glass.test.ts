@@ -3,6 +3,7 @@ import {
   lensSource,
   ribShade,
   ribSource,
+  rollOff,
   stripeCoverage,
   sunlit,
   surfaceWaves,
@@ -12,6 +13,20 @@ import {
 import { createRandom } from '../../runtime/random';
 
 describe('glass', () => {
+  it('rolls bright values off toward a ceiling they never reach', () => {
+    expect(rollOff(0.5, 0.8)).toBe(0.5);
+    expect(rollOff(0.8, 0.8)).toBeCloseTo(0.8, 10);
+    expect(rollOff(0.85, 0.8)).toBeCloseTo(0.844, 3);
+    expect(rollOff(1.2, 0.8)).toBeCloseTo(1 - 0.2 * Math.exp(-2), 10);
+    let previous = 0;
+    for (let value = 0; value < 4; value += 0.05) {
+      const out = rollOff(value, 0.7, 0.92);
+      expect(out).toBeGreaterThanOrEqual(previous);
+      expect(out).toBeLessThan(0.92);
+      previous = out;
+    }
+  });
+
   it('shows each rib a mirrored sliver of the scene around its own center', () => {
     expect(ribSource(7, 14)).toBe(7);
     expect(ribSource(10, 14, -0.5)).toBe(5.5);

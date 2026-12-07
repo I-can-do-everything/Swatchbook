@@ -52,6 +52,29 @@ export function readColor(element: Element, value: string): Rgba {
   return readColors(element, [value])[0] ?? [0, 0, 0, 1];
 }
 
+/** WCAG relative luminance of a color's red, green and blue (alpha is ignored), from 0 to 1. */
+export function relativeLuminance([r, g, b]: Rgba): number {
+  const linear = (value: number) =>
+    value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+}
+
+/**
+ * The relative luminance below which white text has more contrast than black text: the point
+ * where (1 + 0.05) / (L + 0.05) equals (L + 0.05) / 0.05.
+ */
+export const DARK_GROUND_LUMINANCE = Math.sqrt(1.05 * 0.05) - 0.05;
+
+/**
+ * Whether a piece sits on a dark ground, read from the resolved ground color rather than from
+ * the page's theme, so a light piece on a dark page, or custom colors, still get the right
+ * treatment. Every piece uses this one rule: light text would read better on the ground than
+ * dark text.
+ */
+export function isDarkGround(ground: Rgba): boolean {
+  return relativeLuminance(ground) < DARK_GROUND_LUMINANCE;
+}
+
 /** Formats a color for a 2D canvas fill or stroke. */
 export function rgbaString([r, g, b, a]: Rgba): string {
   return `rgb(${Math.round(r * 255)} ${Math.round(g * 255)} ${Math.round(b * 255)} / ${a})`;

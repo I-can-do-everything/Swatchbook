@@ -17,7 +17,7 @@ import {
   glassGlsl,
   wavesGlsl,
 } from '../../../shared/materials/glass-glsl';
-import { linkGlsl } from '../../../shared/materials/glsl';
+import { linkGlsl, noiseGlsl } from '../../../shared/materials/glsl';
 import { fbm, noiseSeed } from '../../../shared/materials/noise';
 import {
   castShadow,
@@ -363,7 +363,7 @@ void main() {
         );
         const floor = surface.program(`#define SB_WAVES ${waves.length}
 uniform vec4 uWaves[SB_WAVES];
-${linkGlsl(wavesGlsl, glassGlsl)}
+${linkGlsl(noiseGlsl, wavesGlsl, glassGlsl)}
 uniform sampler2D uLight;
 uniform float uRatio, uDark;
 uniform vec3 uTile, uWater, uSun;
@@ -376,7 +376,7 @@ void main() {
   float edge = max(f.x, f.y);
   float grout = smoothstep(0.462, 0.478, edge);
   // Glazed tiles are never quite one color: each is a shade lighter or darker than the next.
-  float shade = fract(sin(dot(floor(cell), vec2(12.9898, 78.233))) * 43758.5453);
+  float shade = sbHash(ivec2(floor(cell)));
   vec3 base = mix(uTile * (0.97 + 0.05 * shade), uWater, 0.5 + 0.3 * grout);
   // The sun is a disc, not a point, so the lines are softened a little, as the depth asks.
   vec2 texel = 1.0 / vec2(textureSize(uLight, 0));

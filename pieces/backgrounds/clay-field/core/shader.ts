@@ -1,5 +1,5 @@
 import { clayGlsl } from '../../../../shared/materials/clay-glsl';
-import { linkGlsl, noiseGlsl } from '../../../../shared/materials/glsl';
+import { ditherGlsl, linkGlsl, noiseGlsl } from '../../../../shared/materials/glsl';
 
 /** The most forms the shader draws; the field holds at most 26. */
 export const MAX_FORMS = 26;
@@ -21,7 +21,7 @@ export const MAX_FORMS = 26;
  * but not by its own. Forms too far away for their shadow to reach a pixel are skipped there, and the
  * result is dithered so the backdrop's slow falloff does not band on dark screens.
  */
-export const FRAGMENT = `${linkGlsl(noiseGlsl, clayGlsl)}
+export const FRAGMENT = `${linkGlsl(noiseGlsl, ditherGlsl, clayGlsl)}
 uniform vec2 uSize;
 uniform int uCount;
 uniform vec4 uA[${MAX_FORMS}];
@@ -111,7 +111,7 @@ float occl = 1.0 - others * 0.6 * smoothstep(-r, 0.0, -d) * uShadow.a;
 color = mix(color, lit * occl, 1.0 - smoothstep(-aa, aa, d));
 }
 }
-color += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+color += sbDither(gl_FragCoord.xy);
 outColor = vec4(color, 1.0);
 }
 `;

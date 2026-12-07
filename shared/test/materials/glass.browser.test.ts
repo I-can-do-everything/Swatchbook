@@ -4,12 +4,13 @@ import { createGlTarget } from '../../gl/target';
 import {
   causticField,
   drawFluted,
+  rollOff,
   stripeCoverage,
   sunlit,
   surfaceWaves,
   wavesUniform,
 } from '../../materials/glass';
-import { causticFragment, causticVertex, glassGlsl } from '../../materials/glass-glsl';
+import { causticFragment, causticVertex, glassGlsl, rollOffGlsl } from '../../materials/glass-glsl';
 import { linkGlsl } from '../../materials/glsl';
 import { createRandom } from '../../runtime/random';
 import { pixelAt, renderFragment, testContext } from './render';
@@ -105,6 +106,23 @@ void main() {
       vb += db * db;
     }
     expect(covariance / Math.sqrt(va * vb)).toBeGreaterThan(0.75);
+  });
+
+  it('rolls light off in GLSL as on the canvas', async () => {
+    const pixels = await renderFragment(
+      `${linkGlsl(rollOffGlsl)}
+void main() {
+  float v = floor(gl_FragCoord.x) * 0.25;
+  outColor = vec4(sbRollOff(vec3(v), 0.7, 0.9), 1.0);
+}`,
+      12,
+      1,
+    );
+    for (let x = 0; x < 12; x++) {
+      expect(
+        Math.abs((pixels[x * 4] ?? 0) - rollOff(x * 0.25, 0.7, 0.9) * 255),
+      ).toBeLessThanOrEqual(1);
+    }
   });
 
   it('lights a surface in GLSL as on the canvas', async () => {

@@ -61,3 +61,17 @@ p *= 2.0;
 return sum / total;
 }
 `);
+
+/**
+ * `float sbDither(vec2 fragCoord)`: a different offset of up to half a level of 8-bit color for
+ * every pixel, added to a smooth gradient so it does not band. It uses the pcg2d hash, which,
+ * unlike the common `fract(sin(dot(...)))` one-liner, gives the same answer on every GPU.
+ */
+export const ditherGlsl = chunk(
+  `
+float sbDither(vec2 fragCoord) {
+return (sbHash(ivec2(fragCoord)) - 0.5) / 255.0;
+}
+`,
+  noiseGlsl,
+);

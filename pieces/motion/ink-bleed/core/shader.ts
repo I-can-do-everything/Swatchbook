@@ -1,4 +1,4 @@
-import { linkGlsl, noiseGlsl } from '../../../../shared/materials/glsl';
+import { ditherGlsl, linkGlsl, noiseGlsl } from '../../../../shared/materials/glsl';
 import { inkGlsl } from '../../../../shared/materials/ink-glsl';
 import { MAX_DROPS, SPREAD } from './layout';
 
@@ -21,7 +21,7 @@ import { MAX_DROPS, SPREAD } from './layout';
  * its feathers to reach are plain paper, and never wet in the map. Last, where the wash would leave the
  * text under 4.8 to 1, it is mixed back toward the paper until the text reaches it.
  */
-export const FRAGMENT = `${linkGlsl(noiseGlsl, inkGlsl)}
+export const FRAGMENT = `${linkGlsl(noiseGlsl, ditherGlsl, inkGlsl)}
 uniform vec2 uSize;
 uniform vec4 uBox;
 uniform float uMargin;
@@ -68,7 +68,7 @@ void main() {
 float ratio = uResolution.x / uSize.x;
 vec2 p = gl_FragCoord.xy / ratio;
 float aa = 0.75 / ratio;
-float dither = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+float dither = sbDither(gl_FragCoord.xy);
 float b = box(p);
 if (b > uMargin * 0.75 + 40.0) {
 outColor = vec4(uMode == 0 ? vec3(1.0) : uPaper + dither, 1.0);

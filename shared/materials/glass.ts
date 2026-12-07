@@ -297,6 +297,18 @@ export function causticField(
 }
 
 /**
+ * Values up to `knee` pass unchanged, and brighter ones bend smoothly toward `ceiling` without
+ * reaching it, so gathered light keeps its shape instead of flattening to a clipped patch. A
+ * ceiling below 1 keeps the brightest highlight short of white, as docs/materials.md asks.
+ * `sbRollOff` in `glass-glsl.ts` is its twin.
+ */
+export function rollOff(value: number, knee: number, ceiling = 1): number {
+  if (value < knee) return value;
+  const room = ceiling - knee;
+  return ceiling - room * Math.exp((knee - value) / room);
+}
+
+/**
  * The color of a surface of color `base` where a share `amount` of direct light of color `light`
  * falls on it. Direct sun is several times brighter than the light that fills a room's shadows,
  * so in daylight the shade is the surface darkened, not the surface itself, and the lit patch
@@ -310,7 +322,7 @@ export function sunlit(base: Rgba, light: Rgba, amount: number, dark = false): R
       const b = base[channel] ?? 0;
       const l = light[channel] ?? 0;
       const value = dark ? b + l * 0.42 * amount : b * 0.72 + (l - b * 0.72) * 0.9 * amount;
-      return value < 0.8 ? value : 1 - 0.2 * Math.exp((0.8 - value) / 0.2);
+      return rollOff(value, 0.8, 1);
     })
     .concat(1) as Rgba;
 }
