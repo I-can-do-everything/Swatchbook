@@ -4,7 +4,7 @@
     --sb-stamp-surface: light-dark(#f7f3e9, #272522);
     --sb-stamp-text: light-dark(#252321, #ede6d6);
     --sb-stamp-edge: light-dark(#827a6b, #80786b);
-    --sb-stamp-ink: light-dark(#cc4c58, #e4806f);
+    --sb-stamp-ink: light-dark(#813a3f, #e8a998);
     --sb-stamp-shadow: light-dark(#25232140, #00000080);
     --sb-stamp-focus: light-dark(#252321, #ede6d6);
   }
@@ -74,20 +74,31 @@
   /*
    * The stub is printed with a light screen of the edge color before it is ever stamped, as
    * ticket stubs are, so unstamped it reads as part of the ticket and not as an empty box. The
-   * dots sit on a 45 degree screen, the angle a single plate is set at.
+   * dots sit on a 45 degree screen, the angle a single plate is set at: a square grid turned 45
+   * degrees is a dot at each corner of a cell and one in its middle.
    */
   .sb-stamp__stub::before {
     position: absolute;
-    inset: -50%;
+    inset: 0;
     background:
       radial-gradient(
         circle,
         color-mix(in srgb, var(--sb-stamp-edge) 70%, var(--sb-stamp-surface)) 0.5px,
         transparent 0.85px
       )
-      0 0 / 2.5px 2.5px;
-    rotate: 45deg;
+      0 0 / 3.5px 3.5px,
+      radial-gradient(
+        circle,
+        color-mix(in srgb, var(--sb-stamp-edge) 70%, var(--sb-stamp-surface)) 0.5px,
+        transparent 0.85px
+      )
+      1.75px 1.75px / 3.5px 3.5px;
     content: "";
+  }
+
+  /* Once stamped, the screen fades under the mark so its dots do not break up the letters. */
+  .sb-stamp__stub[data-inked]::before {
+    mask-image: radial-gradient(closest-side, rgb(0 0 0 / 0.2) 55%, #000);
   }
 
   .sb-stamp__mark {

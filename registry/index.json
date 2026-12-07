@@ -169,16 +169,16 @@
           "js"
         ]
       },
-      "coreBytes": 5887,
+      "coreBytes": 6013,
       "mainThread": {
         "driver": "press",
         "frames": 202,
-        "frameMedianMs": 4.3,
-        "frameP95Ms": 26.8,
+        "frameMedianMs": 4.6,
+        "frameP95Ms": 31.5,
         "mountTaskMs": 3.5,
-        "resizeTaskMs": 0.6,
-        "mountTaskSlowCpuMs": 20.6,
-        "resizeTaskSlowCpuMs": 2.9
+        "resizeTaskMs": 0.5,
+        "mountTaskSlowCpuMs": 15.2,
+        "resizeTaskSlowCpuMs": 1.7
       },
       "file": "pieces/stamp.json"
     },

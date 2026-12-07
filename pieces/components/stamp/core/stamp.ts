@@ -136,35 +136,38 @@ function layoutStamp(
 }
 
 /**
- * Draws the stamp as a film positive, centered on the origin: a heavy outer frame, a fine inner
- * rule and the mark in bold capitals, or a check when there is no mark.
+ * Draws one part of the stamp as a film positive, centered on the origin: the frame, a heavy
+ * outer rule and a fine inner one, or the type, the mark in bold capitals or a check when there is
+ * no mark.
  */
 function drawStamp(
   context: CanvasRenderingContext2D,
   { size, lines, frame }: StampLayout,
   family: string,
+  part: 'frame' | 'type',
 ): void {
   const [frameWidth, frameHeight] = frame;
   context.strokeStyle = '#000';
   context.fillStyle = '#000';
   context.lineJoin = 'round';
   context.lineCap = 'round';
-  for (const [inset, weight] of [
-    [size * 0.08, Math.max(1.5, size * 0.16)],
-    [size * 0.31, Math.max(0.8, size * 0.065)],
-  ] as const) {
-    context.lineWidth = weight;
-    context.beginPath();
-    context.roundRect(
-      -frameWidth / 2 + inset,
-      -frameHeight / 2 + inset,
-      frameWidth - inset * 2,
-      frameHeight - inset * 2,
-      size * 0.18,
-    );
-    context.stroke();
-  }
-  if (lines.length) {
+  if (part === 'frame') {
+    for (const [inset, weight] of [
+      [size * 0.08, Math.max(1.5, size * 0.16)],
+      [size * 0.31, Math.max(0.8, size * 0.065)],
+    ] as const) {
+      context.lineWidth = weight;
+      context.beginPath();
+      context.roundRect(
+        -frameWidth / 2 + inset,
+        -frameHeight / 2 + inset,
+        frameWidth - inset * 2,
+        frameHeight - inset * 2,
+        size * 0.18,
+      );
+      context.stroke();
+    }
+  } else if (lines.length) {
     context.font = `700 ${size}px ${family}`;
     context.textAlign = 'center';
     const cap = context.measureText('H').actualBoundingBoxAscent || size * 0.7;
@@ -180,6 +183,16 @@ function drawStamp(
     context.stroke();
   }
 }
+
+/*
+ * How each part takes the ink. The type is cut deeper into the rubber than the frame and has less
+ * face to cover, so it prints nearly solid and stays readable; the broad frame shows the starved
+ * specks and the squeezed rim that make it read as a hand stamp.
+ */
+const INKING = {
+  frame: { gain: 0.12, rough: 0.16, starve: 0.16, squeeze: 0.12 },
+  type: { gain: 0.2, rough: 0.1, starve: 0.05, squeeze: 0.04 },
+} as const;
 
 const COLORS = ['var(--sb-stamp-ink)', 'var(--sb-stamp-surface)'];
 
@@ -224,6 +237,7 @@ export function mountMark(
       : '';
     if (key === drawn || !context) return;
     drawn = key;
+    stub.toggleAttribute('data-inked', shown);
     canvas.width = Math.max(1, Math.round(size.width * ratio));
     canvas.height = Math.max(1, Math.round(size.height * ratio));
     if (!shown || size.width < 1) return;
@@ -237,18 +251,10 @@ export function mountMark(
     // center, but only within the room the margin leaves, so it never meets the stub's edge.
     const turn = random.range(-0.17, -0.04);
     const nudge = [random.range(-0.7, 0.7), random.range(-0.7, 0.7)] as const;
-    let cx = width / 2;
-    let cy = height / 2;
-    let reach = 1;
-    const tone = toneFromDrawing(width, height, ratio, (target) => {
-      const layout = layoutStamp(target, width, height, options.mark, family, turn);
-      cx += nudge[0] * Math.max(0, (width - MARGIN * 2 - layout.box[0]) / 2);
-      cy += nudge[1] * Math.max(0, (height - MARGIN * 2 - layout.box[1]) / 2);
-      reach = Math.max(1, Math.hypot(...layout.frame) / 2);
-      target.translate(cx, cy);
-      target.rotate(turn);
-      drawStamp(target, layout, family);
-    });
+    const layout = layoutStamp(context, width, height, options.mark, family, turn);
+    const cx = width / 2 + nudge[0] * Math.max(0, (width - MARGIN * 2 - layout.box[0]) / 2);
+    const cy = height / 2 + nudge[1] * Math.max(0, (height - MARGIN * 2 - layout.box[1]) / 2);
+    const reach = Math.max(1, Math.hypot(...layout.frame) / 2);
     // The hand rocks the stamp toward one side, so the other side takes less ink; gently, so
     // the letters stay whole.
     const tilt = random.range(0, Math.PI * 2);
@@ -256,23 +262,30 @@ export function mountMark(
     const pressure = (x: number, y: number) =>
       1 + (lean * ((x - cx) * Math.cos(tilt) + (y - cy) * Math.sin(tilt))) / reach;
     // Rubber prints solid, not screened: the fine screen only catches the antialiased edges.
-    const plate = printPlate(width, height, {
-      ratio,
-      tone,
-      color: ink,
-      screen: { angle: SCREEN_ANGLES.k, cell: 1.4 },
-      gain: 0.12,
-      rough: 0.16,
-      starve: 0.16,
-      squeeze: 0.12,
-      pressure,
-      seed: noiseSeed(random),
-    });
+    const plates = (['frame', 'type'] as const).map((part) =>
+      printPlate(width, height, {
+        ratio,
+        tone: toneFromDrawing(width, height, ratio, (target) => {
+          target.translate(cx, cy);
+          target.rotate(turn);
+          drawStamp(target, layout, family, part);
+        }),
+        color: ink,
+        screen: { angle: SCREEN_ANGLES.k, cell: 1.4 },
+        ...INKING[part],
+        pressure,
+        seed: noiseSeed(random),
+      }),
+    );
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     const style = { mode: 'source-over' as GlobalCompositeOperation, opacity: 1 };
     // A faint second image where the rubber bounced as it lifted.
-    drawPlate(context, plate, 0, 0, ratio, misregister(random, 0.9), { ...style, opacity: 0.1 });
-    drawPlate(context, plate, 0, 0, ratio, { x: 0, y: 0, turn: 0 }, style);
+    const bounce = misregister(random, 0.9);
+    for (const plate of plates) {
+      drawPlate(context, plate, 0, 0, ratio, bounce, { ...style, opacity: 0.1 });
+    }
+    for (const plate of plates)
+      drawPlate(context, plate, 0, 0, ratio, { x: 0, y: 0, turn: 0 }, style);
   }
 
   const stops = [
@@ -325,6 +338,7 @@ export function mountMark(
       push?.cancel();
       for (const stop of stops) stop();
       canvas.remove();
+      stub.removeAttribute('data-inked');
     },
   };
 }
