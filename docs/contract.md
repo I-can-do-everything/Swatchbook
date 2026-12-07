@@ -16,8 +16,9 @@ The working examples are the generator templates. Run `npm run new` (below) and 
 8. [The five framework versions](#the-five-framework-versions)
 9. [The shared runtime and WebGL helper](#the-shared-runtime-and-webgl-helper)
 10. [Materials](#materials)
-11. [What the tests check](#what-the-tests-check)
-12. [Done means](#done-means)
+11. [Main-thread cost](#main-thread-cost)
+12. [What the tests check](#what-the-tests-check)
+13. [Done means](#done-means)
 
 ## The ten rules
 
@@ -48,6 +49,7 @@ Options: `--template effect` (a 2D canvas, the default for decorative pieces), `
 | `npm run test:contract`   | Runs the contract tests below. Needs the harness apps built.                                           |
 | `npm run screenshots`     | Writes `screenshot-light.webp` and `screenshot-dark.webp`, 1600 by 1000.                               |
 | `npm run size -- --write` | Measures the core and writes `performance.coreBytes`.                                                  |
+| `npm run perf -- <slug>`  | Measures the piece's main-thread cost (below); `--write` records it in `performance.mainThread`.       |
 | `npm run readme`          | Writes the piece's README.md from piece.json, and the summary and catalog in the root README.          |
 | `npm run registry`        | Builds `registry/`, which installers read. It is committed; `-- --check` fails when it is out of date. |
 | `npm run ssr:build`       | Builds the Next.js, Nuxt, SvelteKit and Angular server-rendering apps and checks the HTML.             |
@@ -81,26 +83,26 @@ pieces/<category>/<slug>/
 
 `schema/piece.schema.json` is the full schema. The tools also check rules a schema cannot express (listed after the fields).
 
-| Field              | Required    | Meaning                                                                                                                                                                                                         |
-| ------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`             | yes         | Display name in sentence case: "Paper sea".                                                                                                                                                                     |
-| `slug`             | yes         | Must equal the folder name.                                                                                                                                                                                     |
-| `category`         | yes         | Must equal the parent folder name.                                                                                                                                                                              |
-| `material`         | yes         | `paper`, `clay`, `line`, `print`, `ink` or `glass-and-light`.                                                                                                                                                   |
-| `description`      | yes         | One plain sentence saying what the piece does. No hype words.                                                                                                                                                   |
-| `added`            | yes         | The library version that first ships the piece, such as `1.0.0`.                                                                                                                                                |
-| `animated`         | yes         | True if it moves by itself: a frame loop, a timer, or a CSS animation that runs without input. A press transition does not count. The tests measure this in every framework and fail if it is wrong either way. |
-| `template`         | yes         | `effect`, `shader`, `three`, `scroll` or `component`: what it was generated from. A `three` piece declares `three` in `peerDependencies`.                                                                       |
-| `stage`            | yes         | How tools lay it out: `fill` (fills a full-window box), `center` (its own size, centered) or `page` (on a scrolling page, for scroll effects).                                                                  |
-| `props`            | yes         | The props, below. May be empty.                                                                                                                                                                                 |
-| `events`           | no          | Events other than the change event of a bindable prop, below.                                                                                                                                                   |
-| `slots`            | no          | `{ "name": "default", "description": ... }` for children; other names for named slots.                                                                                                                          |
-| `cssVars`          | yes         | Every custom property, with `name`, `light`, `dark` and `description`.                                                                                                                                          |
-| `peerDependencies` | no          | Only `{ "three": "<range>" }` is allowed.                                                                                                                                                                       |
-| `example`          | no          | `{ "props": {...}, "children": "..." }`: what the harness, playground, screenshots and README examples pass. `children` may be HTML.                                                                            |
-| `screenshot`       | if animated | `{ "seed": 1, "time": 2, "props": {...} }`: the frame the screenshots show. Animated pieces give `seed` and `time`; a scroll piece gives a fixed `progress` in `props`.                                         |
-| `accessibility`    | yes         | `role` (`decorative` or `interactive`), `notes`, and for components `pattern` (the ARIA Authoring Practices pattern) and `keyboard` (steps the tests replay, below).                                            |
-| `performance`      | yes         | `notes`, `coreBytes` (written by `npm run size -- --write`) and `frameMs` (median frame time with the CPU slowed four times at 1440 by 900; measured when the piece is built).                                  |
+| Field              | Required    | Meaning                                                                                                                                                                                                                                                                                |
+| ------------------ | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`             | yes         | Display name in sentence case: "Paper sea".                                                                                                                                                                                                                                            |
+| `slug`             | yes         | Must equal the folder name.                                                                                                                                                                                                                                                            |
+| `category`         | yes         | Must equal the parent folder name.                                                                                                                                                                                                                                                     |
+| `material`         | yes         | `paper`, `clay`, `line`, `print`, `ink` or `glass-and-light`.                                                                                                                                                                                                                          |
+| `description`      | yes         | One plain sentence saying what the piece does. No hype words.                                                                                                                                                                                                                          |
+| `added`            | yes         | The library version that first ships the piece, such as `1.0.0`.                                                                                                                                                                                                                       |
+| `animated`         | yes         | True if it moves by itself: a frame loop, a timer, or a CSS animation that runs without input. A press transition does not count. The tests measure this in every framework and fail if it is wrong either way.                                                                        |
+| `template`         | yes         | `effect`, `shader`, `three`, `scroll` or `component`: what it was generated from. A `three` piece declares `three` in `peerDependencies`.                                                                                                                                              |
+| `stage`            | yes         | How tools lay it out: `fill` (fills a full-window box), `center` (its own size, centered) or `page` (on a scrolling page, for scroll effects).                                                                                                                                         |
+| `props`            | yes         | The props, below. May be empty.                                                                                                                                                                                                                                                        |
+| `events`           | no          | Events other than the change event of a bindable prop, below.                                                                                                                                                                                                                          |
+| `slots`            | no          | `{ "name": "default", "description": ... }` for children; other names for named slots.                                                                                                                                                                                                 |
+| `cssVars`          | yes         | Every custom property, with `name`, `light`, `dark` and `description`.                                                                                                                                                                                                                 |
+| `peerDependencies` | no          | Only `{ "three": "<range>" }` is allowed.                                                                                                                                                                                                                                              |
+| `example`          | no          | `{ "props": {...}, "children": "..." }`: what the harness, playground, screenshots and README examples pass. `children` may be HTML.                                                                                                                                                   |
+| `screenshot`       | if animated | `{ "seed": 1, "time": 2, "props": {...} }`: the frame the screenshots show. Animated pieces give `seed` and `time`; a scroll piece gives a fixed `progress` in `props`.                                                                                                                |
+| `accessibility`    | yes         | `role` (`decorative` or `interactive`), `notes`, and for components `pattern` (the ARIA Authoring Practices pattern) and `keyboard` (steps the tests replay, below).                                                                                                                   |
+| `performance`      | yes         | `notes`, `coreBytes` (written by `npm run size -- --write`) and `mainThread` (written by `npm run perf -- --write`: the method, the environment and the figures defined in [Main-thread cost](#main-thread-cost); `null` until measured). Notes state only what was measured, and how. |
 
 ### Props
 
@@ -316,6 +318,22 @@ Every piece is made of one of six materials: paper, clay, line, print, ink, or g
 - An interface component checks every pair of colors it relies on in both themes: 4.5:1 for text, 3:1 for boundaries, focus rings and state colors. A pair built from material tokens is listed in `tools/materials/palettes.ts`, and `npm run materials -- --check` fails if it falls below its ratio.
 - A piece built on several recipes still fits the 12 kB budget. The recipes of two or three materials with their shaders fit; all six do not.
 
+## Main-thread cost
+
+One measure of performance applies to every piece: how much of the browser's main thread it takes. `npm run perf -- <slug>` measures it (all pieces without a slug), and `--write` records the figures, with the method and the environment, in `performance.mainThread`. It needs the harness apps built.
+
+The tool loads the plain HTML version, so no framework's own work counts against the piece, at 1440 by 900 CSS pixels and a pixel ratio of 2, the laptop the budgets are set for. It records a Chromium performance trace and reads the renderer's main thread from it. A task's own work is its length less two kinds of waiting: time blocked in the compositor commit, and time blocked in synchronous calls to the GPU process (checking that shaders compiled and linked, reading pixels back, `getError`, `finish`). What remains is the piece's JavaScript, the garbage collection it causes, and the style, layout and paint it asks for.
+
+The waiting is left out because it measures the machine more than the piece. The tests and CI run Chromium with SwiftShader, a software GL, where compiling a shader takes hundreds of milliseconds and every frame of a WebGL canvas is read back to the CPU to be composited; a real GPU does both in a fraction of the time. Own work is what the main thread itself spends on the piece; software GL runs elsewhere and does not add to it. What the figures do not show: the GPU's own time, the cost of rasterizing and compositing, and anything that happens on other threads. A piece can still be slow on a real GPU with low main-thread figures; look at it in the playground with the CPU slowed four times as well.
+
+| Figure                                      | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frameMedianMs`, `frameP95Ms`, `frames`     | Own work per frame, median and 95th percentile, with the CPU slowed four times, over ten seconds of driving: a page piece is scrolled through and back, an interactive piece is pressed every 400 ms, and any other piece is dragged over by a pointer, which also measures its idle animation. A frame is charged with the task that begins it and every task until the next one, so input handling and timers count with the frame they feed. `driver` says which was used. |
+| `mountTaskMs`, `resizeTaskMs`               | Own work in the longest single task from the mount call until the page has been free of long tasks for a second, and after a resize of the window to 1180 by 820, at the machine's own speed. These are what the contract test checks.                                                                                                                                                                                                                                        |
+| `mountTaskSlowCpuMs`, `resizeTaskSlowCpuMs` | The same with the CPU slowed four times, a stand-in for a mid-range phone.                                                                                                                                                                                                                                                                                                                                                                                                    |
+
+The contract test fails a piece whose own work in any one task at mount or at a resize passes 50 ms at the machine's own speed, the longest the main thread may be blocked. Noise on a shared machine only adds time, so it measures up to three times and keeps the smallest figure. A piece known to break the budget is listed, with the reason, in `KNOWN_OVER_BUDGET` in `tools/contract/performance.spec.ts`; its test is then expected to fail, and once the piece is fixed the test fails until the entry is removed.
+
 ## What the tests check
 
 `npm run test:contract` runs two suites against every piece. With no pieces they pass with nothing to check. CI runs the browser suite in ten parallel shards against harness apps built once (`npx playwright test --shard=1/10` runs the first shard), so a hundred pieces fit in its time limit.
@@ -348,6 +366,8 @@ The harness pages, the playground and the screenshots set their text in Hanken G
 - Whatever the keyboard steps say, every element a person can Tab to inside a component answers the keys of its role, from its `role` attribute or its tag: a button Enter and Space, a link Enter, a checkbox or switch Space, a slider the arrows, Home (its minimum) and End (its maximum), a spin button an arrow, a text box typing, a combobox the down arrow, and a radio or tab with others in its group an arrow. An answer is a click, an event, a change to the element's state or to the markup, or focus moving. Elements with `aria-disabled="true"` are skipped.
 - Every framework draws the same picture (under 0.2% of pixels differ), a prop change reaches the picture, and the dark theme differs from the light one.
 
+And once per piece, in the plain HTML version (`tools/contract/performance.spec.ts`): no task at mount or at a resize holds more than 50 ms of the piece's own main-thread work, as [Main-thread cost](#main-thread-cost) defines it.
+
 The server-rendering apps (`npm run ssr:build`) render every piece in Next.js, Nuxt, SvelteKit and Angular at build time; the build fails if a piece touches a browser API while rendering on the server, and a check confirms each piece's class is in the HTML.
 
 ## Done means
@@ -355,4 +375,4 @@ The server-rendering apps (`npm run ssr:build`) render every piece in Next.js, N
 - `npm run lint`, `npm run typecheck`, `npm test` and `npm run test:contract` pass.
 - `npm run ssr:build` passes.
 - The piece looks right in the playground in both themes, at phone and desktop sizes, with reduced motion on, and with the CPU slowed four times.
-- `npm run size -- --write`, `npm run screenshots`, `npm run readme` and `npm run registry` have been run and their output committed.
+- `npm run size -- --write`, `npm run perf -- --write <slug>`, `npm run screenshots`, `npm run readme` and `npm run registry` have been run and their output committed.

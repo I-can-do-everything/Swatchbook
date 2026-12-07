@@ -57,6 +57,6 @@
   "performance": {
     "notes": "A CSS scroll-driven animation where the browser has them, which runs off the main thread. Elsewhere a passive scroll listener, attached only while the piece is on screen, moves the same animation at most once a frame.",
     "coreBytes": null,
-    "frameMs": null
+    "mainThread": null
   }
 }

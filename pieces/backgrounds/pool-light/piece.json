@@ -102,6 +102,20 @@
   "performance": {
     "notes": "WebGL2. Each frame casts a grid of up to 90,000 cells of the water surface onto the floor at half resolution and adds the light where it lands, then draws the floor in one full-surface pass. The frame-cost monitor lowers the resolution, and with it the grid, when frames run long. The context is released while the piece is off screen. The frame time below was measured at 1440 by 900 in a browser drawing WebGL in software (SwiftShader), where every pixel and triangle runs on the CPU, so it overstates the cost on any real graphics chip many times over; the throttled and unthrottled figures were the same, as the main thread does almost nothing per frame.",
     "coreBytes": 8902,
-    "frameMs": 116.7
+    "mainThread": {
+      "method": "npm run perf: a Chromium trace of the plain HTML version at 1440 by 900 and a pixel ratio of 2. Frame figures are the main thread's own work per frame while the piece is driven, with the CPU slowed 4 times. Mount and resize figures are the own work of the longest single task, at the machine's own speed and slowed 4 times. Own work leaves out time blocked in the compositor commit and in synchronous waits on the GPU process, such as shader compile and link and readbacks.",
+      "environment": "Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.10GHz with 4 threads",
+      "measured": "2026-12-07",
+      "values": {
+        "driver": "pointer",
+        "frames": 39,
+        "frameMedianMs": 6.9,
+        "frameP95Ms": 23.6,
+        "mountTaskMs": 11.9,
+        "resizeTaskMs": 3,
+        "mountTaskSlowCpuMs": 39,
+        "resizeTaskSlowCpuMs": 10.3
+      }
+    }
   }
 }

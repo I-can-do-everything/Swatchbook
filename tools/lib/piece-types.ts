@@ -76,7 +76,29 @@ export interface PieceJson {
     notes: string;
     keyboard?: KeyboardStep[];
   };
-  performance: { notes?: string; coreBytes?: number | null; frameMs?: number | null };
+  performance: {
+    notes?: string;
+    coreBytes?: number | null;
+    mainThread?: MainThreadRecord | null;
+  };
+}
+
+/** What `npm run perf -- --write` records; docs/contract.md defines each figure. */
+export interface MainThreadRecord {
+  method: string;
+  environment: string;
+  /** The day it was measured, as YYYY-MM-DD. */
+  measured: string;
+  values: {
+    driver: 'pointer' | 'scroll' | 'press';
+    frames: number;
+    frameMedianMs: number;
+    frameP95Ms: number;
+    mountTaskMs: number;
+    resizeTaskMs: number;
+    mountTaskSlowCpuMs: number;
+    resizeTaskSlowCpuMs: number;
+  };
 }
 
 /** `paper-sea` becomes `PaperSea`. */

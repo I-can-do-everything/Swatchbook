@@ -133,9 +133,60 @@
           "description": "Gzipped size of the core with the shared code it uses, written by the size check.",
           "type": ["integer", "null"]
         },
-        "frameMs": {
-          "description": "Median frame time on a four-times throttled CPU at 1440 by 900, measured by the builder.",
-          "type": ["number", "null"]
+        "mainThread": {
+          "description": "Main-thread cost, written by npm run perf -- --write. docs/contract.md defines each figure.",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["method", "environment", "measured", "values"],
+              "properties": {
+                "method": {
+                  "description": "How the figures were measured.",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "environment": {
+                  "description": "The browser, GL renderer, operating system and processor.",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "measured": {
+                  "description": "The day of the measurement.",
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "values": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "driver",
+                    "frames",
+                    "frameMedianMs",
+                    "frameP95Ms",
+                    "mountTaskMs",
+                    "resizeTaskMs",
+                    "mountTaskSlowCpuMs",
+                    "resizeTaskSlowCpuMs"
+                  ],
+                  "properties": {
+                    "driver": {
+                      "description": "How the piece was driven while frames were measured.",
+                      "enum": ["pointer", "scroll", "press"]
+                    },
+                    "frames": { "type": "integer", "minimum": 0 },
+                    "frameMedianMs": { "type": "number", "minimum": 0 },
+                    "frameP95Ms": { "type": "number", "minimum": 0 },
+                    "mountTaskMs": { "type": "number", "minimum": 0 },
+                    "resizeTaskMs": { "type": "number", "minimum": 0 },
+                    "mountTaskSlowCpuMs": { "type": "number", "minimum": 0 },
+                    "resizeTaskSlowCpuMs": { "type": "number", "minimum": 0 }
+                  }
+                }
+              }
+            }
+          ]
         }
       }
     }

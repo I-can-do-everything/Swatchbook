@@ -70,6 +70,16 @@
         ]
       },
       "coreBytes": 10483,
+      "mainThread": {
+        "driver": "pointer",
+        "frames": 36,
+        "frameMedianMs": 10.2,
+        "frameP95Ms": 30.9,
+        "mountTaskMs": 25.6,
+        "resizeTaskMs": 3.2,
+        "mountTaskSlowCpuMs": 83.4,
+        "resizeTaskSlowCpuMs": 13.6
+      },
       "file": "pieces/clay-field.json"
     },
     {
@@ -110,6 +120,16 @@
         ]
       },
       "coreBytes": 8902,
+      "mainThread": {
+        "driver": "pointer",
+        "frames": 39,
+        "frameMedianMs": 6.9,
+        "frameP95Ms": 23.6,
+        "mountTaskMs": 11.9,
+        "resizeTaskMs": 3,
+        "mountTaskSlowCpuMs": 39,
+        "resizeTaskSlowCpuMs": 10.3
+      },
       "file": "pieces/pool-light.json"
     },
     {
@@ -150,6 +170,16 @@
         ]
       },
       "coreBytes": 5477,
+      "mainThread": {
+        "driver": "press",
+        "frames": 197,
+        "frameMedianMs": 6.2,
+        "frameP95Ms": 35.2,
+        "mountTaskMs": 5.8,
+        "resizeTaskMs": 0.6,
+        "mountTaskSlowCpuMs": 35.5,
+        "resizeTaskSlowCpuMs": 4.8
+      },
       "file": "pieces/stamp.json"
     },
     {
@@ -190,6 +220,16 @@
         ]
       },
       "coreBytes": 8298,
+      "mainThread": {
+        "driver": "pointer",
+        "frames": 158,
+        "frameMedianMs": 7.5,
+        "frameP95Ms": 16.8,
+        "mountTaskMs": 225.3,
+        "resizeTaskMs": 214.1,
+        "mountTaskSlowCpuMs": 862.6,
+        "resizeTaskSlowCpuMs": 707.2
+      },
       "file": "pieces/diorama.json"
     },
     {
@@ -230,6 +270,16 @@
         ]
       },
       "coreBytes": 8586,
+      "mainThread": {
+        "driver": "scroll",
+        "frames": 175,
+        "frameMedianMs": 3.3,
+        "frameP95Ms": 5.4,
+        "mountTaskMs": 49.5,
+        "resizeTaskMs": 27.4,
+        "mountTaskSlowCpuMs": 198.5,
+        "resizeTaskSlowCpuMs": 91.3
+      },
       "file": "pieces/ink-bleed.json"
     },
     {
@@ -270,6 +320,16 @@
         ]
       },
       "coreBytes": 5404,
+      "mainThread": {
+        "driver": "scroll",
+        "frames": 600,
+        "frameMedianMs": 1.9,
+        "frameP95Ms": 4.3,
+        "mountTaskMs": 9.4,
+        "resizeTaskMs": 3.5,
+        "mountTaskSlowCpuMs": 63.3,
+        "resizeTaskSlowCpuMs": 7.4
+      },
       "file": "pieces/through-line.json"
     }
   ]

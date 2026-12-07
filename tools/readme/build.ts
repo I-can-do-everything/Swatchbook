@@ -244,9 +244,18 @@ export function pieceReadme(piece: Piece, sources: Partial<Record<Framework, str
       `The core is ${(piece.performance.coreBytes / 1024).toFixed(1)} kB compressed, including the shared code it uses${peers.length ? ' and not counting its peer dependency' : ''}.`,
     );
   }
-  if (typeof piece.performance.frameMs === 'number') {
+  const measured = piece.performance.mainThread;
+  if (measured) {
+    const value = measured.values;
+    const driven = {
+      pointer: 'dragged over by a pointer',
+      scroll: 'scrolled through',
+      press: 'pressed every 400 ms',
+    }[value.driver];
     facts.push(
-      `A frame takes ${piece.performance.frameMs.toFixed(1)} ms with the CPU slowed four times.`,
+      `Measured with ${code('npm run perf')} on ${measured.measured} (${measured.environment}): while it is ${driven} with the CPU slowed four times, the main thread spends a median of ${value.frameMedianMs} ms of its own work on it per frame, and ${value.frameP95Ms} ms at the 95th percentile, over ${value.frames} frames.`,
+      `Its longest single task holds ${value.mountTaskMs} ms of its own work at mount and ${value.resizeTaskMs} ms at a resize, or ${value.mountTaskSlowCpuMs} ms and ${value.resizeTaskSlowCpuMs} ms with the CPU slowed four times.`,
+      'These figures leave out time the main thread spends waiting for the compositor and the GPU process, which software WebGL makes far longer than a real GPU does.',
     );
   }
   if (piece.animated) {

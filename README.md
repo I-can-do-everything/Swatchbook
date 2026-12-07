@@ -52,20 +52,21 @@ You need Node.js 26 (see `.nvmrc`). Run `npm install` once.
 npm run new -- --name "Paper sea" --category backgrounds --material paper
 ```
 
-| Command                   | What it does                                                                                            |
-| ------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `npm run playground`      | Shows every piece in all five frameworks, with controls, at http://localhost:5170/.                     |
-| `npm run harness:build`   | Builds the five framework test apps. The contract tests and screenshots need them.                      |
-| `npm test`                | Unit tests for the shared runtime, the WebGL helper and the tools.                                      |
-| `npm run test:contract`   | Checks every piece against the contract.                                                                |
-| `npm run ssr:build`       | Renders every piece on the server in Next.js, Nuxt, SvelteKit and Angular.                              |
-| `npm run screenshots`     | Writes each piece's light and dark screenshots.                                                         |
-| `npm run size -- --write` | Measures each piece's minified, gzipped core and records it in piece.json.                              |
-| `npm run readme`          | Writes each piece's README and the catalog above.                                                       |
-| `npm run registry`        | Builds `registry/`, the files that installers read. Commit it; `-- --check` fails if it is out of date. |
-| `npm run materials`       | Writes the material stylesheets and contrast figures. `-- --check` fails if a pair falls short.         |
-| `npm run lint`            | Biome checks. `npm run format` fixes formatting.                                                        |
-| `npm run typecheck`       | TypeScript checks.                                                                                      |
+| Command                   | What it does                                                                                               |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `npm run playground`      | Shows every piece in all five frameworks, with controls, at http://localhost:5170/.                        |
+| `npm run harness:build`   | Builds the five framework test apps. The contract tests and screenshots need them.                         |
+| `npm test`                | Unit tests for the shared runtime, the WebGL helper and the tools.                                         |
+| `npm run test:contract`   | Checks every piece against the contract.                                                                   |
+| `npm run ssr:build`       | Renders every piece on the server in Next.js, Nuxt, SvelteKit and Angular.                                 |
+| `npm run screenshots`     | Writes each piece's light and dark screenshots.                                                            |
+| `npm run size -- --write` | Measures each piece's minified, gzipped core and records it in piece.json.                                 |
+| `npm run perf -- <slug>`  | Measures a piece's main-thread work per frame and its longest tasks; `--write` records them in piece.json. |
+| `npm run readme`          | Writes each piece's README and the catalog above.                                                          |
+| `npm run registry`        | Builds `registry/`, the files that installers read. Commit it; `-- --check` fails if it is out of date.    |
+| `npm run materials`       | Writes the material stylesheets and contrast figures. `-- --check` fails if a pair falls short.            |
+| `npm run lint`            | Biome checks. `npm run format` fixes formatting.                                                           |
+| `npm run typecheck`       | TypeScript checks.                                                                                         |
 
 `npm run playground -- --built` serves the built harness apps instead of starting five dev servers, which is faster on a slow machine.
 

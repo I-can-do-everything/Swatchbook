@@ -144,7 +144,21 @@
   "performance": {
     "notes": "Markup and CSS, with one small canvas in the stub. The impression is inked once per press, theme or size change; with the CPU slowed four times that takes about 22 ms (the median of seven presses at a pixel ratio of 2). The press is a 340 ms Web Animation that reduced motion leaves out.",
     "coreBytes": 5477,
-    "frameMs": null
+    "mainThread": {
+      "method": "npm run perf: a Chromium trace of the plain HTML version at 1440 by 900 and a pixel ratio of 2. Frame figures are the main thread's own work per frame while the piece is driven, with the CPU slowed 4 times. Mount and resize figures are the own work of the longest single task, at the machine's own speed and slowed 4 times. Own work leaves out time blocked in the compositor commit and in synchronous waits on the GPU process, such as shader compile and link and readbacks.",
+      "environment": "Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.10GHz with 4 threads",
+      "measured": "2026-12-07",
+      "values": {
+        "driver": "press",
+        "frames": 197,
+        "frameMedianMs": 6.2,
+        "frameP95Ms": 35.2,
+        "mountTaskMs": 5.8,
+        "resizeTaskMs": 0.6,
+        "mountTaskSlowCpuMs": 35.5,
+        "resizeTaskSlowCpuMs": 4.8
+      }
+    }
   },
   "screenshot": {
     "seed": 1,

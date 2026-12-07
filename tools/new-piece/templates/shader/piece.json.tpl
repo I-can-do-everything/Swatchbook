@@ -89,6 +89,6 @@
   "performance": {
     "notes": "One full-surface WebGL2 shader. The context is released while the piece is off screen.",
     "coreBytes": null,
-    "frameMs": null
+    "mainThread": null
   }
 }

@@ -114,6 +114,6 @@
   "performance": {
     "notes": "Markup and CSS only. The press uses a CSS transition that reduced motion turns off.",
     "coreBytes": null,
-    "frameMs": null
+    "mainThread": null
   }
 }

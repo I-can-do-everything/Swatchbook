@@ -92,6 +92,6 @@
   "performance": {
     "notes": "A three.js scene of a few low-poly shapes. It renders only while on screen and releases its WebGL context after a second off screen.",
     "coreBytes": null,
-    "frameMs": null
+    "mainThread": null
   }
 }

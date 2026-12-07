@@ -138,4 +138,4 @@ Keyboard behavior checked by the tests:
 
 Markup and CSS, with one small canvas in the stub. The impression is inked once per press, theme or size change; with the CPU slowed four times that takes about 22 ms (the median of seven presses at a pixel ratio of 2). The press is a 340 ms Web Animation that reduced motion leaves out.
 
-The core is 5.3 kB compressed, including the shared code it uses.
+The core is 5.3 kB compressed, including the shared code it uses. Measured with `npm run perf` on 2026-12-07 (Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.10GHz with 4 threads): while it is pressed every 400 ms with the CPU slowed four times, the main thread spends a median of 6.2 ms of its own work on it per frame, and 35.2 ms at the 95th percentile, over 197 frames. Its longest single task holds 5.8 ms of its own work at mount and 0.6 ms at a resize, or 35.5 ms and 4.8 ms with the CPU slowed four times. These figures leave out time the main thread spends waiting for the compositor and the GPU process, which software WebGL makes far longer than a real GPU does.

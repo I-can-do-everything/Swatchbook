@@ -366,6 +366,7 @@ function indexRecord(pieces: Piece[], records: PieceRecord[], version: string) {
         FRAMEWORKS.map((framework) => [framework, Object.keys(record.frameworks[framework])]),
       ),
       coreBytes: pieces[index]?.performance.coreBytes ?? null,
+      mainThread: pieces[index]?.performance.mainThread?.values ?? null,
       file: `pieces/${record.slug}.json`,
     })),
   };

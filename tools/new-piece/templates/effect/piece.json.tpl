@@ -89,6 +89,6 @@
   "performance": {
     "notes": "One 2D canvas, drawn only while the piece is on screen.",
     "coreBytes": null,
-    "frameMs": null
+    "mainThread": null
   }
 }
