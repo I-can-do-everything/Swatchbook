@@ -916,6 +916,7 @@
 			"type": "swatchbook",
 			"add": "when-added",
 			"registryDependencies": [
+				"runtime",
 				"stamp-core"
 			],
 			"dependencies": [

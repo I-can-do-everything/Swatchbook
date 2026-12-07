@@ -1,28 +1,44 @@
+import { forwardAttributes, unlessPrevented } from '../../../../shared/runtime/element';
 import { defineElement, ElementBase } from '../../../../shared/runtime/env';
 import { classes, nextPressed } from '../core/__slug__';
 
 /**
  * `<sb-__slug__>`: the plain HTML version. Its children become the button label.
- * Fires `pressedchange` with the new state in `event.detail`.
+ * Fires `pressedchange` with the new state in `event.detail`. Attributes other than its own,
+ * such as `id` or `aria-describedby`, move to the button; a click listener on the element that
+ * calls `preventDefault()` stops the toggle.
  */
 export class __Pascal__Element extends ElementBase {
   static readonly observedAttributes = ['pressed', 'disabled'];
 
   #button: HTMLButtonElement | undefined;
+  #stopForwarding: (() => void) | undefined;
 
   connectedCallback(): void {
-    if (this.#button) return;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = classes.root;
-    const label = document.createElement('span');
-    label.className = classes.label;
-    label.append(...this.childNodes);
-    button.append(label);
-    button.addEventListener('click', () => this.#toggle());
-    this.#button = button;
-    this.append(button);
+    if (!this.#button) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = classes.root;
+      const label = document.createElement('span');
+      label.className = classes.label;
+      label.append(...this.childNodes);
+      button.append(label);
+      // The page's own click listeners on the element hear the click after the button does.
+      button.addEventListener('click', (event) => unlessPrevented(event, () => this.#toggle()));
+      this.#button = button;
+      this.append(button);
+    }
+    this.#stopForwarding ??= forwardAttributes(
+      this,
+      this.#button,
+      __Pascal__Element.observedAttributes,
+    );
     this.#render();
+  }
+
+  disconnectedCallback(): void {
+    this.#stopForwarding?.();
+    this.#stopForwarding = undefined;
   }
 
   attributeChangedCallback(): void {
@@ -44,6 +60,7 @@ export class __Pascal__Element extends ElementBase {
   }
 
   #toggle(): void {
+    if (!this.isConnected) return;
     const next = nextPressed(this.pressed, this.disabled);
     if (next === this.pressed) return;
     this.pressed = next;

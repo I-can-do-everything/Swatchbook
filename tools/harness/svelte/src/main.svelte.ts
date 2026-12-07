@@ -1,5 +1,5 @@
 import { type Component, mount, unmount } from 'svelte';
-import { eventNames, type Props, startHarness } from '../../shared/harness.js';
+import { cancel, eventNames, type Props, startHarness } from '../../shared/harness.js';
 import '../../shared/harness.css';
 import Host from './Host.svelte';
 import { pieces } from './pieces.generated.js';
@@ -7,9 +7,11 @@ import { pieces } from './pieces.generated.js';
 void startHarness<Component<Record<string, unknown>>>({
   framework: 'svelte',
   pieces,
-  mount({ piece, stage, props, children, emit }) {
+  mount({ piece, stage, props, children, host, emit }) {
     // A $state object makes later prop changes reach the mounted component.
-    const state = $state<Record<string, unknown>>({ ...props });
+    const state = $state<Record<string, unknown>>({ ...host.attributes, ...props });
+    if (host.className) state.class = host.className;
+    if (host.cancelClick) state.onclick = cancel;
     for (const name of eventNames(piece.meta)) {
       state[`on${name.toLowerCase()}`] = (detail: unknown) => emit(name, detail);
     }

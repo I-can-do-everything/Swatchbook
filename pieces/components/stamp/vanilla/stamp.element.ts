@@ -1,26 +1,23 @@
+import { forwardAttributes, unlessPrevented } from '../../../../shared/runtime/element';
 import { defineElement, ElementBase } from '../../../../shared/runtime/env';
 import { classes, mountMark, nextConfirmed, type StampMark, statusText } from '../core/stamp';
 
 /**
  * `<sb-stamp>`: the plain HTML version. Its children become the button label. The button sits
  * in the element's own light DOM, so it submits a surrounding form like any button. Fires
- * `confirmedchange` with the new state in `event.detail`.
+ * `confirmedchange` with the new state in `event.detail`. Attributes other than its own, such as
+ * `id` or `aria-describedby`, move to the button; a click listener on the element that calls
+ * `preventDefault()` stops the stamp and the form.
  */
 export class StampElement extends ElementBase {
-  static readonly observedAttributes = [
-    'confirmed',
-    'disabled',
-    'mark',
-    'seed',
-    'type',
-    'name',
-    'value',
-  ];
+  static readonly props = ['confirmed', 'disabled', 'mark', 'seed', 'type', 'name', 'value'];
+  static readonly observedAttributes = StampElement.props;
 
   #button: HTMLButtonElement | undefined;
   #status: HTMLSpanElement | undefined;
   #root: HTMLSpanElement | undefined;
   #seal: StampMark | undefined;
+  #stopForwarding: (() => void) | undefined;
 
   connectedCallback(): void {
     // A property set before the element was defined hides the setter; move it through the setter.
@@ -44,7 +41,8 @@ export class StampElement extends ElementBase {
       stub.className = classes.stub;
       stub.setAttribute('aria-hidden', 'true');
       button.append(label, stub);
-      button.addEventListener('click', () => this.#press());
+      // The page's own click listeners on <sb-stamp> hear the click after the button does.
+      button.addEventListener('click', (event) => unlessPrevented(event, () => this.#press()));
       const status = document.createElement('span');
       status.className = classes.status;
       status.setAttribute('role', 'status');
@@ -56,10 +54,15 @@ export class StampElement extends ElementBase {
     }
     const stub = this.#button?.querySelector<HTMLElement>(`.${classes.stub}`);
     if (stub) this.#seal ??= mountMark(stub, this.#options());
+    if (this.#button) {
+      this.#stopForwarding ??= forwardAttributes(this, this.#button, StampElement.props);
+    }
     this.#render();
   }
 
   disconnectedCallback(): void {
+    this.#stopForwarding?.();
+    this.#stopForwarding = undefined;
     this.#seal?.destroy();
     this.#seal = undefined;
   }
@@ -132,7 +135,7 @@ export class StampElement extends ElementBase {
   }
 
   #press(): void {
-    if (this.disabled) return;
+    if (this.disabled || !this.isConnected) return;
     this.#seal?.press();
     const next = nextConfirmed(this.confirmed, this.disabled);
     if (next === this.confirmed) return;

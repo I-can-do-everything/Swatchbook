@@ -32,3 +32,52 @@ export function parseAttribute(
   }
   return value;
 }
+
+// Attributes that describe the host element itself, its place on the page, or Angular's
+// bookkeeping, and so stay where the page put them.
+const HOST_ATTRIBUTES =
+  /^(class|style|slot|part|hidden|inert|dir|lang|is|ng-.*|_ng.*|ngh|ngskiphydration)$/i;
+
+/**
+ * For an interactive component whose host element is not its control (a custom element, or an
+ * Angular component's host), moves the attributes the page puts on the host, such as `id`,
+ * `aria-*`, `data-*` and `title`, to the control inside it, and keeps moving any the page adds
+ * or changes later. `class`, `style` and the attributes in `HOST_ATTRIBUTES` stay on the host,
+ * and so do the component's own props, named in `props` in camelCase. Returns a function that
+ * stops watching.
+ *
+ * A moved attribute is gone from the host, so a later removal by the page cannot reach the
+ * control; set it to a new value instead.
+ */
+export function forwardAttributes(
+  host: Element,
+  control: Element,
+  props: readonly string[],
+): () => void {
+  const own = new Set(props.flatMap((prop) => [prop.toLowerCase(), attributeName(prop)]));
+  const move = () => {
+    for (const { name, value } of [...host.attributes]) {
+      if (HOST_ATTRIBUTES.test(name) || own.has(name.toLowerCase())) continue;
+      control.setAttribute(name, value);
+      host.removeAttribute(name);
+    }
+  };
+  move();
+  const observer = new MutationObserver(move);
+  observer.observe(host, { attributes: true });
+  return () => observer.disconnect();
+}
+
+/**
+ * Runs a component's own response to `event` once the event has reached every listener on the
+ * page, unless one of them called `preventDefault()`. A custom element or an Angular component
+ * listens on its control, which the event reaches before the page's listeners on the host, so
+ * it cannot decide at once. The wait is one task.
+ */
+export function unlessPrevented(event: Event, action: () => void): () => void {
+  if (event.defaultPrevented) return () => {};
+  const timer = setTimeout(() => {
+    if (!event.defaultPrevented) action();
+  }, 0);
+  return () => clearTimeout(timer);
+}

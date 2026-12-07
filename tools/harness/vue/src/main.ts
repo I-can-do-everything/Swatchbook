@@ -1,5 +1,6 @@
 import { type Component, createApp, h, reactive } from 'vue';
 import {
+  cancel,
   eventNames,
   isMarkup,
   listenerProp,
@@ -12,8 +13,12 @@ import { pieces } from './pieces.generated.js';
 void startHarness<Component>({
   framework: 'vue',
   pieces,
-  mount({ piece, stage, props, children, emit }) {
+  mount({ piece, stage, props, children, host, emit }) {
     const state = reactive<Props>({ ...props });
+    // Attributes, a class and an @click handler, as a Vue template would write them.
+    const extra: Record<string, unknown> = { ...host.attributes };
+    if (host.className) extra.class = host.className;
+    if (host.cancelClick) extra.onClick = cancel;
     const listeners: Record<string, (detail: unknown) => void> = {};
     for (const name of eventNames(piece.meta)) {
       const bound = piece.meta.props.find((prop) => `${prop.name}Change` === name);
@@ -27,7 +32,7 @@ void startHarness<Component>({
     const slot = () =>
       isMarkup(children) ? h('div', { innerHTML: children }) : children || undefined;
     const app = createApp({
-      render: () => h(piece.component, { ...state, ...listeners }, { default: slot }),
+      render: () => h(piece.component, { ...extra, ...state, ...listeners }, { default: slot }),
     });
     app.mount(stage);
     return {

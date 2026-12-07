@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect, type Page } from '@playwright/test';
 import sharp from 'sharp';
 // For the type of window.__sb, which the harness page defines.
-import type {} from '../harness/shared/harness.ts';
+import type { HostOptions } from '../harness/shared/harness.ts';
 import {
   defaultProps,
   FRAMEWORKS,
@@ -64,6 +64,21 @@ const snapshot = (page: Page) =>
   page.evaluate(() => (window as unknown as { __sbSnapshot(): Snapshot }).__sbSnapshot());
 
 const wait = (page: Page, ms: number) => page.waitForTimeout(ms);
+
+/** What a person can Tab to: a component's first one is its control. */
+const CONTROL =
+  'button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+
+/** The stage's markup with the values and states of its fields, which markup alone misses. */
+const stageMarkup = (page: Page) =>
+  page.evaluate(() => {
+    const stage = document.querySelector('.harness-stage');
+    const fields = [...(stage?.querySelectorAll('input, select, textarea') ?? [])].map((field) => {
+      const input = field as HTMLInputElement;
+      return `${input.value}|${input.checked}|${input.indeterminate}`;
+    });
+    return `${stage?.innerHTML ?? ''}\n${fields.join('\n')}`;
+  });
 
 interface Activity {
   /** Animation frames requested. */
@@ -371,17 +386,7 @@ for (const piece of pieces) {
           const names = piece.props.map((prop) => prop.name);
           return calls.findLast((call) => names.some((name) => name in call));
         };
-        const markup = () =>
-          page.evaluate(() => {
-            const stage = document.querySelector('.harness-stage');
-            const fields = [...(stage?.querySelectorAll('input, select, textarea') ?? [])].map(
-              (field) => {
-                const input = field as HTMLInputElement;
-                return `${input.value}|${input.checked}|${input.indeterminate}`;
-              },
-            );
-            return `${stage?.innerHTML ?? ''}\n${fields.join('\n')}`;
-          });
+        const markup = () => stageMarkup(page);
         const picture = () => page.locator('.harness-stage').screenshot();
 
         await update(changed);
@@ -470,6 +475,88 @@ for (const piece of pieces) {
           }
         });
       } else {
+        test(`${framework}: a click handler that calls preventDefault stops the component and its form`, async ({
+          page,
+        }) => {
+          await open(page, framework, piece, { idle: 1 });
+          const remount = (host: HostOptions) =>
+            page.evaluate(
+              async ({ id, host }) => {
+                await window.__sb?.mount(id, undefined, undefined, host);
+              },
+              { id: piece.id, host },
+            );
+          const outcome = async (host: HostOptions) => {
+            await remount(host);
+            const before = await stageMarkup(page);
+            const target = page.locator(`.harness-stage :is(${CONTROL})`).first();
+            const pressable = await target.evaluate((element) =>
+              element.matches(
+                'button, input[type="checkbox"], input[type="radio"], [role="button"], [role="switch"], [role="checkbox"], [role="radio"], [role="tab"], [role="option"], [role="menuitem"]',
+              ),
+            );
+            await target.click();
+            await wait(page, 150);
+            return {
+              pressable,
+              events: await page.evaluate(() => window.__sb?.events.length ?? 0),
+              submissions: await page.evaluate(() => window.__sb?.submissions.length ?? 0),
+              changed: (await stageMarkup(page)) !== before,
+            };
+          };
+          const plain = await outcome({ form: true });
+          if (plain.pressable) {
+            expect(
+              plain.events > 0 || plain.submissions > 0 || plain.changed,
+              'a click with no handler does something, so the test below means something',
+            ).toBe(true);
+          }
+          const canceled = await outcome({ form: true, cancelClick: true });
+          expect(canceled, 'after preventDefault in a click handler').toEqual({
+            pressable: plain.pressable,
+            events: 0,
+            submissions: 0,
+            changed: false,
+          });
+        });
+
+        test(`${framework}: puts the page's attributes on its control and its class around it`, async ({
+          page,
+        }) => {
+          await open(page, framework, piece, { idle: 1 });
+          const attributes = {
+            id: 'sb-test-control',
+            title: 'Set by the page',
+            'data-test-user': 'yes',
+            'aria-describedby': 'sb-after',
+          };
+          await page.evaluate(
+            async ({ id, host }) => {
+              await window.__sb?.mount(id, undefined, undefined, host);
+            },
+            { id: piece.id, host: { attributes, className: 'sb-test-user' } },
+          );
+          const found = await page.evaluate(
+            ({ names, control }) => {
+              const stage = document.querySelector('.harness-stage');
+              const element = stage?.querySelector(control);
+              return {
+                attributes: Object.fromEntries(
+                  names.map((name) => [name, element?.getAttribute(name) ?? null]),
+                ),
+                classAround: Boolean(element?.closest('.sb-test-user')),
+                copies: stage?.querySelectorAll('[data-test-user]').length ?? 0,
+              };
+            },
+            { names: Object.keys(attributes), control: CONTROL },
+          );
+          expect(found.attributes, 'attributes on the control').toEqual(attributes);
+          expect(found.classAround, 'the class is on the control or an element around it').toBe(
+            true,
+          );
+          expect(found.copies, 'attributes are moved, not copied').toBe(1);
+        });
+
         test(`${framework}: works with a keyboard`, async ({ page }) => {
           await open(page, framework, piece);
           await page.locator('#sb-before').focus();
@@ -530,11 +617,12 @@ for (const piece of pieces) {
                 }
               }
               if (expectation.event) {
-                const events = await page.evaluate(() => window.__sb?.events ?? []);
-                expect(events, step.name).toContainEqual({
-                  name: expectation.event,
-                  detail: expectation.detail,
-                });
+                // A custom element or an Angular component answers a click one task later.
+                await expect
+                  .poll(() => page.evaluate(() => window.__sb?.events ?? []), {
+                    message: step.name,
+                  })
+                  .toContainEqual({ name: expectation.event, detail: expectation.detail });
               }
             }
           }

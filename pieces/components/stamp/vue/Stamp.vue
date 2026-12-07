@@ -17,9 +17,10 @@ const props = defineProps<{
 }>();
 
 // A class goes on the root, as with any component; every other attribute goes on the button.
+// A click listener is called from press, before the stamp, so its preventDefault can stop it.
 const attrs = useAttrs();
 const buttonAttrs = computed(() => {
-  const { class: _class, ...rest } = attrs;
+  const { class: _class, onClick: _onClick, ...rest } = attrs;
   return rest;
 });
 
@@ -46,8 +47,11 @@ onBeforeUnmount(() => {
   seal = undefined;
 });
 
-function press(): void {
-  if (props.disabled) return;
+function press(event: MouseEvent): void {
+  for (const listener of [attrs.onClick].flat()) {
+    if (typeof listener === 'function') listener(event);
+  }
+  if (event.defaultPrevented || props.disabled) return;
   seal?.press();
   confirmed.value = nextConfirmed(confirmed.value, props.disabled);
 }

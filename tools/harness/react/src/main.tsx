@@ -2,6 +2,7 @@ import { type ComponentType, createElement } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import {
+  cancel,
   eventNames,
   isMarkup,
   listenerProp,
@@ -14,8 +15,11 @@ import { pieces } from './pieces.generated.js';
 void startHarness<ComponentType<Record<string, unknown>>>({
   framework: 'react',
   pieces,
-  mount({ piece, stage, props, children, emit }) {
+  mount({ piece, stage, props, children, host, emit }) {
     const root = createRoot(stage);
+    const extra: Record<string, unknown> = { ...host.attributes };
+    if (host.className) extra.className = host.className;
+    if (host.cancelClick) extra.onClick = cancel;
     let current: Props = { ...props };
     const content = isMarkup(children)
       ? // biome-ignore lint/security/noDangerouslySetInnerHtml: the markup comes from the piece's own piece.json example, not from a visitor.
@@ -36,7 +40,9 @@ void startHarness<ComponentType<Record<string, unknown>>>({
         };
       }
       flushSync(() =>
-        root.render(createElement(piece.component, { ...current, ...listeners }, content)),
+        root.render(
+          createElement(piece.component, { ...extra, ...current, ...listeners }, content),
+        ),
       );
     };
     render();

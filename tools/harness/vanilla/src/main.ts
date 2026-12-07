@@ -1,5 +1,6 @@
 import { attributeName } from '../../../../shared/runtime/element.js';
 import {
+  cancel,
   domEventName,
   eventNames,
   isMarkup,
@@ -22,8 +23,12 @@ function apply(element: HTMLElement, props: Props, previous: Props): void {
 void startHarness<string>({
   framework: 'vanilla',
   pieces,
-  mount({ piece, stage, props, children, emit }) {
+  mount({ piece, stage, props, children, host, emit }) {
     const element = document.createElement(piece.component);
+    for (const [name, value] of Object.entries(host.attributes ?? {})) {
+      element.setAttribute(name, value);
+    }
+    if (host.className) element.className = host.className;
     if (isMarkup(children)) {
       const wrapper = document.createElement('div');
       wrapper.innerHTML = children;
@@ -40,6 +45,9 @@ void startHarness<string>({
     apply(element, props, current);
     current = props;
     stage.append(element);
+    // A page script usually finds an element that is already on the page, so the handler is
+    // added after the element has set itself up.
+    if (host.cancelClick) element.addEventListener('click', cancel);
     return {
       update(next) {
         apply(element, next, current);

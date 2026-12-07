@@ -9,12 +9,26 @@ export interface HarnessPiece<Component> {
   component: Component;
 }
 
+/**
+ * What a page puts on a component besides its props: a class, other attributes, and a click
+ * handler that calls preventDefault. Each adapter applies them the way its framework's users
+ * write them, so the tests can check that every version treats them the same.
+ */
+export interface HostOptions {
+  className?: string;
+  attributes?: Record<string, string>;
+  cancelClick?: boolean;
+  /** Put the component inside a form, whose submissions the harness records. */
+  form?: boolean;
+}
+
 export interface MountRequest<Component> {
   piece: HarnessPiece<Component>;
   stage: HTMLElement;
   props: Props;
   /** Child content: plain text, or HTML that the adapter wraps in one element. */
   children: string;
+  host: HostOptions;
   /** Called with the contract's event name (bindable props report `<prop>Change`). */
   emit(name: string, detail: unknown): void;
 }
@@ -34,7 +48,9 @@ export interface HarnessApi {
   framework: Framework;
   pieces: Array<{ id: string; meta: PieceJson }>;
   events: Array<{ name: string; detail: unknown }>;
-  mount(id: string, props?: Props, children?: string): Promise<void>;
+  /** The entries of each submission of the form that `host.form` adds. */
+  submissions: Array<Array<[string, string]>>;
+  mount(id: string, props?: Props, children?: string, host?: HostOptions): Promise<void>;
   update(props: Props): Promise<void>;
   unmount(): Promise<void>;
 }
@@ -53,6 +69,11 @@ export function isMarkup(children: string): boolean {
 /** Lowercase DOM event name for a contract event name: `pressedChange` becomes `pressedchange`. */
 export function domEventName(name: string): string {
   return name.toLowerCase();
+}
+
+/** The click handler that `host.cancelClick` asks for. */
+export function cancel(event: Event): void {
+  event.preventDefault();
 }
 
 /** `pressedChange` becomes `onPressedChange`, the React and Vue listener prop. */
@@ -166,6 +187,7 @@ export async function startHarness<Component>(adapter: Adapter<Component>): Prom
   const main = document.createElement('main');
   document.body.append(main);
   const events: HarnessApi['events'] = [];
+  const submissions: HarnessApi['submissions'] = [];
   let mounted: Mounted | undefined;
   let stage: HTMLElement | undefined;
   let current: string | undefined;
@@ -202,7 +224,8 @@ export async function startHarness<Component>(adapter: Adapter<Component>): Prom
     framework: adapter.framework,
     pieces: adapter.pieces.map(({ id, meta }) => ({ id, meta })),
     events,
-    async mount(id, props = {}, children) {
+    submissions,
+    async mount(id, props = {}, children, host = {}) {
       await api.unmount();
       const piece = find(id);
       current = id;
@@ -215,7 +238,19 @@ export async function startHarness<Component>(adapter: Adapter<Component>): Prom
       after.textContent = 'After the piece';
       stage = document.createElement('div');
       layout(stage, piece.meta);
-      main.append(before, stage, after);
+      if (host.form) {
+        const form = document.createElement('form');
+        form.addEventListener('submit', (event) => {
+          // Recorded instead of sent, so the page stays put.
+          event.preventDefault();
+          const data = new FormData(form, (event as SubmitEvent).submitter);
+          submissions.push([...data].map(([name, value]) => [name, String(value)]));
+        });
+        form.append(stage);
+        main.append(before, form, after);
+      } else {
+        main.append(before, stage, after);
+      }
       // A piece without a time prop, such as a component with a CSS animation, still gets a
       // fixed frame for screenshots: the harness holds its animations at that time.
       const hold =
@@ -227,6 +262,7 @@ export async function startHarness<Component>(adapter: Adapter<Component>): Prom
         stage,
         props: declared(piece.meta, { ...piece.meta.example?.props, ...props }),
         children: children ?? piece.meta.example?.children ?? '',
+        host,
         emit: (name, detail) => {
           events.push({ name, detail });
           toParent({ type: 'sb:event', name, detail });
@@ -248,9 +284,11 @@ export async function startHarness<Component>(adapter: Adapter<Component>): Prom
       await mounted?.unmount();
       mounted = undefined;
       // Frameworks may leave listeners on the element they mounted into, so it goes too.
+      if (stage?.parentElement instanceof HTMLFormElement) stage.parentElement.remove();
       stage?.remove();
       stage = undefined;
       events.length = 0;
+      submissions.length = 0;
       await settle();
     },
   };
@@ -300,6 +338,7 @@ export async function startHarness<Component>(adapter: Adapter<Component>): Prom
       stage: tile,
       props: { ...piece.meta.example?.props },
       children: piece.meta.example?.children ?? '',
+      host: {},
       emit: () => {},
     });
   }

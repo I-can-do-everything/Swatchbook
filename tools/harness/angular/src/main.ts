@@ -6,7 +6,7 @@ import {
   type Type,
 } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { eventNames, isMarkup, type Props, startHarness } from '../../shared/harness.js';
+import { cancel, eventNames, isMarkup, type Props, startHarness } from '../../shared/harness.js';
 import { pieces } from './pieces.generated.js';
 
 @Component({ selector: 'sb-harness-root', template: '' })
@@ -20,7 +20,7 @@ function start(app: ApplicationRef): void {
   void startHarness<Type<unknown>>({
     framework: 'angular',
     pieces,
-    mount({ piece, stage, props, children, emit }) {
+    mount({ piece, stage, props, children, host, emit }) {
       let content: Node | undefined;
       if (isMarkup(children)) {
         const wrapper = document.createElement('div');
@@ -29,8 +29,17 @@ function start(app: ApplicationRef): void {
       } else if (children) {
         content = document.createTextNode(children);
       }
+      // The element an Angular template would create, with the attributes, class and (click)
+      // listener the template puts on it, all in place before the component starts.
+      const element = document.createElement(`sb-${piece.meta.slug}`);
+      for (const [name, value] of Object.entries(host.attributes ?? {})) {
+        element.setAttribute(name, value);
+      }
+      if (host.className) element.className = host.className;
+      if (host.cancelClick) element.addEventListener('click', cancel);
       const ref = createComponent(piece.component, {
         environmentInjector: app.injector,
+        hostElement: element,
         projectableNodes: content ? [[content]] : [],
       });
       // On mount only the given props are set, so the others keep the component's defaults.
