@@ -572,6 +572,88 @@
           "target": "components/swatchbook/materials/ink-glsl.ts"
         }
       ]
+    },
+    {
+      "name": "through-line",
+      "type": "registry:component",
+      "title": "Through line",
+      "description": "One pen line runs down the page beside your sections, crossing between them and drawing itself in as you read.",
+      "dependencies": [],
+      "categories": [
+        "motion",
+        "line"
+      ],
+      "meta": {
+        "swatchbook": "motion/through-line",
+        "version": "0.0.0"
+      },
+      "files": [
+        {
+          "path": "swatchbook/ThroughLine.tsx",
+          "type": "registry:component",
+          "target": "components/swatchbook/ThroughLine.tsx"
+        },
+        {
+          "path": "swatchbook/core/through-line.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/core/through-line.ts"
+        },
+        {
+          "path": "swatchbook/core/through-line.css",
+          "type": "registry:lib",
+          "target": "components/swatchbook/core/through-line.css"
+        },
+        {
+          "path": "swatchbook/runtime/options.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/options.ts"
+        },
+        {
+          "path": "swatchbook/materials/line.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/materials/line.ts"
+        },
+        {
+          "path": "swatchbook/runtime/random.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/random.ts"
+        },
+        {
+          "path": "swatchbook/runtime/animation.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/animation.ts"
+        },
+        {
+          "path": "swatchbook/runtime/visibility.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/visibility.ts"
+        },
+        {
+          "path": "swatchbook/runtime/media.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/media.ts"
+        },
+        {
+          "path": "swatchbook/runtime/resize.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/resize.ts"
+        },
+        {
+          "path": "swatchbook/runtime/scroll.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/scroll.ts"
+        },
+        {
+          "path": "swatchbook/runtime/ticker.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/ticker.ts"
+        },
+        {
+          "path": "swatchbook/runtime/env.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/env.ts"
+        }
+      ]
     }
   ]
 }

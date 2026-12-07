@@ -1,0 +1,64 @@
+{
+	"name": "through-line-svelte",
+	"title": "Through line (svelte)",
+	"description": "One pen line runs down the page beside your sections, crossing between them and drawing itself in as you read.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "<script lang=\"ts\">\nimport type { HTMLAttributes } from 'svelte/elements';\nimport type { PieceInstance } from '../../../../shared/runtime/options';\nimport { mount, type ThroughLineOptions, type ThroughLineSide } from '../core/through-line';\nimport '../core/through-line.css';\n\ninterface Props extends HTMLAttributes<HTMLDivElement> {\n  progress?: number;\n  side?: ThroughLineSide;\n}\n\nlet { progress, side, class: className, children, ...rest }: Props = $props();\n\nlet root: HTMLDivElement;\nlet piece: PieceInstance<ThroughLineOptions> | undefined;\n\n$effect(() => {\n  const instance = mount(root);\n  piece = instance;\n  return () => {\n    instance.destroy();\n    piece = undefined;\n  };\n});\n\n// Declared after the mount effect, so it runs second and the first frame has these values.\n$effect(() => {\n  piece?.update({ progress, side });\n});\n</script>\n\n<div {...rest} bind:this={root} class={['sb-through-line', className]}>\n  {@render children?.()}\n</div>\n",
+			"path": "ThroughLine.svelte",
+			"_imports_": [
+				{
+					"import": "../../../../shared/runtime/options",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/options.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/through-line",
+					"item": "through-line-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/through-line.css"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/through-line.css",
+					"item": "through-line-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/through-line.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"runtime",
+		"through-line-core"
+	],
+	"dependencies": [
+		{
+			"ecosystem": "js",
+			"name": "svelte",
+			"version": "^5.0.0"
+		}
+	],
+	"devDependencies": [],
+	"categories": [
+		"motion",
+		"line",
+		"svelte"
+	]
+}

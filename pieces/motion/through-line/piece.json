@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../schema/piece.schema.json",
+  "name": "Through line",
+  "slug": "through-line",
+  "category": "motion",
+  "material": "line",
+  "description": "One pen line runs down the page beside your sections, crossing between them and drawing itself in as you read.",
+  "added": "1.0.0",
+  "animated": false,
+  "template": "scroll",
+  "stage": "page",
+  "props": [
+    {
+      "name": "progress",
+      "type": "number",
+      "optional": true,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "description": "Holds the drawing at this point of the scroll, from 0 as the piece enters at the bottom of the viewport to 1 as it leaves at the top. Left unset, the line follows the page."
+    },
+    {
+      "name": "side",
+      "type": "enum",
+      "options": ["start", "end"],
+      "default": "end",
+      "description": "The side the pen goes down on, beside the first section: start is the side lines of text begin on, end the side they finish on. Later sections alternate."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "Your sections, one child element each, in a single column. The line runs in a lane on each side and crosses in the gap between sections; set the lane with --sb-through-line-lane, the gap with --sb-through-line-gap and the pen width with --sb-through-line-weight."
+    }
+  ],
+  "cssVars": [
+    {
+      "name": "--sb-through-line-ink",
+      "light": "#b23f2e",
+      "dark": "#e28d79",
+      "description": "The color of the line, its starting dot and its closing bar: a red pencil on the page."
+    }
+  ],
+  "example": {
+    "props": {},
+    "children": "<div style=\"max-inline-size: 38rem; margin-inline: auto\"><section><h2>Walking the old canal</h2><p>The canal was dug in the 1790s to carry coal to the mills, and the path beside it was made for the horses that pulled the boats. Nothing is carried on it now, but the path is still there, level and quiet, and it is the easiest long walk in the county.</p></section><section><h3>The towpath</h3><p>The path keeps to one bank for most of its length. Where it changes sides it crosses on a small hump-backed bridge, built so a horse could walk over without being untied from its boat.</p><p>Look for the grooves worn into the stone on the bridge corners. Each one was cut by a towing rope rubbing in the same place for a hundred years.</p></section><section><blockquote><p>A canal is a road that climbs hills by standing still.</p></blockquote><p>The water never runs downhill on a canal. Instead the canal is made of level pounds, and the boats climb from one pound to the next through locks.</p></section><section><h3>Working a lock</h3><ol><li>Close the gates behind the boat.</li><li>Open the paddles on the upper gates and let the chamber fill.</li><li>When the levels match, push the upper gates open and go on.</li></ol></section><section><h3>Where it ends</h3><p>The path ends at the basin, where the boats were unloaded. The warehouses are flats now, and the crane that lifted the coal stands at the water’s edge with nothing to lift.</p></section></div>"
+  },
+  "screenshot": {
+    "props": {
+      "progress": 0.3
+    }
+  },
+  "accessibility": {
+    "role": "decorative",
+    "notes": "The line is drawn behind the content and hidden from assistive technology, takes no pointer events and is laid out around the type, never across it, so the sections read, select and focus as they would without it. Under reduced motion the whole line is shown, from the dot to the bar, and nothing moves."
+  },
+  "performance": {
+    "notes": "A CSS scroll-driven animation where the browser has them, which runs off the main thread; elsewhere a passive scroll listener, attached only while the piece is on screen, moves the same animation at most once a frame. The line is laid out from the boxes of the type when the piece changes size, its content changes, the window changes height or a font arrives: all boxes are read in one pass on an animation frame and the line written after, so it costs one layout. With the CPU slowed four times and the page scrolled a little every frame, frames kept to the 60 Hz interval on both paths at 1440 and 390 wide, and the line was laid out again within two frames of a resize.",
+    "coreBytes": 5404,
+    "frameMs": 16.7
+  }
+}

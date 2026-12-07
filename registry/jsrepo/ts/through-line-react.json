@@ -1,0 +1,64 @@
+{
+	"name": "through-line-react",
+	"title": "Through line (react)",
+	"description": "One pen line runs down the page beside your sections, crossing between them and drawing itself in as you read.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "'use client';\n\nimport { type HTMLAttributes, useEffect, useRef } from 'react';\nimport type { PieceInstance } from '../../../../shared/runtime/options';\nimport { mount, type ThroughLineOptions } from '../core/through-line';\nimport '../core/through-line.css';\n\nexport interface ThroughLineProps\n  extends Partial<ThroughLineOptions>,\n    Omit<HTMLAttributes<HTMLDivElement>, keyof ThroughLineOptions> {}\n\nexport function ThroughLine({ progress, side, className, children, ...rest }: ThroughLineProps) {\n  const root = useRef<HTMLDivElement>(null);\n  const piece = useRef<PieceInstance<ThroughLineOptions> | null>(null);\n\n  useEffect(() => {\n    if (!root.current) return;\n    const instance = mount(root.current);\n    piece.current = instance;\n    return () => {\n      instance.destroy();\n      piece.current = null;\n    };\n  }, []);\n\n  // Runs after the mount effect in the same commit, so the first frame already has these values.\n  useEffect(() => {\n    piece.current?.update({ progress, side });\n  }, [progress, side]);\n\n  return (\n    <div\n      {...rest}\n      ref={root}\n      className={className ? `sb-through-line ${className}` : 'sb-through-line'}\n    >\n      {children}\n    </div>\n  );\n}\n",
+			"path": "ThroughLine.tsx",
+			"_imports_": [
+				{
+					"import": "../../../../shared/runtime/options",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/options.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/through-line",
+					"item": "through-line-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/through-line.css"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/through-line.css",
+					"item": "through-line-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/through-line.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"runtime",
+		"through-line-core"
+	],
+	"dependencies": [
+		{
+			"ecosystem": "js",
+			"name": "react",
+			"version": "^19.0.0"
+		}
+	],
+	"devDependencies": [],
+	"categories": [
+		"motion",
+		"line",
+		"react"
+	]
+}

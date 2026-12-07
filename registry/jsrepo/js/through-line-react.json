@@ -1,0 +1,54 @@
+{
+	"name": "through-line-react",
+	"title": "Through line (react)",
+	"description": "One pen line runs down the page beside your sections, crossing between them and drawing itself in as you read.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "'use client';\n\nimport { useEffect, useRef } from 'react';\nimport { mount } from '../core/through-line.js';\nimport '../core/through-line.css';\n\nexport function ThroughLine({ progress, side, className, children, ...rest }) {\n  const root = useRef(null);\n  const piece = useRef(null);\n\n  useEffect(() => {\n    if (!root.current) return;\n    const instance = mount(root.current);\n    piece.current = instance;\n    return () => {\n      instance.destroy();\n      piece.current = null;\n    };\n  }, []);\n\n  // Runs after the mount effect in the same commit, so the first frame already has these values.\n  useEffect(() => {\n    piece.current?.update({ progress, side });\n  }, [progress, side]);\n\n  return (\n    <div\n      {...rest}\n      ref={root}\n      className={className ? `sb-through-line ${className}` : 'sb-through-line'}\n    >\n      {children}\n    </div>\n  );\n}\n",
+			"path": "ThroughLine.jsx",
+			"_imports_": [
+				{
+					"import": "../core/through-line.js",
+					"item": "through-line-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/through-line.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/through-line.css",
+					"item": "through-line-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/through-line.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"through-line-core"
+	],
+	"dependencies": [
+		{
+			"ecosystem": "js",
+			"name": "react",
+			"version": "^19.0.0"
+		}
+	],
+	"devDependencies": [],
+	"categories": [
+		"motion",
+		"line",
+		"react"
+	]
+}

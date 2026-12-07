@@ -231,6 +231,46 @@
       },
       "coreBytes": 8586,
       "file": "pieces/ink-bleed.json"
+    },
+    {
+      "id": "motion/through-line",
+      "slug": "through-line",
+      "name": "Through line",
+      "category": "motion",
+      "material": "line",
+      "description": "One pen line runs down the page beside your sections, crossing between them and drawing itself in as you read.",
+      "added": "1.0.0",
+      "animated": false,
+      "template": "scroll",
+      "role": "decorative",
+      "peerDependencies": {},
+      "screenshots": {
+        "light": "pieces/motion/through-line/screenshot-light.webp",
+        "dark": "pieces/motion/through-line/screenshot-dark.webp"
+      },
+      "frameworks": {
+        "react": [
+          "ts",
+          "js"
+        ],
+        "vue": [
+          "ts",
+          "js"
+        ],
+        "svelte": [
+          "ts",
+          "js"
+        ],
+        "angular": [
+          "ts"
+        ],
+        "vanilla": [
+          "ts",
+          "js"
+        ]
+      },
+      "coreBytes": 5404,
+      "file": "pieces/through-line.json"
     }
   ]
 }

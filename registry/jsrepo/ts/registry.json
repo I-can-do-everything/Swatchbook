@@ -1406,6 +1406,211 @@
 				"ink",
 				"vanilla"
 			]
+		},
+		{
+			"name": "through-line-core",
+			"title": "Through line core",
+			"description": "The framework-free core of Through line, used by every framework version.",
+			"type": "swatchbook",
+			"add": "when-needed",
+			"registryDependencies": [
+				"materials",
+				"runtime"
+			],
+			"dependencies": [],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "core/through-line.css",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "core/through-line.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			]
+		},
+		{
+			"name": "through-line-react",
+			"title": "Through line (react)",
+			"description": "One pen line runs down the page beside your sections, crossing between them and drawing itself in as you read.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"runtime",
+				"through-line-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "react",
+					"version": "^19.0.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "ThroughLine.tsx",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"motion",
+				"line",
+				"react"
+			]
+		},
+		{
+			"name": "through-line-vue",
+			"title": "Through line (vue)",
+			"description": "One pen line runs down the page beside your sections, crossing between them and drawing itself in as you read.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"runtime",
+				"through-line-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "vue",
+					"version": "^3.5.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "ThroughLine.vue",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"motion",
+				"line",
+				"vue"
+			]
+		},
+		{
+			"name": "through-line-svelte",
+			"title": "Through line (svelte)",
+			"description": "One pen line runs down the page beside your sections, crossing between them and drawing itself in as you read.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"runtime",
+				"through-line-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "svelte",
+					"version": "^5.0.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "ThroughLine.svelte",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"motion",
+				"line",
+				"svelte"
+			]
+		},
+		{
+			"name": "through-line-angular",
+			"title": "Through line (angular)",
+			"description": "One pen line runs down the page beside your sections, crossing between them and drawing itself in as you read.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"runtime",
+				"through-line-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "@angular/core",
+					"version": "^22.0.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "through-line.component.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"motion",
+				"line",
+				"angular"
+			]
+		},
+		{
+			"name": "through-line-vanilla",
+			"title": "Through line (vanilla)",
+			"description": "One pen line runs down the page beside your sections, crossing between them and drawing itself in as you read.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"runtime",
+				"through-line-core"
+			],
+			"dependencies": [],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "through-line.element.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "example",
+					"path": "usage.html",
+					"registryDependencies": [
+						"through-line-core"
+					],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"motion",
+				"line",
+				"vanilla"
+			]
 		}
 	]
 }

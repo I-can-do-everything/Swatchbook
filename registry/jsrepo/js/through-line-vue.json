@@ -1,0 +1,54 @@
+{
+	"name": "through-line-vue",
+	"title": "Through line (vue)",
+	"description": "One pen line runs down the page beside your sections, crossing between them and drawing itself in as you read.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "<script setup>\nimport { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';\nimport { mount } from '../core/through-line.js';\nimport '../core/through-line.css';\n\nconst props = defineProps({\n  progress: Number,\n  side: String,\n});\n\nconst root = useTemplateRef('root');\nlet piece;\n\nonMounted(() => {\n  if (root.value) piece = mount(root.value, { ...props });\n});\n\nwatch(\n  () => ({ ...props }),\n  (options) => piece?.update(options),\n);\n\nonBeforeUnmount(() => {\n  piece?.destroy();\n  piece = undefined;\n});\n</script>\n\n<template>\n  <div ref=\"root\" class=\"sb-through-line\"><slot /></div>\n</template>\n",
+			"path": "ThroughLine.vue",
+			"_imports_": [
+				{
+					"import": "../core/through-line.js",
+					"item": "through-line-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/through-line.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/through-line.css",
+					"item": "through-line-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/through-line.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"through-line-core"
+	],
+	"dependencies": [
+		{
+			"ecosystem": "js",
+			"name": "vue",
+			"version": "^3.5.0"
+		}
+	],
+	"devDependencies": [],
+	"categories": [
+		"motion",
+		"line",
+		"vue"
+	]
+}

@@ -1,0 +1,89 @@
+{
+	"name": "through-line-vanilla",
+	"title": "Through line (vanilla)",
+	"description": "One pen line runs down the page beside your sections, crossing between them and drawing itself in as you read.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "import {\n  type AttributeType,\n  observedAttributes,\n  parseAttribute,\n  propName,\n} from '../../../../shared/runtime/element';\nimport { defineElement, ElementBase } from '../../../../shared/runtime/env';\nimport type { OptionsInput, PieceInstance } from '../../../../shared/runtime/options';\nimport { mount, type ThroughLineOptions, type ThroughLineSide } from '../core/through-line';\n\nconst types = {\n  progress: 'number',\n  side: 'string',\n} satisfies Record<keyof ThroughLineOptions, AttributeType>;\n\ntype Key = keyof ThroughLineOptions;\n\n/** `<sb-through-line>`: the plain HTML version. Set options as attributes or as properties. */\nexport class ThroughLineElement extends ElementBase {\n  static readonly observedAttributes = observedAttributes(types);\n\n  #options: OptionsInput<ThroughLineOptions> = {};\n  #piece: PieceInstance<ThroughLineOptions> | undefined;\n\n  connectedCallback(): void {\n    // A property set before the element was defined hides the setter; move it through the setter.\n    for (const key of Object.keys(types) as Key[]) {\n      if (!Object.hasOwn(this, key)) continue;\n      const value = this[key];\n      Reflect.deleteProperty(this, key);\n      this.#set(key, value);\n    }\n    this.#piece ??= mount(this, this.#options);\n  }\n\n  disconnectedCallback(): void {\n    this.#piece?.destroy();\n    this.#piece = undefined;\n  }\n\n  attributeChangedCallback(name: string, _previous: string | null, value: string | null): void {\n    const key = propName(name) as Key;\n    this.#set(key, parseAttribute(types[key], value));\n  }\n\n  #set(key: Key, value: unknown): void {\n    this.#options = { ...this.#options, [key]: value };\n    this.#piece?.update(this.#options);\n  }\n\n  get progress(): number | undefined {\n    return this.#options.progress;\n  }\n  set progress(value: number | undefined) {\n    this.#set('progress', value);\n  }\n\n  get side(): ThroughLineSide | undefined {\n    return this.#options.side;\n  }\n  set side(value: ThroughLineSide | undefined) {\n    this.#set('side', value);\n  }\n}\n\ndefineElement('sb-through-line', ThroughLineElement);\n\ndeclare global {\n  interface HTMLElementTagNameMap {\n    'sb-through-line': ThroughLineElement;\n  }\n}\n",
+			"path": "through-line.element.ts",
+			"_imports_": [
+				{
+					"import": "../../../../shared/runtime/element",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/element.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/env",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/env.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/options",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/options.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/through-line",
+					"item": "through-line-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/through-line.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		},
+		{
+			"type": "swatchbook",
+			"role": "example",
+			"content": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>Through line</title>\n    <link rel=\"stylesheet\" href=\"../core/through-line.css\" />\n    <script type=\"module\" src=\"./through-line.element.js\"></script>\n    <style>\n      html {\n        color-scheme: light dark;\n      }\n      body {\n        margin: 0;\n        font-family: system-ui, sans-serif;\n        line-height: 1.5;\n      }\n      sb-through-line {\n        max-inline-size: 48rem;\n        margin-inline: auto;\n      }\n    </style>\n  </head>\n  <body>\n    <sb-through-line>\n      <section>\n        <h2>First section</h2>\n        <p>Each child of the piece is a section. The line runs down beside it.</p>\n      </section>\n      <section>\n        <h2>Second section</h2>\n        <p>Between sections the line crosses to the other side, in the gap.</p>\n      </section>\n    </sb-through-line>\n  </body>\n</html>\n",
+			"path": "usage.html",
+			"_imports_": [
+				{
+					"import": "../core/through-line.css",
+					"item": "through-line-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/through-line.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [
+				"through-line-core"
+			],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"runtime",
+		"through-line-core"
+	],
+	"dependencies": [],
+	"devDependencies": [],
+	"categories": [
+		"motion",
+		"line",
+		"vanilla"
+	]
+}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Through line</title>
+    <link rel="stylesheet" href="../core/through-line.css" />
+    <script type="module" src="./through-line.element.js"></script>
+    <style>
+      html {
+        color-scheme: light dark;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+      }
+      sb-through-line {
+        max-inline-size: 48rem;
+        margin-inline: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <sb-through-line>
+      <section>
+        <h2>First section</h2>
+        <p>Each child of the piece is a section. The line runs down beside it.</p>
+      </section>
+      <section>
+        <h2>Second section</h2>
+        <p>Between sections the line crosses to the other side, in the gap.</p>
+      </section>
+    </sb-through-line>
+  </body>
+</html>

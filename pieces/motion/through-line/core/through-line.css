@@ -1,0 +1,102 @@
+@layer swatchbook {
+  /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */
+  :root {
+    --sb-through-line-ink: light-dark(#b23f2e, #e28d79);
+    --sb-through-line-weight: 2px;
+    --sb-through-line-lane: clamp(1.5rem, 6vw, 5rem);
+    --sb-through-line-gap: clamp(2.5rem, 7vw, 5rem);
+  }
+
+  /*
+   * The sections stack in one column with a gap the line crosses in, and a lane on each side
+   * that the line runs down. The line itself is drawn behind them, so it can never cover text.
+   */
+  .sb-through-line,
+  .sb-through-line [data-sb-through-line-column] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: var(--sb-through-line-gap);
+  }
+
+  .sb-through-line {
+    position: relative;
+    isolation: isolate;
+    /* The end leaves room below the last line for the pen's closing stroke. */
+    padding-block: calc(var(--sb-through-line-gap) / 2) calc(var(--sb-through-line-gap) / 2 + 2rem);
+    padding-inline: var(--sb-through-line-lane);
+    /* The piece's way through the viewport, which the drawing follows. */
+    view-timeline: --sb-through-line-view block;
+  }
+
+  .sb-through-line__art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .sb-through-line__path,
+  .sb-through-line__end {
+    fill: none;
+    stroke: var(--sb-through-line-ink);
+    stroke-width: var(--sb-through-line-stroke, var(--sb-through-line-weight));
+    stroke-linecap: butt;
+  }
+
+  .sb-through-line__start {
+    fill: var(--sb-through-line-ink);
+  }
+
+  /*
+   * The duration is nominal: the view timeline, or the script where there is none, maps scroll
+   * progress onto it. The script writes the pace, which keeps the pen beside the reader, as an
+   * easing; before it has measured the page the drawing simply follows the scroll.
+   */
+  .sb-through-line__path {
+    stroke-dasharray: 1 2;
+    animation: sb-through-line-draw 1s both;
+    animation-timing-function: var(--sb-through-line-pace, linear);
+  }
+
+  /* The bar at the end appears when the line reaches it. */
+  .sb-through-line__end {
+    animation: sb-through-line-finish 1s both;
+    animation-timing-function: var(--sb-through-line-finish, steps(1, jump-end));
+  }
+
+  @supports (animation-timeline: view()) {
+    .sb-through-line:not([data-sb-scroll]) :is(.sb-through-line__path, .sb-through-line__end) {
+      animation-timeline: --sb-through-line-view;
+    }
+  }
+
+  /* The still state is the whole drawing, from the dot to the bar. */
+  @media (prefers-reduced-motion: reduce) {
+    .sb-through-line__path,
+    .sb-through-line__end {
+      animation: none;
+    }
+  }
+
+  @keyframes sb-through-line-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes sb-through-line-finish {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
