@@ -1,14 +1,14 @@
 {
 	"name": "clay-field-vue",
 	"title": "Clay field (vue)",
-	"description": "Soft clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
+	"description": "Hand-pressed clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
 	"type": "swatchbook",
 	"add": "when-added",
 	"files": [
 		{
 			"type": "swatchbook",
 			"role": "file",
-			"content": "<script setup lang=\"ts\">\nimport { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';\nimport type { PieceInstance } from '../../../../shared/runtime/options';\nimport { type ClayFieldOptions, mount } from '../core/clay-field';\nimport '../core/clay-field.css';\n\nconst props = defineProps<{\n  seed?: number;\n  time?: number;\n  paused?: boolean;\n  speed?: number;\n  intensity?: number;\n}>();\n\nconst root = useTemplateRef<HTMLDivElement>('root');\nlet piece: PieceInstance<ClayFieldOptions> | undefined;\n\nonMounted(() => {\n  if (root.value) piece = mount(root.value, { ...props });\n});\n\nwatch(\n  () => ({ ...props }),\n  (options) => piece?.update(options),\n);\n\nonBeforeUnmount(() => {\n  piece?.destroy();\n  piece = undefined;\n});\n</script>\n\n<template>\n  <div ref=\"root\" class=\"sb-clay-field\"><slot /></div>\n</template>\n",
+			"content": "<script setup lang=\"ts\">\nimport { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';\nimport type { PieceInstance } from '../../../../shared/runtime/options';\nimport { type ClayFieldOptions, mount } from '../core/clay-field';\nimport '../core/clay-field.css';\n\nconst props = defineProps<{\n  seed?: number;\n  time?: number;\n  paused?: boolean;\n  speed?: number;\n  intensity?: number;\n  nudgeEvery?: number;\n}>();\n\nconst root = useTemplateRef<HTMLDivElement>('root');\nlet piece: PieceInstance<ClayFieldOptions> | undefined;\n\nonMounted(() => {\n  if (root.value) piece = mount(root.value, { ...props });\n});\n\nwatch(\n  () => ({ ...props }),\n  (options) => piece?.update(options),\n);\n\nonBeforeUnmount(() => {\n  piece?.destroy();\n  piece = undefined;\n});\n</script>\n\n<template>\n  <div ref=\"root\" class=\"sb-clay-field\"><slot /></div>\n</template>\n",
 			"path": "ClayField.vue",
 			"_imports_": [
 				{

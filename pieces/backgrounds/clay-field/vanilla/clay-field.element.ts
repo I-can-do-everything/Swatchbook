@@ -14,6 +14,7 @@ const types = {
   paused: 'boolean',
   speed: 'number',
   intensity: 'number',
+  nudgeEvery: 'number',
 } satisfies Record<keyof ClayFieldOptions, AttributeType>;
 
 type Key = keyof ClayFieldOptions;
@@ -84,6 +85,13 @@ export class ClayFieldElement extends ElementBase {
   }
   set intensity(value: number | undefined) {
     this.#set('intensity', value);
+  }
+
+  get nudgeEvery(): number | undefined {
+    return this.#options.nudgeEvery;
+  }
+  set nudgeEvery(value: number | undefined) {
+    this.#set('nudgeEvery', value);
   }
 }
 

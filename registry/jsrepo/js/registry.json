@@ -410,7 +410,7 @@
 		{
 			"name": "clay-field-react",
 			"title": "Clay field (react)",
-			"description": "Soft clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
+			"description": "Hand-pressed clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
 			"type": "swatchbook",
 			"add": "when-added",
 			"registryDependencies": [
@@ -443,7 +443,7 @@
 		{
 			"name": "clay-field-vue",
 			"title": "Clay field (vue)",
-			"description": "Soft clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
+			"description": "Hand-pressed clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
 			"type": "swatchbook",
 			"add": "when-added",
 			"registryDependencies": [
@@ -476,7 +476,7 @@
 		{
 			"name": "clay-field-svelte",
 			"title": "Clay field (svelte)",
-			"description": "Soft clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
+			"description": "Hand-pressed clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
 			"type": "swatchbook",
 			"add": "when-added",
 			"registryDependencies": [
@@ -509,7 +509,7 @@
 		{
 			"name": "clay-field-vanilla",
 			"title": "Clay field (vanilla)",
-			"description": "Soft clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
+			"description": "Hand-pressed clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
 			"type": "swatchbook",
 			"add": "when-added",
 			"registryDependencies": [

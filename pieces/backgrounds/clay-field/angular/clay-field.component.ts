@@ -29,6 +29,7 @@ export class ClayFieldComponent {
   readonly paused = input(false, { transform: booleanAttribute });
   readonly speed = input<number>();
   readonly intensity = input<number>();
+  readonly nudgeEvery = input<number>();
 
   private readonly options = computed(() => ({
     seed: this.seed(),
@@ -36,6 +37,7 @@ export class ClayFieldComponent {
     paused: this.paused(),
     speed: this.speed(),
     intensity: this.intensity(),
+    nudgeEvery: this.nudgeEvery(),
   }));
 
   constructor() {

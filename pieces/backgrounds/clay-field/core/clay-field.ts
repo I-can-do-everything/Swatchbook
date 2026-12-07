@@ -1,4 +1,4 @@
-import { createGlSurface } from '../../../../shared/gl/surface';
+import { createGlSurface, type GlProgram } from '../../../../shared/gl/surface';
 import { type Rgba, readColors } from '../../../../shared/runtime/color';
 import { createLoop, type Frame } from '../../../../shared/runtime/loop';
 import {
@@ -11,6 +11,7 @@ import { trackPointer } from '../../../../shared/runtime/pointer';
 import { observeSize } from '../../../../shared/runtime/resize';
 import { onThemeChange } from '../../../../shared/runtime/theme';
 import {
+  type Body,
   createField,
   type Field,
   fieldScale,
@@ -20,7 +21,7 @@ import {
   STEP,
   stepField,
 } from './physics';
-import { FRAGMENT, MAX_FORMS } from './shader';
+import { FRAGMENT, MAX_FORMS, MAX_TILES } from './shader';
 
 export interface ClayFieldOptions {
   /** Seed for every random choice: the same seed always draws the same picture. */
@@ -29,7 +30,13 @@ export interface ClayFieldOptions {
   time: number | undefined;
   paused: boolean;
   speed: number;
+  /** How hard the pointer pushes the forms: the size of the hand that moves them. */
   intensity: number;
+  /**
+   * Seconds between idle nudges, counted from the last touch: one form is pushed gently toward
+   * the middle, so a field nobody touches still shows how it moves. 0 leaves it still.
+   */
+  nudgeEvery: number;
 }
 
 export const defaults: ClayFieldOptions = {
@@ -38,6 +45,7 @@ export const defaults: ClayFieldOptions = {
   paused: false,
   speed: 1,
   intensity: 0.6,
+  nudgeEvery: 0,
 };
 
 const COLORS = [
@@ -59,15 +67,22 @@ export function mount(
   let options = withDefaults(defaults, input);
   const releaseRoot = claimRoot(element, 'sb-clay-field');
   const pointer = trackPointer(element);
-  let colors: Rgba[] = readColors(element, COLORS);
   let width = Math.max(1, element.clientWidth);
   let height = Math.max(1, element.clientHeight);
   let field: Field = createField(options.seed, width, height);
+  let formSize = fieldScale(width, height).size;
   // Whether the field holds the state of a fixed time, or has been touched since it was laid out.
   let replayed: number | undefined = 0;
   let carry = 0;
   let previous: Pusher | null = null;
   let drawn = false;
+  // Where the pusher is at each step of a frame, reused rather than made anew every step.
+  const stepFrom: Pusher = { x: 0, y: 0, radius: 0 };
+  const stepTo: Pusher = { x: 0, y: 0, radius: 0 };
+  const hands: [Pusher, Pusher] = [
+    { x: 0, y: 0, radius: 0 },
+    { x: 0, y: 0, radius: 0 },
+  ];
 
   const surface = createGlSurface(element, {
     onRestore: () => {
@@ -76,11 +91,60 @@ export function mount(
     },
     onResize: () => loop.invalidate(),
   });
-  const program = surface?.program(FRAGMENT);
+  // Built at the first frame, so a field mounted off screen does not build its shader yet.
+  let program: GlProgram | undefined;
+  // Every uniform has its own array, filled in place each frame.
   const a = new Float32Array(MAX_FORMS * 4);
   const b = new Float32Array(MAX_FORMS * 4);
   const c = new Float32Array(MAX_FORMS * 4);
-  const d = new Float32Array(MAX_FORMS);
+  const tiles: number[] = new Array(MAX_TILES).fill(0);
+  const grid = new Float32Array(2);
+  const size = new Float32Array(2);
+  const ground = new Float32Array(3);
+  const shadow = new Float32Array(4);
+  const clay = new Float32Array(12);
+
+  function readTheme(): void {
+    const [rest = [0.9, 0.88, 0.85, 1], dark = [0, 0, 0, 0.4], ...clays]: Rgba[] = readColors(
+      element,
+      COLORS,
+    );
+    ground.set(rest.slice(0, 3));
+    shadow.set(dark);
+    for (const [index, color] of clays.slice(0, 4).entries())
+      clay.set(color.slice(0, 3), index * 3);
+  }
+  readTheme();
+
+  /** Cuts the surface into at most MAX_TILES tiles, about square. */
+  function cutTiles(): void {
+    const columns = Math.min(
+      MAX_TILES,
+      Math.max(1, Math.round(Math.sqrt((MAX_TILES * width) / height))),
+    );
+    grid[0] = columns;
+    grid[1] = Math.max(1, Math.floor(MAX_TILES / columns));
+    size[0] = width;
+    size[1] = height;
+  }
+  cutTiles();
+
+  /** Sets the bit of form `index` in every tile its outline or shadow can reach. */
+  function bin(body: Body, index: number, y: number): void {
+    const columns = grid[0] as number;
+    const rows = grid[1] as number;
+    const reach = (body.half + body.radius) * 1.3 + body.radius * 1.3 + body.lift * 9.5 + 9;
+    const left = Math.max(0, Math.floor(((body.x - reach) / width) * columns));
+    const right = Math.min(columns - 1, Math.floor(((body.x + reach) / width) * columns));
+    const bottom = Math.max(0, Math.floor(((y - reach) / height) * rows));
+    const top = Math.min(rows - 1, Math.floor(((y + reach) / height) * rows));
+    for (let row = bottom; row <= top; row++) {
+      for (let column = left; column <= right; column++) {
+        const tile = row * columns + column;
+        tiles[tile] = (tiles[tile] as number) | (1 << index);
+      }
+    }
+  }
 
   /** Lays the forms out again and runs them forward to `time`, for still and fixed frames. */
   function replay(time: number): void {
@@ -89,7 +153,7 @@ export function mount(
       replayed = 0;
     }
     const steps = Math.round(Math.min(time, MAX_REPLAY) / STEP) - Math.round(replayed / STEP);
-    for (let step = 0; step < steps; step++) stepField(field, null, null, options.intensity);
+    for (let step = 0; step < steps; step++) stepField(field, null, null, options.nudgeEvery);
     replayed = time;
   }
 
@@ -97,8 +161,12 @@ export function mount(
   function pusher(): Pusher | null {
     const state = pointer.read();
     if (!state.inside) return null;
-    const { size } = fieldScale(width, height);
-    return { x: state.x, y: state.y, radius: size * (0.05 + 0.08 * options.intensity) };
+    // Two pushers take turns, so this frame's does not overwrite the last frame's.
+    const hand = previous === hands[0] ? hands[1] : hands[0];
+    hand.x = state.x;
+    hand.y = state.y;
+    hand.radius = formSize * (0.05 + 0.08 * options.intensity);
+    return hand;
   }
 
   function draw(frame: Frame): void {
@@ -113,51 +181,59 @@ export function mount(
       const steps = Math.floor(carry / STEP);
       carry -= steps * STEP;
       for (let step = 0; step < steps; step++) {
+        if (!previous || !next) {
+          stepField(field, null, null, options.nudgeEvery);
+          continue;
+        }
         // The pusher moves in a straight line across the steps of this frame.
-        const at = (from: Pusher | null, share: number): Pusher | null =>
-          from && next
-            ? {
-                x: from.x + (next.x - from.x) * share,
-                y: from.y + (next.y - from.y) * share,
-                radius: next.radius,
-              }
-            : null;
-        stepField(
-          field,
-          at(previous, step / steps),
-          at(previous, (step + 1) / steps),
-          options.intensity,
-        );
+        const from = step / steps;
+        const to = (step + 1) / steps;
+        stepFrom.x = previous.x + (next.x - previous.x) * from;
+        stepFrom.y = previous.y + (next.y - previous.y) * from;
+        stepTo.x = previous.x + (next.x - previous.x) * to;
+        stepTo.y = previous.y + (next.y - previous.y) * to;
+        stepFrom.radius = stepTo.radius = next.radius;
+        stepField(field, stepFrom, stepTo, options.nudgeEvery);
       }
       previous = next;
       // A table at rest looks the same as the last frame, so there is nothing to draw.
       if (drawn && steps === 0) return;
       if (drawn && !moving(field) && !next) return;
     }
-    if (!surface || !program) return;
-    const forms = field.bodies.slice(0, MAX_FORMS);
-    forms.forEach((body, index) => {
+    if (!surface) return;
+    program ??= surface.program(FRAGMENT);
+    const count = Math.min(field.bodies.length, MAX_FORMS);
+    tiles.fill(0);
+    for (let index = 0; index < count; index++) {
+      const body = field.bodies[index] as Body;
       // Physics runs with y down, as the page does; the shader has y up.
-      a.set([body.x, height - body.y, -body.angle, body.half], index * 4);
-      b.set([body.radius, body.kind + body.color * 3, body.grain, 0], index * 4);
-      c.set([body.squash, -body.squashAngle, body.rollX, -body.rollY], index * 4);
-      d[index] = body.lift;
-    });
-    const [ground, shadow, ...clays] = colors;
+      const y = height - body.y;
+      const at = index * 4;
+      a[at] = body.x;
+      a[at + 1] = y;
+      a[at + 2] = -body.angle;
+      a[at + 3] = body.half;
+      b[at] = body.radius;
+      b[at + 1] = body.kind + body.color * 3;
+      b[at + 2] = body.grain;
+      b[at + 3] = body.lift;
+      c[at] = body.squash;
+      c[at + 1] = -body.squashAngle;
+      c[at + 2] = body.rollX;
+      c[at + 3] = -body.rollY;
+      bin(body, index, y);
+    }
     program
-      .set('uSize', [width, height])
-      .set('uCount', forms.length)
+      .set('uSize', size)
+      .set('uCount', count)
       .set('uA', a)
       .set('uB', b)
       .set('uC', c)
-      .set('uD', d)
-      .set('uGround', (ground ?? [0.9, 0.88, 0.85, 1]).slice(0, 3))
-      .set('uShadow', shadow ?? [0, 0, 0, 0.4])
-      .set(
-        'uClay',
-        clays.flatMap((color) => color.slice(0, 3)),
-      )
-      .set('uSeed', [options.seed % 97, (options.seed * 7) % 89]);
+      .set('uTiles', tiles)
+      .set('uGrid', grid)
+      .set('uGround', ground)
+      .set('uShadow', shadow)
+      .set('uClay', clay);
     surface.draw(program);
     drawn = true;
   }
@@ -178,13 +254,15 @@ export function mount(
       resizeField(field, next.width, next.height);
       width = next.width;
       height = next.height;
+      formSize = fieldScale(width, height).size;
+      cutTiles();
       // A still frame is replayed from a layout made for the new size.
       if (replayed !== undefined) replayed = Number.POSITIVE_INFINITY;
       drawn = false;
       loop.invalidate();
     }),
     onThemeChange(() => {
-      colors = readColors(element, COLORS);
+      readTheme();
       drawn = false;
       loop.invalidate();
     }),
@@ -197,8 +275,8 @@ export function mount(
       if (options.seed !== before.seed) {
         field = createField(options.seed, width, height);
         replayed = 0;
-      } else if (options.intensity !== before.intensity && replayed !== undefined) {
-        // The idle knocks depend on intensity, so a fixed frame is replayed with the new value.
+      } else if (options.nudgeEvery !== before.nudgeEvery && replayed !== undefined) {
+        // A fixed frame is replayed with the new nudges.
         replayed = Number.POSITIVE_INFINITY;
       }
       drawn = false;

@@ -15,6 +15,7 @@ export function ClayField({
   paused,
   speed,
   intensity,
+  nudgeEvery,
   className,
   children,
   ...rest
@@ -34,8 +35,8 @@ export function ClayField({
 
   // Runs after the mount effect in the same commit, so the first frame already has these values.
   useEffect(() => {
-    piece.current?.update({ seed, time, paused, speed, intensity });
-  }, [seed, time, paused, speed, intensity]);
+    piece.current?.update({ seed, time, paused, speed, intensity, nudgeEvery });
+  }, [seed, time, paused, speed, intensity, nudgeEvery]);
 
   return (
     <div

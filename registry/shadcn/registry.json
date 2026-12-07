@@ -7,7 +7,7 @@
       "name": "clay-field",
       "type": "registry:component",
       "title": "Clay field",
-      "description": "Soft clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
+      "description": "Hand-pressed clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
       "dependencies": [],
       "categories": [
         "backgrounds",

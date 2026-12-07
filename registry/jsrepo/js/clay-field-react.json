@@ -1,14 +1,14 @@
 {
 	"name": "clay-field-react",
 	"title": "Clay field (react)",
-	"description": "Soft clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
+	"description": "Hand-pressed clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
 	"type": "swatchbook",
 	"add": "when-added",
 	"files": [
 		{
 			"type": "swatchbook",
 			"role": "file",
-			"content": "'use client';\n\nimport { useEffect, useRef } from 'react';\nimport { mount } from '../core/clay-field.js';\nimport '../core/clay-field.css';\n\nexport function ClayField({ seed, time, paused, speed, intensity, className, children, ...rest }) {\n  const root = useRef(null);\n  const piece = useRef(null);\n\n  useEffect(() => {\n    if (!root.current) return;\n    const instance = mount(root.current);\n    piece.current = instance;\n    return () => {\n      instance.destroy();\n      piece.current = null;\n    };\n  }, []);\n\n  // Runs after the mount effect in the same commit, so the first frame already has these values.\n  useEffect(() => {\n    piece.current?.update({ seed, time, paused, speed, intensity });\n  }, [seed, time, paused, speed, intensity]);\n\n  return (\n    <div\n      {...rest}\n      ref={root}\n      className={className ? `sb-clay-field ${className}` : 'sb-clay-field'}\n    >\n      {children}\n    </div>\n  );\n}\n",
+			"content": "'use client';\n\nimport { useEffect, useRef } from 'react';\nimport { mount } from '../core/clay-field.js';\nimport '../core/clay-field.css';\n\nexport function ClayField({\n  seed,\n  time,\n  paused,\n  speed,\n  intensity,\n  nudgeEvery,\n  className,\n  children,\n  ...rest\n}) {\n  const root = useRef(null);\n  const piece = useRef(null);\n\n  useEffect(() => {\n    if (!root.current) return;\n    const instance = mount(root.current);\n    piece.current = instance;\n    return () => {\n      instance.destroy();\n      piece.current = null;\n    };\n  }, []);\n\n  // Runs after the mount effect in the same commit, so the first frame already has these values.\n  useEffect(() => {\n    piece.current?.update({ seed, time, paused, speed, intensity, nudgeEvery });\n  }, [seed, time, paused, speed, intensity, nudgeEvery]);\n\n  return (\n    <div\n      {...rest}\n      ref={root}\n      className={className ? `sb-clay-field ${className}` : 'sb-clay-field'}\n    >\n      {children}\n    </div>\n  );\n}\n",
 			"path": "ClayField.jsx",
 			"_imports_": [
 				{

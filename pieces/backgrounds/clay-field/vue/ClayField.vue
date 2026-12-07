@@ -10,6 +10,7 @@ const props = defineProps<{
   paused?: boolean;
   speed?: number;
   intensity?: number;
+  nudgeEvery?: number;
 }>();
 
 const root = useTemplateRef<HTMLDivElement>('root');

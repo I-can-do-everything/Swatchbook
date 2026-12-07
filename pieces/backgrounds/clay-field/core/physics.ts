@@ -45,15 +45,14 @@ export interface Field {
   bodies: Body[];
   width: number;
   height: number;
-  /** Fixed steps taken since the start, which keeps the idle knocks on the same schedule. */
+  /** Fixed steps taken since the start, which keeps the idle nudges on the same schedule. */
   steps: number;
+  /** The step at which a pusher last touched the table. */
+  touched: number;
   seed: number;
 }
 
 export const STEP = 1 / 120;
-/** Seconds between the idle knocks, when nothing else moves the forms. */
-const KNOCK_EVERY = 3.4;
-const KNOCK_STEPS = Math.round(KNOCK_EVERY / STEP);
 
 /** The forms' size: the field holds 8 to 26 of them, about one per 150 by 150 pixels. */
 export function fieldScale(width: number, height: number): { count: number; size: number } {
@@ -119,7 +118,7 @@ export function createField(seed: number, width: number, height: number): Field 
       );
     }
   }
-  return { bodies, width, height, steps: 0, seed };
+  return { bodies, width, height, steps: 0, touched: 0, seed };
 }
 
 function makeBody(
@@ -166,50 +165,77 @@ export function resizeField(field: Field, width: number, height: number): void {
   field.height = height;
 }
 
-function segment(body: Body): [number, number, number, number] {
+/*
+ * Scratch space for the contact tests, which run for every close pair at every step: results go
+ * here rather than into new arrays. SEGMENTS holds two segments' ends, PAIR their closest points
+ * and HIT the result of `closest`.
+ */
+const SEGMENTS = new Float64Array(8);
+const PAIR = new Float64Array(4);
+const HIT = new Float64Array(2);
+
+/** Writes the ends of the body's segment into SEGMENTS at `offset`. */
+function segment(body: Body, offset: number): void {
   const dx = Math.cos(body.angle) * body.half;
   const dy = Math.sin(body.angle) * body.half;
-  return [body.x - dx, body.y - dy, body.x + dx, body.y + dy];
+  SEGMENTS[offset] = body.x - dx;
+  SEGMENTS[offset + 1] = body.y - dy;
+  SEGMENTS[offset + 2] = body.x + dx;
+  SEGMENTS[offset + 3] = body.y + dy;
 }
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
-/** The closest point on the segment from (ax, ay) to (bx, by) to the point (px, py). */
-function closest(
-  ax: number,
-  ay: number,
-  bx: number,
-  by: number,
-  px: number,
-  py: number,
-): [number, number] {
-  const dx = bx - ax;
-  const dy = by - ay;
+/** The closest point on the segment in SEGMENTS at `offset` to the point (px, py), into HIT. */
+function closest(offset: number, px: number, py: number): void {
+  const ax = SEGMENTS[offset] as number;
+  const ay = SEGMENTS[offset + 1] as number;
+  const dx = (SEGMENTS[offset + 2] as number) - ax;
+  const dy = (SEGMENTS[offset + 3] as number) - ay;
   const length = dx * dx + dy * dy;
   const t = length > 0 ? clamp01(((px - ax) * dx + (py - ay) * dy) / length) : 0;
-  return [ax + dx * t, ay + dy * t];
+  HIT[0] = ax + dx * t;
+  HIT[1] = ay + dy * t;
 }
 
 /**
- * The closest points of two segments, by alternating projections, which settles in a few
- * rounds for segments as short as these.
+ * The closest points of two forms' segments, into PAIR, by alternating projections, which
+ * settles in a few rounds for segments as short as these.
  */
-function closestPair(a: Body, b: Body): [number, number, number, number] {
-  const [ax, ay, bx, by] = segment(a);
-  const [cx, cy, dx, dy] = segment(b);
-  let [qx, qy] = closest(cx, cy, dx, dy, a.x, a.y);
-  let [px, py] = closest(ax, ay, bx, by, qx, qy);
+function closestPair(a: Body, b: Body): void {
+  segment(a, 0);
+  segment(b, 4);
+  closest(4, a.x, a.y);
+  let qx = HIT[0] as number;
+  let qy = HIT[1] as number;
+  closest(0, qx, qy);
+  let px = HIT[0] as number;
+  let py = HIT[1] as number;
   for (let round = 0; round < 3; round++) {
-    [qx, qy] = closest(cx, cy, dx, dy, px, py);
-    [px, py] = closest(ax, ay, bx, by, qx, qy);
+    closest(4, px, py);
+    qx = HIT[0] as number;
+    qy = HIT[1] as number;
+    closest(0, qx, qy);
+    px = HIT[0] as number;
+    py = HIT[1] as number;
   }
-  return [px, py, qx, qy];
+  PAIR[0] = px;
+  PAIR[1] = py;
+  PAIR[2] = qx;
+  PAIR[3] = qy;
 }
 
 /** The gap between two forms' outlines; negative when they overlap. */
 export function separation(a: Body, b: Body): number {
-  const [px, py, qx, qy] = closestPair(a, b);
-  return Math.hypot(qx - px, qy - py) - a.radius - b.radius;
+  closestPair(a, b);
+  return (
+    Math.hypot(
+      (PAIR[2] as number) - (PAIR[0] as number),
+      (PAIR[3] as number) - (PAIR[1] as number),
+    ) -
+    a.radius -
+    b.radius
+  );
 }
 
 function knock(body: Body, nx: number, ny: number, depth: number, impulse: number): void {
@@ -248,7 +274,11 @@ function resolve(
 }
 
 function collide(a: Body, b: Body): void {
-  const [px, py, qx, qy] = closestPair(a, b);
+  closestPair(a, b);
+  const px = PAIR[0] as number;
+  const py = PAIR[1] as number;
+  const qx = PAIR[2] as number;
+  const qy = PAIR[3] as number;
   let nx = qx - px;
   let ny = qy - py;
   const distance = Math.hypot(nx, ny);
@@ -273,8 +303,10 @@ function collide(a: Body, b: Body): void {
 }
 
 function push(body: Body, pusher: Pusher, pushX: number, pushY: number): void {
-  const [ax, ay, bx, by] = segment(body);
-  const [cx, cy] = closest(ax, ay, bx, by, pusher.x, pusher.y);
+  segment(body, 0);
+  closest(0, pusher.x, pusher.y);
+  const cx = HIT[0] as number;
+  const cy = HIT[1] as number;
   let nx = cx - pusher.x;
   let ny = cy - pusher.y;
   const distance = Math.hypot(nx, ny);
@@ -291,12 +323,13 @@ function push(body: Body, pusher: Pusher, pushX: number, pushY: number): void {
 }
 
 function wall(body: Body, width: number, height: number): void {
-  const [ax, ay, bx, by] = segment(body);
   const r = body.radius;
-  const left = Math.min(ax, bx) - r;
-  const right = Math.max(ax, bx) + r;
-  const top = Math.min(ay, by) - r;
-  const bottom = Math.max(ay, by) + r;
+  const dx = Math.abs(Math.cos(body.angle) * body.half);
+  const dy = Math.abs(Math.sin(body.angle) * body.half);
+  const left = body.x - dx - r;
+  const right = body.x + dx + r;
+  const top = body.y - dy - r;
+  const bottom = body.y + dy + r;
   if (left < 0) resolve(body, 1, 0, -left, body.x - r, body.y, 0, 0, 1);
   if (right > width) resolve(body, -1, 0, right - width, body.x + r, body.y, 0, 0, 1);
   if (top < 0) resolve(body, 0, 1, -top, body.x, body.y - r, 0, 0, 1);
@@ -308,23 +341,31 @@ const LIFT = WEIGHTS.heavy;
 
 /**
  * One fixed step of `STEP` seconds. `from` and `to` are where a pusher was at the start and the
- * end of the step, so a fast pointer cannot jump over a form; `strength` scales the idle knocks.
+ * end of the step, so a fast pointer cannot jump over a form. `nudgeEvery` is the seconds between
+ * idle nudges, counted from the last touch; 0 turns them off.
  */
-export function stepField(field: Field, from: Pusher | null, to: Pusher | null, strength: number) {
+export function stepField(
+  field: Field,
+  from: Pusher | null,
+  to: Pusher | null,
+  nudgeEvery: number,
+): void {
   const dt = STEP;
   const { bodies } = field;
   field.steps++;
-  if (strength > 0 && field.steps % KNOCK_STEPS === 0 && bodies.length > 0) {
-    // When nobody touches the table, a form is flicked now and then, so the field shows how it
-    // moves: it slides, knocks into its neighbors and settles.
-    const random = createRandom(field.seed * 7919 + field.steps / KNOCK_STEPS);
+  const every = Math.round(nudgeEvery / STEP);
+  if (to) field.touched = field.steps;
+  else if (every > 0 && (field.steps - field.touched) % every === 0 && bodies.length > 0) {
+    // When nobody has touched the table for a while, one form is nudged toward the middle, so
+    // the field shows how it moves: it slides, bumps a neighbor and settles.
+    const random = createRandom(field.seed * 7919 + field.steps);
     const body = random.pick(bodies);
     const toward = Math.atan2(field.height / 2 - body.y, field.width / 2 - body.x);
-    const angle = toward + random.range(-1.2, 1.2);
-    const speed = (120 + 160 * strength) * random.range(0.8, 1.2);
+    const angle = toward + random.range(-1, 1);
+    const speed = random.range(110, 160);
     body.vx += Math.cos(angle) * speed;
     body.vy += Math.sin(angle) * speed;
-    body.spin += random.range(-1.5, 1.5);
+    body.spin += random.range(-1, 1);
   }
   for (const body of bodies) {
     body.x += body.vx * dt;
@@ -380,12 +421,15 @@ export function stepField(field: Field, from: Pusher | null, to: Pusher | null, 
 
 /** Whether anything is still moving, so a frame can be skipped when the table is at rest. */
 export function moving(field: Field): boolean {
-  return field.bodies.some(
-    (body) =>
+  for (const body of field.bodies) {
+    if (
       Math.abs(body.vx) + Math.abs(body.vy) > 0.01 ||
       Math.abs(body.spin) > 1e-4 ||
       Math.abs(body.squash) > 1e-4 ||
       Math.abs(body.squashRate) > 1e-3 ||
-      body.lift > 0.01,
-  );
+      body.lift > 0.01
+    )
+      return true;
+  }
+  return false;
 }

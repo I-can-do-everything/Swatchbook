@@ -2,7 +2,7 @@
 
 # Clay field
 
-Soft clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.
+Hand-pressed clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./screenshot-dark.webp" />
@@ -94,13 +94,14 @@ export class Example {}
 
 ## Props
 
-| Prop        | Type                    | Default | Description                                                                                          |
-| ----------- | ----------------------- | ------- | ---------------------------------------------------------------------------------------------------- |
-| `seed`      | number from 0 to 9999   | `1`     | Seed for every random choice. The same seed always draws the same picture.                           |
-| `time`      | number from 0 to 60 (s) | not set | A fixed time in seconds. When set, the piece draws that frame and does not animate.                  |
-| `paused`    | boolean                 | `false` | Stops the animation on the current frame.                                                            |
-| `speed`     | number from 0 to 3      | `1`     | How fast the animation runs. 1 is the designed speed.                                                |
-| `intensity` | number from 0 to 1      | `0.6`   | How hard the pointer pushes the forms and how often they are knocked about when nobody touches them. |
+| Prop         | Type                    | Default | Description                                                                                                                                                                                                     |
+| ------------ | ----------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `seed`       | number from 0 to 9999   | `1`     | Seed for every random choice. The same seed always draws the same picture.                                                                                                                                      |
+| `time`       | number from 0 to 60 (s) | not set | A fixed time in seconds. When set, the piece draws that frame and does not animate.                                                                                                                             |
+| `paused`     | boolean                 | `false` | Stops the animation on the current frame.                                                                                                                                                                       |
+| `speed`      | number from 0 to 3      | `1`     | How fast the animation runs. 1 is the designed speed.                                                                                                                                                           |
+| `intensity`  | number from 0 to 1      | `0.6`   | How hard the pointer pushes the forms: the size of the hand that moves them.                                                                                                                                    |
+| `nudgeEvery` | number from 0 to 10 (s) | `0`     | Seconds between idle nudges, counted from the last touch: one form is pushed gently toward the middle, so a field nobody touches still shows how it moves. 0 leaves the forms still until someone touches them. |
 
 Every framework takes the same props. The plain HTML element takes them as attributes in kebab case, or as properties.
 
@@ -114,19 +115,19 @@ Set these on the piece or any parent to change its colors. Each has a light and 
 
 | Property                   | Light       | Dark        | Description                                                  |
 | -------------------------- | ----------- | ----------- | ------------------------------------------------------------ |
-| `--sb-clay-field-ground`   | `#e6e0d7`   | `#211f1d`   | The seamless backdrop the clay rests on.                     |
+| `--sb-clay-field-ground`   | `#e7dfd3`   | `#211e1b`   | The seamless backdrop the clay rests on.                     |
 | `--sb-clay-field-shadow`   | `#4a382a66` | `#000000a6` | Contact and cast shadows, with the darkest alpha they reach. |
-| `--sb-clay-field-clay`     | `#cdbfa9`   | `#b9ab98`   | Pale clay, the most common form.                             |
-| `--sb-clay-field-accent-1` | `#b5603f`   | `#c87556`   | Terracotta clay.                                             |
-| `--sb-clay-field-accent-2` | `#6f7c48`   | `#8f9670`   | Olive clay.                                                  |
-| `--sb-clay-field-accent-3` | `#5d7186`   | `#8498ad`   | Slate clay.                                                  |
+| `--sb-clay-field-clay`     | `#cdbea4`   | `#ab9c84`   | Pale clay, the most common form.                             |
+| `--sb-clay-field-accent-1` | `#a55f47`   | `#ad6246`   | Terracotta clay.                                             |
+| `--sb-clay-field-accent-2` | `#7b7f4e`   | `#7c8152`   | Olive clay.                                                  |
+| `--sb-clay-field-accent-3` | `#86634b`   | `#8e6a51`   | Umber clay.                                                  |
 
 ## Accessibility
 
-The drawing is hidden from assistive technology and takes no focus. Content placed inside the piece stays readable and focusable. Under reduced motion the forms rest where they were laid out and nothing moves, even under the pointer.
+The drawing is hidden from assistive technology and takes no focus. Content placed inside the piece stays readable and focusable. Nothing moves until the pointer or a finger pushes the forms, unless nudgeEvery is set. Under reduced motion the forms rest where they were laid out and nothing moves, even under the pointer.
 
 ## Performance
 
-One full-surface WebGL2 shader; the physics of up to 26 forms runs on the main thread in fixed steps of 1/120 s. Nothing is drawn while the table is at rest, the context is released off screen, and the resolution drops when frames run long.
+One full-surface WebGL2 shader. The surface is cut into at most 192 tiles, and each pixel only looks at the forms whose outline or shadow reaches its tile. The physics of up to 26 forms runs on the main thread in fixed steps of 1/120 s and writes the shader's inputs into arrays made once at mount. Nothing is drawn while the table is at rest, the context is released off screen, and the resolution drops when frames run long.
 
-The core is 10.2 kB compressed, including the shared code it uses. Measured with `npm run perf` on 2026-12-07 (Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.10GHz with 4 threads): while it is dragged over by a pointer with the CPU slowed four times, the main thread spends a median of 10.2 ms of its own work on it per frame, and 30.9 ms at the 95th percentile, over 36 frames. Its longest single task holds 25.6 ms of its own work at mount and 3.2 ms at a resize, or 83.4 ms and 13.6 ms with the CPU slowed four times. These figures leave out time the main thread spends waiting for the compositor and the GPU process, which software WebGL makes far longer than a real GPU does. It pauses when off screen or in a hidden tab, and shows a still frame when the visitor asks for reduced motion.
+The core is 11.5 kB compressed, including the shared code it uses. Measured with `npm run perf` on 2026-12-07 (Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.30GHz with 4 threads): while it is dragged over by a pointer with the CPU slowed four times, the main thread spends a median of 6.3 ms of its own work on it per frame, and 22.7 ms at the 95th percentile, over 34 frames. Its longest single task holds 23.4 ms of its own work at mount and 2.5 ms at a resize, or 70.9 ms and 11.8 ms with the CPU slowed four times. These figures leave out time the main thread spends waiting for the compositor and the GPU process, which software WebGL makes far longer than a real GPU does. It pauses when off screen or in a hidden tab, and shows a still frame when the visitor asks for reduced motion.

@@ -1,12 +1,12 @@
 @layer swatchbook {
   /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */
   :root {
-    --sb-clay-field-ground: light-dark(#e6e0d7, #211f1d);
+    --sb-clay-field-ground: light-dark(#e7dfd3, #211e1b);
     --sb-clay-field-shadow: light-dark(#4a382a66, #000000a6);
-    --sb-clay-field-clay: light-dark(#cdbfa9, #b9ab98);
-    --sb-clay-field-accent-1: light-dark(#b5603f, #c87556);
-    --sb-clay-field-accent-2: light-dark(#6f7c48, #8f9670);
-    --sb-clay-field-accent-3: light-dark(#5d7186, #8498ad);
+    --sb-clay-field-clay: light-dark(#cdbea4, #ab9c84);
+    --sb-clay-field-accent-1: light-dark(#a55f47, #ad6246);
+    --sb-clay-field-accent-2: light-dark(#7b7f4e, #7c8152);
+    --sb-clay-field-accent-3: light-dark(#86634b, #8e6a51);
   }
 
   .sb-clay-field {

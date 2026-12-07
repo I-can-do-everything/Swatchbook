@@ -1,14 +1,14 @@
 {
 	"name": "clay-field-svelte",
 	"title": "Clay field (svelte)",
-	"description": "Soft clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
+	"description": "Hand-pressed clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
 	"type": "swatchbook",
 	"add": "when-added",
 	"files": [
 		{
 			"type": "swatchbook",
 			"role": "file",
-			"content": "<script lang=\"ts\">\nimport type { HTMLAttributes } from 'svelte/elements';\nimport type { PieceInstance } from '../../../../shared/runtime/options';\nimport { type ClayFieldOptions, mount } from '../core/clay-field';\nimport '../core/clay-field.css';\n\ninterface Props extends HTMLAttributes<HTMLDivElement> {\n  seed?: number;\n  time?: number;\n  paused?: boolean;\n  speed?: number;\n  intensity?: number;\n}\n\nlet { seed, time, paused, speed, intensity, class: className, children, ...rest }: Props = $props();\n\nlet root: HTMLDivElement;\nlet piece: PieceInstance<ClayFieldOptions> | undefined;\n\n$effect(() => {\n  const instance = mount(root);\n  piece = instance;\n  return () => {\n    instance.destroy();\n    piece = undefined;\n  };\n});\n\n// Declared after the mount effect, so it runs second and the first frame has these values.\n$effect(() => {\n  piece?.update({ seed, time, paused, speed, intensity });\n});\n</script>\n\n<div {...rest} bind:this={root} class={['sb-clay-field', className]}>\n  {@render children?.()}\n</div>\n",
+			"content": "<script lang=\"ts\">\nimport type { HTMLAttributes } from 'svelte/elements';\nimport type { PieceInstance } from '../../../../shared/runtime/options';\nimport { type ClayFieldOptions, mount } from '../core/clay-field';\nimport '../core/clay-field.css';\n\ninterface Props extends HTMLAttributes<HTMLDivElement> {\n  seed?: number;\n  time?: number;\n  paused?: boolean;\n  speed?: number;\n  intensity?: number;\n  nudgeEvery?: number;\n}\n\nlet {\n  seed,\n  time,\n  paused,\n  speed,\n  intensity,\n  nudgeEvery,\n  class: className,\n  children,\n  ...rest\n}: Props = $props();\n\nlet root: HTMLDivElement;\nlet piece: PieceInstance<ClayFieldOptions> | undefined;\n\n$effect(() => {\n  const instance = mount(root);\n  piece = instance;\n  return () => {\n    instance.destroy();\n    piece = undefined;\n  };\n});\n\n// Declared after the mount effect, so it runs second and the first frame has these values.\n$effect(() => {\n  piece?.update({ seed, time, paused, speed, intensity, nudgeEvery });\n});\n</script>\n\n<div {...rest} bind:this={root} class={['sb-clay-field', className]}>\n  {@render children?.()}\n</div>\n",
 			"path": "ClayField.svelte",
 			"_imports_": [
 				{

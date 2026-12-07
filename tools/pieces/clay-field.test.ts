@@ -76,13 +76,30 @@ describe('Clay field physics', () => {
     expect(Math.abs(a.squash) + Math.abs(b.squash)).toBeLessThan(0.001);
   });
 
-  it('knocks a form about now and then when idle, the same way every time', () => {
+  it('nudges a form now and then when asked to, the same way every time', () => {
     const one = createField(2, 1200, 800);
     const two = createField(2, 1200, 800);
-    run(one, 4, 0.6);
-    run(two, 4, 0.6);
+    run(one, 4, 3);
+    run(two, 4, 3);
     expect(one).toEqual(two);
-    expect(one).not.toEqual(createField(2, 1200, 800));
+    expect(one.bodies).not.toEqual(createField(2, 1200, 800).bodies);
+  });
+
+  it('leaves the forms still when nudges are off, as they are by default', () => {
+    const field = createField(2, 1200, 800);
+    run(field, 8, 0);
+    expect(field.bodies).toEqual(createField(2, 1200, 800).bodies);
+  });
+
+  it('waits for a quiet spell after a touch before it nudges', () => {
+    const field = createField(2, 1200, 800);
+    const far = { x: -500, y: -500, radius: 10 };
+    // A pointer over the table, touching nothing, for the first two seconds.
+    for (let step = 0; step < Math.round(2 / STEP); step++) stepField(field, far, far, 3);
+    run(field, 2.9, 3);
+    expect(moving(field)).toBe(false);
+    run(field, 0.2, 3);
+    expect(moving(field)).toBe(true);
   });
 
   it('keeps the forms where they were, as a share of the table, when it is resized', () => {

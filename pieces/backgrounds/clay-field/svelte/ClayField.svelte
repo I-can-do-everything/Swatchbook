@@ -10,9 +10,20 @@ interface Props extends HTMLAttributes<HTMLDivElement> {
   paused?: boolean;
   speed?: number;
   intensity?: number;
+  nudgeEvery?: number;
 }
 
-let { seed, time, paused, speed, intensity, class: className, children, ...rest }: Props = $props();
+let {
+  seed,
+  time,
+  paused,
+  speed,
+  intensity,
+  nudgeEvery,
+  class: className,
+  children,
+  ...rest
+}: Props = $props();
 
 let root: HTMLDivElement;
 let piece: PieceInstance<ClayFieldOptions> | undefined;
@@ -28,7 +39,7 @@ $effect(() => {
 
 // Declared after the mount effect, so it runs second and the first frame has these values.
 $effect(() => {
-  piece?.update({ seed, time, paused, speed, intensity });
+  piece?.update({ seed, time, paused, speed, intensity, nudgeEvery });
 });
 </script>
 

@@ -38,7 +38,7 @@
       "name": "Clay field",
       "category": "backgrounds",
       "material": "clay",
-      "description": "Soft clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
+      "description": "Hand-pressed clay pebbles and slabs rest on a table, roll aside when the pointer pushes them, and settle with weight.",
       "added": "1.0.0",
       "animated": true,
       "template": "shader",
@@ -69,16 +69,16 @@
           "js"
         ]
       },
-      "coreBytes": 10483,
+      "coreBytes": 11757,
       "mainThread": {
         "driver": "pointer",
-        "frames": 36,
-        "frameMedianMs": 10.2,
-        "frameP95Ms": 30.9,
-        "mountTaskMs": 25.6,
-        "resizeTaskMs": 3.2,
-        "mountTaskSlowCpuMs": 83.4,
-        "resizeTaskSlowCpuMs": 13.6
+        "frames": 34,
+        "frameMedianMs": 6.3,
+        "frameP95Ms": 22.7,
+        "mountTaskMs": 23.4,
+        "resizeTaskMs": 2.5,
+        "mountTaskSlowCpuMs": 70.9,
+        "resizeTaskSlowCpuMs": 11.8
       },
       "file": "pieces/clay-field.json"
     },
