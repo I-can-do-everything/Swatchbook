@@ -4,7 +4,7 @@
   "slug": "stamp",
   "category": "components",
   "material": "print",
-  "description": "A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press.",
+  "description": "A confirm button that stamps an inked word into its stub when pressed, with uneven ink that differs a little on every press.",
   "added": "1.0.0",
   "animated": false,
   "template": "component",
@@ -15,7 +15,7 @@
       "type": "boolean",
       "default": false,
       "bindable": true,
-      "description": "Whether the seal has been stamped. Pressing the button sets it; pressing again stamps a fresh impression and leaves it set. Two-way bindable in every framework."
+      "description": "Whether the mark has been stamped. Pressing the button sets it; pressing again stamps a fresh impression and leaves it set. Two-way bindable in every framework."
     },
     {
       "name": "disabled",
@@ -27,7 +27,7 @@
       "name": "mark",
       "type": "string",
       "default": "Approved",
-      "description": "The word set around the top of the seal, in capitals. An empty string leaves the rings and the check. Screen readers hear it when the seal is stamped."
+      "description": "The word the stamp prints, in capitals inside a ruled frame, on one line or broken onto two at a space, whichever sets it larger. Marks over 20 characters are cut at a word, or at 19 characters, and end in an ellipsis. An empty string prints a check. Screen readers hear the whole word when it is stamped."
     },
     {
       "name": "seed",
@@ -97,9 +97,9 @@
     },
     {
       "name": "--sb-stamp-focus",
-      "light": "#2b5ea7",
-      "dark": "#93bdf0",
-      "description": "The focus ring."
+      "light": "#252321",
+      "dark": "#ede6d6",
+      "description": "The focus ring, in the print's black ink on light stock and its bone ink on dark."
     }
   ],
   "example": {
@@ -109,10 +109,10 @@
   "accessibility": {
     "role": "interactive",
     "pattern": "button",
-    "notes": "A native button, so Enter and Space press it and it submits its form with its name and value. The seal is drawn on a canvas hidden from assistive technology; a status region next to the button announces the seal's word, or Confirmed, when it is stamped. The label on the ticket has a contrast of 14.1:1 in the light theme and 12.3:1 in the dark, the border 3.8:1 and 3.5:1, and the focus ring 5.8:1 and 7.8:1. The ticket lays out from the inline start, so in right-to-left pages the stub is on the left. The press animation and the ticket's dip are left out under reduced motion, and the seal appears at once.",
+    "notes": "A native button, so Enter and Space press it and it submits its form with its name and value. The stamp is drawn on a canvas hidden from assistive technology; a status region next to the button announces the mark, or Confirmed, when it is stamped. The label on the ticket has a contrast of 14.1:1 in the light theme and 12.3:1 in the dark, the border 3.8:1 and 3.5:1, and the focus ring, in the label's ink, 14.1:1 and 12.3:1. The solid stamp ink measures 4.3:1 against the ticket in the light theme and 5.5:1 in the dark; as printed at the default size and a pixel ratio of 2, the median inked pixel, antialiased edges included, measures 3.0:1 to 3.4:1 in the light theme and 3.4:1 to 3.9:1 in the dark across Approved, Paid, Received in full and the check. The ticket lays out from the inline start, so in right-to-left pages the stub is on the left. The press animation and the ticket's dip are left out under reduced motion, and the stamp appears at once.",
     "keyboard": [
       {
-        "name": "Space stamps the seal",
+        "name": "Space stamps the mark",
         "focus": "button",
         "keys": ["Space"],
         "expect": [
@@ -142,21 +142,21 @@
     ]
   },
   "performance": {
-    "notes": "Markup and CSS, with one small canvas in the stub. The impression is inked once per press, theme or size change; with the CPU slowed four times that takes about 22 ms (the median of seven presses at a pixel ratio of 2). The press is a 340 ms Web Animation that reduced motion leaves out.",
-    "coreBytes": 5477,
+    "notes": "Markup and CSS, with one small canvas in the stub, which is screened with a CSS gradient. The impression is inked once per press, theme or size change; with the CPU slowed four times one press takes 26 to 32 ms of script (the median of seven presses at a pixel ratio of 2, for Approved and Received in full in each theme). The press is a 340 ms Web Animation that reduced motion leaves out.",
+    "coreBytes": 5887,
     "mainThread": {
       "method": "npm run perf: a Chromium trace of the plain HTML version at 1440 by 900 and a pixel ratio of 2. Frame figures are the main thread's own work per frame while the piece is driven, with the CPU slowed 4 times. Mount and resize figures are the own work of the longest single task, at the machine's own speed and slowed 4 times. Own work leaves out time blocked in the compositor commit and in synchronous waits on the GPU process, such as shader compile and link and readbacks.",
       "environment": "Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.10GHz with 4 threads",
       "measured": "2026-12-07",
       "values": {
         "driver": "press",
-        "frames": 197,
-        "frameMedianMs": 6.2,
-        "frameP95Ms": 35.2,
-        "mountTaskMs": 5.8,
+        "frames": 202,
+        "frameMedianMs": 4.3,
+        "frameP95Ms": 26.8,
+        "mountTaskMs": 3.5,
         "resizeTaskMs": 0.6,
-        "mountTaskSlowCpuMs": 35.5,
-        "resizeTaskSlowCpuMs": 4.8
+        "mountTaskSlowCpuMs": 20.6,
+        "resizeTaskSlowCpuMs": 2.9
       }
     }
   },

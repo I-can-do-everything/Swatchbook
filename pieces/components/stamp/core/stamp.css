@@ -6,7 +6,7 @@
     --sb-stamp-edge: light-dark(#827a6b, #80786b);
     --sb-stamp-ink: light-dark(#cc4c58, #e4806f);
     --sb-stamp-shadow: light-dark(#25232140, #00000080);
-    --sb-stamp-focus: light-dark(#2b5ea7, #93bdf0);
+    --sb-stamp-focus: light-dark(#252321, #ede6d6);
   }
 
   .sb-stamp {
@@ -15,7 +15,7 @@
     vertical-align: middle;
   }
 
-  /* A ticket with a stub, separated by a perforation, where the seal is stamped. */
+  /* A ticket with a stub, separated by a perforation, where the mark is stamped. */
   .sb-stamp__button {
     display: inline-flex;
     align-items: stretch;
@@ -66,8 +66,28 @@
   .sb-stamp__stub {
     position: relative;
     flex: none;
-    inline-size: 3.25rem;
+    inline-size: 5.5rem;
+    overflow: clip;
     border-inline-start: 2px dotted var(--sb-stamp-edge);
+  }
+
+  /*
+   * The stub is printed with a light screen of the edge color before it is ever stamped, as
+   * ticket stubs are, so unstamped it reads as part of the ticket and not as an empty box. The
+   * dots sit on a 45 degree screen, the angle a single plate is set at.
+   */
+  .sb-stamp__stub::before {
+    position: absolute;
+    inset: -50%;
+    background:
+      radial-gradient(
+        circle,
+        color-mix(in srgb, var(--sb-stamp-edge) 70%, var(--sb-stamp-surface)) 0.5px,
+        transparent 0.85px
+      )
+      0 0 / 2.5px 2.5px;
+    rotate: 45deg;
+    content: "";
   }
 
   .sb-stamp__mark {

@@ -821,7 +821,7 @@
 		{
 			"name": "stamp-react",
 			"title": "Stamp (react)",
-			"description": "A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press.",
+			"description": "A confirm button that stamps an inked word into its stub when pressed, with uneven ink that differs a little on every press.",
 			"type": "swatchbook",
 			"add": "when-added",
 			"registryDependencies": [
@@ -854,7 +854,7 @@
 		{
 			"name": "stamp-vue",
 			"title": "Stamp (vue)",
-			"description": "A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press.",
+			"description": "A confirm button that stamps an inked word into its stub when pressed, with uneven ink that differs a little on every press.",
 			"type": "swatchbook",
 			"add": "when-added",
 			"registryDependencies": [
@@ -887,7 +887,7 @@
 		{
 			"name": "stamp-svelte",
 			"title": "Stamp (svelte)",
-			"description": "A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press.",
+			"description": "A confirm button that stamps an inked word into its stub when pressed, with uneven ink that differs a little on every press.",
 			"type": "swatchbook",
 			"add": "when-added",
 			"registryDependencies": [
@@ -920,7 +920,7 @@
 		{
 			"name": "stamp-angular",
 			"title": "Stamp (angular)",
-			"description": "A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press.",
+			"description": "A confirm button that stamps an inked word into its stub when pressed, with uneven ink that differs a little on every press.",
 			"type": "swatchbook",
 			"add": "when-added",
 			"registryDependencies": [
@@ -954,7 +954,7 @@
 		{
 			"name": "stamp-vanilla",
 			"title": "Stamp (vanilla)",
-			"description": "A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press.",
+			"description": "A confirm button that stamps an inked word into its stub when pressed, with uneven ink that differs a little on every press.",
 			"type": "swatchbook",
 			"add": "when-added",
 			"registryDependencies": [

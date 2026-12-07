@@ -29,9 +29,9 @@ The library holds six pieces so far: one hero effect, two scroll effects, one in
 
 ### Components
 
-|                                                                                                                                                                                                                                         | Piece                             | Material | Description                                                                                                    |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="pieces/components/stamp/screenshot-dark.webp" /><img src="pieces/components/stamp/screenshot-light.webp" alt="Stamp, a still frame" width="320" height="200" /></picture> | [Stamp](pieces/components/stamp/) | print    | A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press. |
+|                                                                                                                                                                                                                                         | Piece                             | Material | Description                                                                                                                  |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="pieces/components/stamp/screenshot-dark.webp" /><img src="pieces/components/stamp/screenshot-light.webp" alt="Stamp, a still frame" width="320" height="200" /></picture> | [Stamp](pieces/components/stamp/) | print    | A confirm button that stamps an inked word into its stub when pressed, with uneven ink that differs a little on every press. |
 
 ### Backgrounds
 

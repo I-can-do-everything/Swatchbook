@@ -10,7 +10,7 @@ export interface StampProps
   confirmed?: boolean;
   defaultConfirmed?: boolean;
   onConfirmedChange?: (confirmed: boolean) => void;
-  /** The word around the seal. An empty string leaves only the check. */
+  /** The word set in the stamp, in capitals, up to 20 characters. An empty string prints a check. */
   mark?: string;
   seed?: number;
   type?: 'submit' | 'button';

@@ -66,7 +66,7 @@ export class StampComponent {
       mark: this.mark(),
       seed: this.seed(),
     }));
-    // afterNextRender never runs during server rendering, so the seal is only drawn in a browser.
+    // afterNextRender never runs during server rendering, so the stamp is only drawn in a browser.
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     let stopForwarding = () => {};
     afterNextRender(() => {

@@ -2,7 +2,7 @@
 
 # Stamp
 
-A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press.
+A confirm button that stamps an inked word into its stub when pressed, with uneven ink that differs a little on every press.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./screenshot-dark.webp" />
@@ -94,15 +94,15 @@ export class Example {}
 
 ## Props
 
-| Prop        | Type                  | Default      | Description                                                                                                                                                      |
-| ----------- | --------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `confirmed` | boolean               | `false`      | Whether the seal has been stamped. Pressing the button sets it; pressing again stamps a fresh impression and leaves it set. Two-way bindable in every framework. |
-| `disabled`  | boolean               | `false`      | Stops the button from being pressed or focused.                                                                                                                  |
-| `mark`      | string                | `'Approved'` | The word set around the top of the seal, in capitals. An empty string leaves the rings and the check. Screen readers hear it when the seal is stamped.           |
-| `seed`      | number from 0 to 9999 | `1`          | Seed for how each impression turns, lands and takes the ink. The same seed and press always look the same.                                                       |
-| `type`      | `submit` or `button`  | `'submit'`   | The button's type. A submit button sends its form, with name and value if they are set.                                                                          |
-| `name`      | string                | not set      | The name the button submits its value under.                                                                                                                     |
-| `value`     | string                | not set      | The value the button submits with its form.                                                                                                                      |
+| Prop        | Type                  | Default      | Description                                                                                                                                                                                                                                                                                                       |
+| ----------- | --------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `confirmed` | boolean               | `false`      | Whether the mark has been stamped. Pressing the button sets it; pressing again stamps a fresh impression and leaves it set. Two-way bindable in every framework.                                                                                                                                                  |
+| `disabled`  | boolean               | `false`      | Stops the button from being pressed or focused.                                                                                                                                                                                                                                                                   |
+| `mark`      | string                | `'Approved'` | The word the stamp prints, in capitals inside a ruled frame, on one line or broken onto two at a space, whichever sets it larger. Marks over 20 characters are cut at a word, or at 19 characters, and end in an ellipsis. An empty string prints a check. Screen readers hear the whole word when it is stamped. |
+| `seed`      | number from 0 to 9999 | `1`          | Seed for how each impression turns, lands and takes the ink. The same seed and press always look the same.                                                                                                                                                                                                        |
+| `type`      | `submit` or `button`  | `'submit'`   | The button's type. A submit button sends its form, with name and value if they are set.                                                                                                                                                                                                                           |
+| `name`      | string                | not set      | The name the button submits its value under.                                                                                                                                                                                                                                                                      |
+| `value`     | string                | not set      | The value the button submits with its form.                                                                                                                                                                                                                                                                       |
 
 Every framework takes the same props. The plain HTML element takes them as attributes in kebab case, or as properties.
 
@@ -123,19 +123,19 @@ Set these on the piece or any parent to change its colors. Each has a light and 
 | `--sb-stamp-edge`    | `#827a6b`   | `#80786b`   | The ticket's border and the perforation before the stub.                          |
 | `--sb-stamp-ink`     | `#cc4c58`   | `#e4806f`   | The stamp pad's ink: a transparent red on light stock, a pale opaque red on dark. |
 | `--sb-stamp-shadow`  | `#25232140` | `#00000080` | The shadow under the ticket, which flattens as it is pressed.                     |
-| `--sb-stamp-focus`   | `#2b5ea7`   | `#93bdf0`   | The focus ring.                                                                   |
+| `--sb-stamp-focus`   | `#252321`   | `#ede6d6`   | The focus ring, in the print's black ink on light stock and its bone ink on dark. |
 
 ## Accessibility
 
-A native button, so Enter and Space press it and it submits its form with its name and value. The seal is drawn on a canvas hidden from assistive technology; a status region next to the button announces the seal's word, or Confirmed, when it is stamped. The label on the ticket has a contrast of 14.1:1 in the light theme and 12.3:1 in the dark, the border 3.8:1 and 3.5:1, and the focus ring 5.8:1 and 7.8:1. The ticket lays out from the inline start, so in right-to-left pages the stub is on the left. The press animation and the ticket's dip are left out under reduced motion, and the seal appears at once.
+A native button, so Enter and Space press it and it submits its form with its name and value. The stamp is drawn on a canvas hidden from assistive technology; a status region next to the button announces the mark, or Confirmed, when it is stamped. The label on the ticket has a contrast of 14.1:1 in the light theme and 12.3:1 in the dark, the border 3.8:1 and 3.5:1, and the focus ring, in the label's ink, 14.1:1 and 12.3:1. The solid stamp ink measures 4.3:1 against the ticket in the light theme and 5.5:1 in the dark; as printed at the default size and a pixel ratio of 2, the median inked pixel, antialiased edges included, measures 3.0:1 to 3.4:1 in the light theme and 3.4:1 to 3.9:1 in the dark across Approved, Paid, Received in full and the check. The ticket lays out from the inline start, so in right-to-left pages the stub is on the left. The press animation and the ticket's dip are left out under reduced motion, and the stamp appears at once.
 
 Keyboard behavior checked by the tests:
 
-- Space stamps the seal (`Space`).
+- Space stamps the mark (`Space`).
 - Enter stamps it again and it stays confirmed (`Enter`).
 
 ## Performance
 
-Markup and CSS, with one small canvas in the stub. The impression is inked once per press, theme or size change; with the CPU slowed four times that takes about 22 ms (the median of seven presses at a pixel ratio of 2). The press is a 340 ms Web Animation that reduced motion leaves out.
+Markup and CSS, with one small canvas in the stub, which is screened with a CSS gradient. The impression is inked once per press, theme or size change; with the CPU slowed four times one press takes 26 to 32 ms of script (the median of seven presses at a pixel ratio of 2, for Approved and Received in full in each theme). The press is a 340 ms Web Animation that reduced motion leaves out.
 
-The core is 5.3 kB compressed, including the shared code it uses. Measured with `npm run perf` on 2026-12-07 (Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.10GHz with 4 threads): while it is pressed every 400 ms with the CPU slowed four times, the main thread spends a median of 6.2 ms of its own work on it per frame, and 35.2 ms at the 95th percentile, over 197 frames. Its longest single task holds 5.8 ms of its own work at mount and 0.6 ms at a resize, or 35.5 ms and 4.8 ms with the CPU slowed four times. These figures leave out time the main thread spends waiting for the compositor and the GPU process, which software WebGL makes far longer than a real GPU does.
+The core is 5.7 kB compressed, including the shared code it uses. Measured with `npm run perf` on 2026-12-07 (Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.10GHz with 4 threads): while it is pressed every 400 ms with the CPU slowed four times, the main thread spends a median of 4.3 ms of its own work on it per frame, and 26.8 ms at the 95th percentile, over 202 frames. Its longest single task holds 3.5 ms of its own work at mount and 0.6 ms at a resize, or 20.6 ms and 2.9 ms with the CPU slowed four times. These figures leave out time the main thread spends waiting for the compositor and the GPU process, which software WebGL makes far longer than a real GPU does.

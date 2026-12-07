@@ -138,7 +138,7 @@
       "name": "Stamp",
       "category": "components",
       "material": "print",
-      "description": "A confirm button that stamps an inked seal when pressed, with uneven ink that differs a little on every press.",
+      "description": "A confirm button that stamps an inked word into its stub when pressed, with uneven ink that differs a little on every press.",
       "added": "1.0.0",
       "animated": false,
       "template": "component",
@@ -169,16 +169,16 @@
           "js"
         ]
       },
-      "coreBytes": 5477,
+      "coreBytes": 5887,
       "mainThread": {
         "driver": "press",
-        "frames": 197,
-        "frameMedianMs": 6.2,
-        "frameP95Ms": 35.2,
-        "mountTaskMs": 5.8,
+        "frames": 202,
+        "frameMedianMs": 4.3,
+        "frameP95Ms": 26.8,
+        "mountTaskMs": 3.5,
         "resizeTaskMs": 0.6,
-        "mountTaskSlowCpuMs": 35.5,
-        "resizeTaskSlowCpuMs": 4.8
+        "mountTaskSlowCpuMs": 20.6,
+        "resizeTaskSlowCpuMs": 2.9
       },
       "file": "pieces/stamp.json"
     },
