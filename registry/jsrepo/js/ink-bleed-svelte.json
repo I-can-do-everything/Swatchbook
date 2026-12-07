@@ -1,0 +1,54 @@
+{
+	"name": "ink-bleed-svelte",
+	"title": "Ink bleed (svelte)",
+	"description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "<script>\nimport { mount } from '../core/ink-bleed.js';\nimport '../core/ink-bleed.css';\n\nlet { seed, progress, intensity, class: className, children, ...rest } = $props();\n\nlet root;\nlet piece;\n\n$effect(() => {\n  const instance = mount(root);\n  piece = instance;\n  return () => {\n    instance.destroy();\n    piece = undefined;\n  };\n});\n\n// Declared after the mount effect, so it runs second and the first frame has these values.\n$effect(() => {\n  piece?.update({ seed, progress, intensity });\n});\n</script>\n\n<div {...rest} bind:this={root} class={['sb-ink-bleed', className]}>\n  {@render children?.()}\n</div>\n",
+			"path": "InkBleed.svelte",
+			"_imports_": [
+				{
+					"import": "../core/ink-bleed.js",
+					"item": "ink-bleed-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/ink-bleed.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/ink-bleed.css",
+					"item": "ink-bleed-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/ink-bleed.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"ink-bleed-core"
+	],
+	"dependencies": [
+		{
+			"ecosystem": "js",
+			"name": "svelte",
+			"version": "^5.0.0"
+		}
+	],
+	"devDependencies": [],
+	"categories": [
+		"motion",
+		"ink",
+		"svelte"
+	]
+}

@@ -1,0 +1,508 @@
+{
+  "formatVersion": 1,
+  "id": "motion/ink-bleed",
+  "name": "Ink bleed",
+  "slug": "ink-bleed",
+  "category": "motion",
+  "material": "ink",
+  "description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+  "added": "1.0.0",
+  "animated": false,
+  "template": "scroll",
+  "stage": "page",
+  "props": [
+    {
+      "name": "seed",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 9999,
+      "step": 1,
+      "description": "Seed for where the drops land and how the paper takes them. The same seed always draws the same blooms."
+    },
+    {
+      "name": "progress",
+      "type": "number",
+      "optional": true,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "description": "Holds the effect at this point of the scroll, from 0 as the piece enters at the bottom of the viewport to 1 as it leaves at the top. Left unset, the piece follows the page."
+    },
+    {
+      "name": "intensity",
+      "type": "number",
+      "default": 0.6,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "description": "How much pigment the water carries, from a faint tint to a full wash. Text stays at 4.8 to 1 or better against it."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "The text the ink reveals. It stays real, selectable text throughout."
+    }
+  ],
+  "cssVars": [
+    {
+      "name": "--sb-ink-bleed-paper",
+      "light": "#f1ede4",
+      "dark": "#181a21",
+      "description": "The sheet: cold-press watercolor paper, or indigo-dyed paper."
+    },
+    {
+      "name": "--sb-ink-bleed-text",
+      "light": "#1d1d22",
+      "dark": "#e8e2d3",
+      "description": "The text, which the wash keeps at 4.8 to 1 or better."
+    },
+    {
+      "name": "--sb-ink-bleed-wash",
+      "light": "#3c4e8f",
+      "dark": "#93a6cb",
+      "description": "The main pigment: ultramarine, or a pale blue gouache on indigo."
+    },
+    {
+      "name": "--sb-ink-bleed-accent",
+      "light": "#9b5a3b",
+      "dark": "#cf9470",
+      "description": "The second pigment some drops carry: burnt sienna, or its pale gouache."
+    }
+  ],
+  "example": {
+    "props": {},
+    "children": "<h2>Wet into wet</h2><p>Drop clean water on the sheet, then touch it with a loaded brush. The pigment runs out along the fibers, slows as the water thins, and stops where the paper is dry.</p><p>Where two blooms meet they push against each other and leave a line of pigment between them. As the wash dries, the water at its edge goes last and carries color with it, so the edge dries darker than the middle.</p>"
+  },
+  "screenshot": {
+    "props": {
+      "progress": 0.3
+    }
+  },
+  "accessibility": {
+    "role": "decorative",
+    "notes": "Only the ink is decorative: the text inside is ordinary DOM text, in place, selectable and readable by assistive technology at every point of the scroll, and the wash under it keeps it at 4.8 to 1 or better. The drawn layers are hidden from assistive technology and take no pointer events. With reduced motion the text sits fully shown on the dried wash."
+  },
+  "performance": {
+    "notes": "The wash and the arrival map are drawn once, in one WebGL2 pass each, when the piece is mounted, resized or restyled; nothing is drawn while scrolling. The reveal is a CSS filter on a scroll-driven animation where the browser has them, which runs off the main thread; elsewhere a passive scroll listener, attached only while the piece is on screen, moves the same animation at most once a frame. The context is released off screen.",
+    "coreBytes": 8508,
+    "frameMs": 0.4
+  },
+  "screenshots": {
+    "light": "pieces/motion/ink-bleed/screenshot-light.webp",
+    "dark": "pieces/motion/ink-bleed/screenshot-dark.webp"
+  },
+  "usage": {
+    "react": "import { InkBleed } from './swatchbook/InkBleed';\n\n<InkBleed><h2>Wet into wet</h2><p>Drop clean water on the sheet, then touch it with a loaded brush. The pigment runs out along the fibers, slows as the water thins, and stops where the paper is dry.</p><p>Where two blooms meet they push against each other and leave a line of pigment between them. As the wash dries, the water at its edge goes last and carries color with it, so the edge dries darker than the middle.</p></InkBleed>",
+    "vue": "<script setup>\nimport InkBleed from './swatchbook/InkBleed.vue';\n</script>\n\n<template>\n  <InkBleed><h2>Wet into wet</h2><p>Drop clean water on the sheet, then touch it with a loaded brush. The pigment runs out along the fibers, slows as the water thins, and stops where the paper is dry.</p><p>Where two blooms meet they push against each other and leave a line of pigment between them. As the wash dries, the water at its edge goes last and carries color with it, so the edge dries darker than the middle.</p></InkBleed>\n</template>",
+    "svelte": "<script>\n  import InkBleed from './swatchbook/InkBleed.svelte';\n</script>\n\n<InkBleed><h2>Wet into wet</h2><p>Drop clean water on the sheet, then touch it with a loaded brush. The pigment runs out along the fibers, slows as the water thins, and stops where the paper is dry.</p><p>Where two blooms meet they push against each other and leave a line of pigment between them. As the wash dries, the water at its edge goes last and carries color with it, so the edge dries darker than the middle.</p></InkBleed>",
+    "angular": "import { Component } from '@angular/core';\nimport { InkBleedComponent } from './swatchbook/ink-bleed.component';\n\n@Component({\n  selector: 'app-example',\n  imports: [InkBleedComponent],\n  template: `<sb-ink-bleed><h2>Wet into wet</h2><p>Drop clean water on the sheet, then touch it with a loaded brush. The pigment runs out along the fibers, slows as the water thins, and stops where the paper is dry.</p><p>Where two blooms meet they push against each other and leave a line of pigment between them. As the wash dries, the water at its edge goes last and carries color with it, so the edge dries darker than the middle.</p></sb-ink-bleed>`,\n})\nexport class Example {}",
+    "vanilla": "<!-- A page without a build step needs the JavaScript files, from jsrepo/js. -->\n<link rel=\"stylesheet\" href=\"./swatchbook/core/ink-bleed.css\" />\n<script type=\"module\" src=\"./swatchbook/ink-bleed.element.js\"></script>\n\n<sb-ink-bleed><h2>Wet into wet</h2><p>Drop clean water on the sheet, then touch it with a loaded brush. The pigment runs out along the fibers, slows as the water thins, and stops where the paper is dry.</p><p>Where two blooms meet they push against each other and leave a line of pigment between them. As the wash dries, the water at its edge goes last and carries color with it, so the edge dries darker than the middle.</p></sb-ink-bleed>"
+  },
+  "dependencies": {
+    "react": {
+      "react": "^19.0.0"
+    },
+    "vue": {
+      "vue": "^3.5.0"
+    },
+    "svelte": {
+      "svelte": "^5.0.0"
+    },
+    "angular": {
+      "@angular/core": "^22.0.0"
+    },
+    "vanilla": {}
+  },
+  "frameworks": {
+    "react": {
+      "ts": {
+        "entry": "InkBleed.tsx",
+        "export": "InkBleed",
+        "files": [
+          "InkBleed.tsx",
+          "core/ink-bleed.ts",
+          "core/layout.ts",
+          "core/shader.ts",
+          "core/ink-bleed.css"
+        ],
+        "shared": [
+          "runtime/options.ts",
+          "gl/surface.ts",
+          "runtime/resize.ts",
+          "runtime/media.ts",
+          "runtime/visibility.ts",
+          "runtime/animation.ts",
+          "runtime/color.ts",
+          "runtime/scroll.ts",
+          "runtime/ticker.ts",
+          "runtime/env.ts",
+          "runtime/theme.ts",
+          "runtime/random.ts",
+          "materials/glsl.ts",
+          "materials/ink-glsl.ts"
+        ],
+        "examples": []
+      },
+      "js": {
+        "entry": "InkBleed.jsx",
+        "export": "InkBleed",
+        "files": [
+          "InkBleed.jsx",
+          "core/ink-bleed.js",
+          "core/layout.js",
+          "core/shader.js",
+          "core/ink-bleed.css"
+        ],
+        "shared": [
+          "gl/surface.js",
+          "runtime/resize.js",
+          "runtime/media.js",
+          "runtime/visibility.js",
+          "runtime/animation.js",
+          "runtime/color.js",
+          "runtime/options.js",
+          "runtime/scroll.js",
+          "runtime/ticker.js",
+          "runtime/env.js",
+          "runtime/theme.js",
+          "runtime/random.js",
+          "materials/glsl.js",
+          "materials/ink-glsl.js"
+        ],
+        "examples": []
+      }
+    },
+    "vue": {
+      "ts": {
+        "entry": "InkBleed.vue",
+        "export": "InkBleed",
+        "files": [
+          "InkBleed.vue",
+          "core/ink-bleed.ts",
+          "core/layout.ts",
+          "core/shader.ts",
+          "core/ink-bleed.css"
+        ],
+        "shared": [
+          "runtime/options.ts",
+          "gl/surface.ts",
+          "runtime/resize.ts",
+          "runtime/media.ts",
+          "runtime/visibility.ts",
+          "runtime/animation.ts",
+          "runtime/color.ts",
+          "runtime/scroll.ts",
+          "runtime/ticker.ts",
+          "runtime/env.ts",
+          "runtime/theme.ts",
+          "runtime/random.ts",
+          "materials/glsl.ts",
+          "materials/ink-glsl.ts"
+        ],
+        "examples": []
+      },
+      "js": {
+        "entry": "InkBleed.vue",
+        "export": "InkBleed",
+        "files": [
+          "InkBleed.vue",
+          "core/ink-bleed.js",
+          "core/layout.js",
+          "core/shader.js",
+          "core/ink-bleed.css"
+        ],
+        "shared": [
+          "gl/surface.js",
+          "runtime/resize.js",
+          "runtime/media.js",
+          "runtime/visibility.js",
+          "runtime/animation.js",
+          "runtime/color.js",
+          "runtime/options.js",
+          "runtime/scroll.js",
+          "runtime/ticker.js",
+          "runtime/env.js",
+          "runtime/theme.js",
+          "runtime/random.js",
+          "materials/glsl.js",
+          "materials/ink-glsl.js"
+        ],
+        "examples": []
+      }
+    },
+    "svelte": {
+      "ts": {
+        "entry": "InkBleed.svelte",
+        "export": "InkBleed",
+        "files": [
+          "InkBleed.svelte",
+          "core/ink-bleed.ts",
+          "core/layout.ts",
+          "core/shader.ts",
+          "core/ink-bleed.css"
+        ],
+        "shared": [
+          "runtime/options.ts",
+          "gl/surface.ts",
+          "runtime/resize.ts",
+          "runtime/media.ts",
+          "runtime/visibility.ts",
+          "runtime/animation.ts",
+          "runtime/color.ts",
+          "runtime/scroll.ts",
+          "runtime/ticker.ts",
+          "runtime/env.ts",
+          "runtime/theme.ts",
+          "runtime/random.ts",
+          "materials/glsl.ts",
+          "materials/ink-glsl.ts"
+        ],
+        "examples": []
+      },
+      "js": {
+        "entry": "InkBleed.svelte",
+        "export": "InkBleed",
+        "files": [
+          "InkBleed.svelte",
+          "core/ink-bleed.js",
+          "core/layout.js",
+          "core/shader.js",
+          "core/ink-bleed.css"
+        ],
+        "shared": [
+          "gl/surface.js",
+          "runtime/resize.js",
+          "runtime/media.js",
+          "runtime/visibility.js",
+          "runtime/animation.js",
+          "runtime/color.js",
+          "runtime/options.js",
+          "runtime/scroll.js",
+          "runtime/ticker.js",
+          "runtime/env.js",
+          "runtime/theme.js",
+          "runtime/random.js",
+          "materials/glsl.js",
+          "materials/ink-glsl.js"
+        ],
+        "examples": []
+      }
+    },
+    "angular": {
+      "ts": {
+        "entry": "ink-bleed.component.ts",
+        "export": "InkBleedComponent",
+        "files": [
+          "ink-bleed.component.ts",
+          "core/ink-bleed.ts",
+          "core/layout.ts",
+          "core/shader.ts",
+          "core/ink-bleed.css"
+        ],
+        "shared": [
+          "runtime/options.ts",
+          "gl/surface.ts",
+          "runtime/resize.ts",
+          "runtime/media.ts",
+          "runtime/visibility.ts",
+          "runtime/animation.ts",
+          "runtime/color.ts",
+          "runtime/scroll.ts",
+          "runtime/ticker.ts",
+          "runtime/env.ts",
+          "runtime/theme.ts",
+          "runtime/random.ts",
+          "materials/glsl.ts",
+          "materials/ink-glsl.ts"
+        ],
+        "examples": []
+      }
+    },
+    "vanilla": {
+      "ts": {
+        "entry": "ink-bleed.element.ts",
+        "export": "InkBleedElement",
+        "files": [
+          "ink-bleed.element.ts",
+          "core/ink-bleed.ts",
+          "core/layout.ts",
+          "core/shader.ts",
+          "core/ink-bleed.css"
+        ],
+        "shared": [
+          "runtime/element.ts",
+          "runtime/env.ts",
+          "runtime/options.ts",
+          "gl/surface.ts",
+          "runtime/resize.ts",
+          "runtime/media.ts",
+          "runtime/visibility.ts",
+          "runtime/animation.ts",
+          "runtime/color.ts",
+          "runtime/scroll.ts",
+          "runtime/ticker.ts",
+          "runtime/theme.ts",
+          "runtime/random.ts",
+          "materials/glsl.ts",
+          "materials/ink-glsl.ts"
+        ],
+        "examples": [
+          "usage.html"
+        ]
+      },
+      "js": {
+        "entry": "ink-bleed.element.js",
+        "export": "InkBleedElement",
+        "files": [
+          "ink-bleed.element.js",
+          "core/ink-bleed.js",
+          "core/layout.js",
+          "core/shader.js",
+          "core/ink-bleed.css"
+        ],
+        "shared": [
+          "runtime/element.js",
+          "runtime/env.js",
+          "gl/surface.js",
+          "runtime/resize.js",
+          "runtime/media.js",
+          "runtime/visibility.js",
+          "runtime/animation.js",
+          "runtime/color.js",
+          "runtime/options.js",
+          "runtime/scroll.js",
+          "runtime/ticker.js",
+          "runtime/theme.js",
+          "runtime/random.js",
+          "materials/glsl.js",
+          "materials/ink-glsl.js"
+        ],
+        "examples": [
+          "usage.html"
+        ]
+      }
+    }
+  },
+  "files": {
+    "ts": [
+      {
+        "path": "core/ink-bleed.css",
+        "source": "pieces/motion/ink-bleed/core/ink-bleed.css",
+        "sha256": "81a6f2a81ee249ba6cbd27f725c32bdd5f6d3281af3fe2bbf7443886c8ffb262",
+        "content": "@layer swatchbook {\n  /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */\n  :root {\n    --sb-ink-bleed-paper: light-dark(#f1ede4, #181a21);\n    --sb-ink-bleed-text: light-dark(#1d1d22, #e8e2d3);\n    --sb-ink-bleed-wash: light-dark(#3c4e8f, #93a6cb);\n    --sb-ink-bleed-accent: light-dark(#9b5a3b, #cf9470);\n  }\n\n  .sb-ink-bleed {\n    position: relative;\n    isolation: isolate;\n    display: grid;\n    place-content: center;\n    gap: 1rem;\n    min-block-size: 100vh;\n    padding: clamp(2.5rem, 8vw, 6rem) clamp(1.5rem, 6vw, 4rem);\n    background: var(--sb-ink-bleed-paper);\n    color: var(--sb-ink-bleed-text);\n    /* The piece's way through the viewport, which the reveal runs along. */\n    view-timeline: --sb-ink-bleed-view block;\n  }\n\n  .sb-ink-bleed > * {\n    max-inline-size: 36rem;\n    margin: 0;\n  }\n\n  /* The dried wash, drawn once, behind the text. */\n  .sb-ink-bleed > .sb-ink-bleed__wash {\n    position: absolute;\n    inset: 0;\n    z-index: -1;\n    max-inline-size: none;\n    pointer-events: none;\n  }\n\n  /*\n   * The veil: paper where the ink has not arrived. Its map is thresholded by the filter below and\n   * multiplied by the paper color, then lightens what is under it, so dark text and ink vanish\n   * into the paper and reappear where the map turns black. Over pale text it is inverted and\n   * darkens instead. It shows only once the script has drawn the map.\n   */\n  .sb-ink-bleed__veil {\n    display: none;\n    position: absolute;\n    inset: 0;\n    z-index: 1;\n    max-inline-size: none;\n    pointer-events: none;\n    mix-blend-mode: lighten;\n  }\n\n  .sb-ink-bleed[data-sb-ink-ready] > .sb-ink-bleed__veil {\n    display: block;\n  }\n\n  .sb-ink-bleed[data-sb-ink-pale] > .sb-ink-bleed__veil {\n    mix-blend-mode: darken;\n    filter: invert(1);\n  }\n\n  .sb-ink-bleed__map,\n  .sb-ink-bleed__cover {\n    position: absolute;\n    inset: 0;\n    inline-size: 100%;\n    block-size: 100%;\n  }\n\n  .sb-ink-bleed__cover {\n    mix-blend-mode: multiply;\n  }\n\n  /*\n   * The duration is nominal: the scroll timeline, or the script where there is none, maps scroll\n   * progress onto it, so 0 to 1 of the way through the viewport is 0 to 1 second.\n   */\n  .sb-ink-bleed__map {\n    animation: sb-ink-bleed-reveal 1s linear both;\n  }\n\n  @supports (animation-timeline: view()) {\n    .sb-ink-bleed:not([data-sb-scroll]) .sb-ink-bleed__map {\n      animation-timeline: --sb-ink-bleed-view;\n    }\n  }\n\n  /* The still state is the designed resting place: the text on the dried wash. */\n  @media (prefers-reduced-motion: reduce) {\n    .sb-ink-bleed[data-sb-ink-ready] > .sb-ink-bleed__veil {\n      display: none;\n    }\n\n    .sb-ink-bleed__map {\n      animation: none;\n    }\n  }\n\n  /*\n   * The map holds 0.5 / (2 - 1.5 t) for an arrival time t, so as brightness falls in a straight\n   * line from 2 to 0.5 the edge between paper and ink moves through t in a straight line too.\n   * Nothing shows before 12% of the way through the viewport, and everything by 55%.\n   */\n  @keyframes sb-ink-bleed-reveal {\n    0%,\n    12% {\n      filter: brightness(2) contrast(20);\n    }\n    55%,\n    100% {\n      filter: brightness(0.5) contrast(20);\n    }\n  }\n}\n"
+      },
+      {
+        "path": "core/ink-bleed.ts",
+        "source": "pieces/motion/ink-bleed/core/ink-bleed.ts",
+        "sha256": "aeba1b7ecbf053514fb5d15b0f666f2ab9d4643f57b9da676d11852feee37b58",
+        "content": "import { createGlSurface, type GlProgram, type GlSurface } from '../gl/surface';\nimport { holdAnimations, pageAnimations } from '../runtime/animation';\nimport { type Rgba, readColors } from '../runtime/color';\nimport { onReducedMotionChange, prefersReducedMotion } from '../runtime/media';\nimport {\n  claimRoot,\n  type OptionsInput,\n  type PieceInstance,\n  withDefaults,\n} from '../runtime/options';\nimport { observeSize } from '../runtime/resize';\nimport {\n  observeViewProgress,\n  supportsScrollTimeline,\n  viewProgress,\n} from '../runtime/scroll';\nimport { onThemeChange } from '../runtime/theme';\nimport { nextFrame } from '../runtime/ticker';\nimport { observeVisibility } from '../runtime/visibility';\nimport { type Box, layOut, MAX_DROPS } from './layout';\nimport { FRAGMENT } from './shader';\n\nexport interface InkBleedOptions {\n  /** Seed for where the drops land: the same seed always draws the same blooms. */\n  seed: number;\n  /**\n   * Holds the effect at this point of the scroll, from 0 as the piece enters at the bottom of\n   * the viewport to 1 as it leaves at the top. Left unset, the piece follows the page.\n   */\n  progress: number | undefined;\n  intensity: number;\n}\n\nexport const defaults: InkBleedOptions = {\n  seed: 1,\n  progress: undefined,\n  intensity: 0.6,\n};\n\nconst COLORS = [\n  'var(--sb-ink-bleed-paper)',\n  'var(--sb-ink-bleed-text)',\n  'var(--sb-ink-bleed-wash)',\n  'var(--sb-ink-bleed-accent)',\n];\n\nconst rgb = (color: Rgba): number[] => color.slice(0, 3);\nconst luminance = ([r, g, b]: Rgba): number =>\n  0.2126 * r ** 2.2 + 0.7152 * g ** 2.2 + 0.0722 * b ** 2.2;\n\n/**\n * The text stays ordinary DOM text from start to end. The dried wash is drawn once, in WebGL,\n * behind it. Above it lies a veil: a grey map of when the ink reaches each point, copied out of\n * the same WebGL context, under a CSS filter that turns it into a sharp mask. The veil shows the\n * paper where the ink has not yet arrived and lets the text and the wash through where it has;\n * it blends with `lighten` over dark text, or is inverted and blends with `darken` over pale\n * text, so it never draws anything the page did not already have.\n *\n * The filter is a CSS animation that runs on a view timeline where the browser has one. Where it\n * does not, or when a fixed progress is set, the script marks the piece with `data-sb-scroll`,\n * which takes the animation off the view timeline, and holds it at the scroll progress itself, so\n * both paths draw the same picture. Under reduced motion the veil is gone and the text sits on\n * the dried wash.\n */\nexport function mount(\n  element: HTMLElement,\n  input: OptionsInput<InkBleedOptions> = {},\n): PieceInstance<InkBleedOptions> {\n  let options = withDefaults(defaults, input);\n  const releaseRoot = claimRoot(element, 'sb-ink-bleed');\n  const veil = document.createElement('div');\n  veil.className = 'sb-ink-bleed__veil';\n  veil.setAttribute('aria-hidden', 'true');\n  const map = document.createElement('canvas');\n  map.className = 'sb-ink-bleed__map';\n  const cover = document.createElement('div');\n  cover.className = 'sb-ink-bleed__cover';\n  veil.append(map, cover);\n  // The wash gets a layer of its own, because the surface fits its container's content box and\n  // the piece has padding.\n  const layer = document.createElement('div');\n  layer.className = 'sb-ink-bleed__wash';\n  layer.setAttribute('aria-hidden', 'true');\n  element.append(layer, veil);\n  const mapContext = map.getContext('2d');\n\n  let scripted = false;\n  let progress = 0;\n  let stopFollowing: (() => void) | undefined;\n  let stopDraw: (() => void) | undefined;\n  let destroyed = false;\n\n  // Made at the first draw, so a piece mounted and gone again within a frame builds nothing.\n  let surface: GlSurface | null | undefined;\n  let program: GlProgram | undefined;\n  const drops = new Float32Array(MAX_DROPS * 4);\n\n  /** The box the text takes up, from the piece's own children, in CSS pixels. */\n  function textBox(): Box {\n    const frame = element.getBoundingClientRect();\n    let left = Number.POSITIVE_INFINITY;\n    let top = Number.POSITIVE_INFINITY;\n    let right = Number.NEGATIVE_INFINITY;\n    let bottom = Number.NEGATIVE_INFINITY;\n    for (const child of Array.from(element.children)) {\n      if (child === veil || child === layer) continue;\n      const box = child.getBoundingClientRect();\n      if (box.width === 0 || box.height === 0) continue;\n      left = Math.min(left, box.left - frame.left);\n      top = Math.min(top, box.top - frame.top);\n      right = Math.max(right, box.right - frame.left);\n      bottom = Math.max(bottom, box.bottom - frame.top);\n    }\n    if (left < right && top < bottom) {\n      return { x: left, y: top, width: right - left, height: bottom - top };\n    }\n    // With nothing inside, the middle of the piece is washed.\n    const width = element.clientWidth;\n    const height = element.clientHeight;\n    return { x: width * 0.2, y: height * 0.25, width: width * 0.6, height: height * 0.5 };\n  }\n\n  function draw(): void {\n    stopDraw = undefined;\n    stale = false;\n    const width = element.clientWidth;\n    const height = element.clientHeight;\n    if (!mapContext || width < 1 || height < 1) return;\n    if (surface === undefined) {\n      surface = createGlSurface(layer, {\n        onRestore: () => schedule(),\n        onResize: () => schedule(),\n      });\n      program = surface?.program(FRAGMENT);\n    }\n    if (!surface || !program) return;\n    const [paper, text, wash, accent] = readColors(element, COLORS) as [Rgba, Rgba, Rgba, Rgba];\n    const pale = luminance(text) > luminance(paper);\n    const box = textBox();\n    const bloom = layOut(options.seed, box);\n    drops.fill(0);\n    bloom.drops.forEach((drop, index) => {\n      drops.set([drop.x, height - drop.y, drop.start, drop.pigment], index * 4);\n    });\n    program\n      .set('uSize', [width, height])\n      .set('uBox', [box.x, height - box.y - box.height, box.x + box.width, height - box.y])\n      .set('uMargin', bloom.margin)\n      .set('uCount', bloom.drops.length)\n      .set('uDrop', drops)\n      .set('uPace', bloom.pace)\n      .set('uSpan', bloom.span)\n      .set('uFiber', bloom.fiber)\n      .set('uSeed', [(options.seed * 13) % 997, (options.seed * 7) % 991])\n      .set('uPaper', rgb(paper))\n      .set('uWash', rgb(wash))\n      .set('uAccent', rgb(accent))\n      .set('uLetters', rgb(text))\n      .set('uDark', pale ? 1 : 0)\n      .set('uLoad', 0.12 + 0.4 * options.intensity)\n      .set('uMode', 0);\n    // The map is smooth, so half the resolution is enough under the filter.\n    surface.setScale(0.5);\n    surface.draw(program);\n    if (!surface.ready) return;\n    const mapWidth = surface.width;\n    const mapHeight = surface.height;\n    if (map.width !== mapWidth || map.height !== mapHeight) {\n      map.width = mapWidth;\n      map.height = mapHeight;\n    }\n    // A WebGL canvas can be copied until the frame is shown, so this reads the map just drawn.\n    mapContext.drawImage(surface.canvas, 0, 0, mapWidth, mapHeight);\n    program.set('uMode', 1);\n    surface.setScale(1);\n    surface.draw(program);\n    const [r, g, b] = rgb(paper).map((value) => Math.round((pale ? 1 - value : value) * 255));\n    cover.style.backgroundColor = `rgb(${r} ${g} ${b})`;\n    element.toggleAttribute('data-sb-ink-pale', pale);\n    element.setAttribute('data-sb-ink-ready', '');\n  }\n\n  // The wash is drawn the first time the piece is on screen, and again after a change, then not\n  // at all while the page scrolls. The first draw waits one more frame, so a piece mounted and\n  // removed at once, as a router may do, never builds its shader.\n  let onScreen = false;\n  let stale = true;\n  let first = true;\n  function schedule(): void {\n    stale = true;\n    if (destroyed || !onScreen) return;\n    stopDraw ??= first\n      ? nextFrame(() => {\n          first = false;\n          stopDraw = nextFrame(draw);\n        })\n      : nextFrame(draw);\n  }\n\n  // The animation lasts a nominal second, so a progress of 0.4 is 0.4 seconds in.\n  const hold = (value: number) => {\n    progress = Math.min(1, Math.max(0, value));\n    holdAnimations(element, progress);\n  };\n\n  function apply(): void {\n    stopFollowing?.();\n    stopFollowing = undefined;\n    const fixed = options.progress;\n    const wasScripted = scripted;\n    scripted = fixed !== undefined || !supportsScrollTimeline();\n    if (scripted) {\n      element.setAttribute('data-sb-scroll', '');\n      hold(fixed ?? viewProgress(element));\n      // Under reduced motion there is nothing to move, so there is nothing to listen to.\n      if (fixed === undefined && !prefersReducedMotion()) {\n        stopFollowing = observeViewProgress(element, hold);\n      }\n    } else {\n      element.removeAttribute('data-sb-scroll');\n      // Animations the script paused stay paused on the view timeline until played again.\n      if (wasScripted) {\n        for (const animation of element.getAnimations({ subtree: true })) {\n          if (animation.playState === 'paused') animation.play();\n        }\n      }\n    }\n  }\n\n  // Content added later, such as a framework re-rendering children, starts new animations.\n  const onStart = () => {\n    if (scripted && pageAnimations(element).some((animation) => animation.playState !== 'paused'))\n      hold(progress);\n  };\n  element.addEventListener('animationstart', onStart);\n  const stops = [\n    observeVisibility(element, (visible) => {\n      onScreen = visible;\n      if (visible && stale) schedule();\n    }),\n    onReducedMotionChange(() => apply()),\n    onThemeChange(() => schedule()),\n    // The text rewraps when its box changes, as when a font arrives, and the wash follows it.\n    observeSize(element, () => schedule()),\n  ];\n  document.fonts?.ready.then(() => schedule());\n  apply();\n  schedule();\n\n  return {\n    update(next) {\n      const before = options;\n      options = withDefaults(defaults, next);\n      if (options.seed !== before.seed || options.intensity !== before.intensity) schedule();\n      apply();\n    },\n    destroy() {\n      destroyed = true;\n      stopDraw?.();\n      stopFollowing?.();\n      for (const stop of stops) stop();\n      element.removeEventListener('animationstart', onStart);\n      element.removeAttribute('data-sb-scroll');\n      element.removeAttribute('data-sb-ink-ready');\n      element.removeAttribute('data-sb-ink-pale');\n      surface?.destroy();\n      layer.remove();\n      veil.remove();\n      releaseRoot();\n    },\n  };\n}\n"
+      },
+      {
+        "path": "core/layout.ts",
+        "source": "pieces/motion/ink-bleed/core/layout.ts",
+        "sha256": "8d6b4431437b1588f326a9af07bf4dc6fd8c9f4c504b14ecedb6390b1e8df9e0",
+        "content": "import { createRandom } from '../runtime/random';\n\n/** A box in CSS pixels, measured from the piece's top left corner. */\nexport interface Box {\n  x: number;\n  y: number;\n  width: number;\n  height: number;\n}\n\n/** Where a drop of ink lands, when (0 to 1 of the reveal) and with which pigment (0 or 1). */\nexport interface Drop {\n  x: number;\n  y: number;\n  start: number;\n  pigment: number;\n}\n\nexport interface Bloom {\n  drops: Drop[];\n  /** The distance that sets the pace of the spread, in CSS pixels. */\n  span: number;\n  /** Scales the spread so the wet area around the text is reached by `LAST`. */\n  pace: number;\n  /** How far the wet area reaches past the text, in CSS pixels. */\n  margin: number;\n  /** The direction of the paper's fibers, in radians. */\n  fiber: number;\n}\n\n/** The most drops the shader takes. */\nexport const MAX_DROPS = 7;\n/** The spread follows distance to this power, so it slows as it goes, like water soaking out. */\nexport const SPREAD = 1.7;\n/**\n * The arrival time, without the paper's unevenness, of the last point of the wet area. The\n * unevenness stretches a few points later, and the reveal ends at 1.\n */\nexport const LAST = 0.8;\n\n/** The arrival time at `x, y` of ink from `drop`, before the paper bends it. */\nexport function arrival(drop: Drop, x: number, y: number, bloom: Bloom): number {\n  return drop.start + bloom.pace * (Math.hypot(x - drop.x, y - drop.y) / bloom.span) ** SPREAD;\n}\n\n/**\n * Lays out the drops that wet the paper around `text`: a first drop near the start of the text,\n * the rest spread along it at slightly later times, alternating loosely between two pigments.\n */\nexport function layOut(seed: number, text: Box): Bloom {\n  const random = createRandom(seed);\n  const area = text.width * text.height;\n  const count = Math.max(3, Math.min(MAX_DROPS, Math.round(area / 70000) + 2));\n  const margin = Math.max(24, Math.min(80, Math.min(text.width, text.height) * 0.2));\n  const span = Math.hypot(text.width, text.height) + margin * 2;\n  const wide = text.width >= text.height;\n  const drops: Drop[] = [];\n  for (let index = 0; index < count; index++) {\n    // Stratified along the longer side, so the drops cover the text without clumping.\n    const along = (index + random.range(index === 0 ? 0.1 : 0.2, index === 0 ? 0.4 : 0.8)) / count;\n    const across = random.range(0.15, 0.85);\n    drops.push({\n      x: text.x + text.width * (wide ? along : across),\n      y: text.y + text.height * (wide ? across : along),\n      start: index === 0 ? 0 : random.range(0.04, 0.3),\n      pigment: random.next() < 0.3 ? 1 : 0,\n    });\n  }\n  // The first drop lands where reading starts; the others follow in the order they land.\n  drops.sort((a, b) => a.start - b.start);\n  const bloom: Bloom = { drops, span, pace: 1, margin, fiber: random.range(-0.5, 0.5) };\n  // The pace that brings ink to the last point of the wet area at LAST, found by bisection over\n  // a grid of points, since a later drop's start does not scale with the pace.\n  const latest = (): number => {\n    let last = 0;\n    const steps = 16;\n    for (let row = 0; row <= steps; row++) {\n      for (let column = 0; column <= steps; column++) {\n        const x = text.x - margin + ((text.width + margin * 2) * column) / steps;\n        const y = text.y - margin + ((text.height + margin * 2) * row) / steps;\n        let first = Number.POSITIVE_INFINITY;\n        for (const drop of drops) first = Math.min(first, arrival(drop, x, y, bloom));\n        last = Math.max(last, first);\n      }\n    }\n    return last;\n  };\n  let low = 0;\n  let high = 64;\n  for (let step = 0; step < 22; step++) {\n    bloom.pace = (low + high) / 2;\n    if (latest() > LAST) high = bloom.pace;\n    else low = bloom.pace;\n  }\n  bloom.pace = low;\n  return bloom;\n}\n"
+      },
+      {
+        "path": "core/shader.ts",
+        "source": "pieces/motion/ink-bleed/core/shader.ts",
+        "sha256": "9bcfe996efb5016a98960abfca23ddd460cfa3cbe7e5fe58ca06a1cec2939596",
+        "content": "import { linkGlsl, noiseGlsl } from '../materials/glsl';\nimport { inkGlsl } from '../materials/ink-glsl';\nimport { MAX_DROPS, SPREAD } from './layout';\n\n/*\n * One shader, drawn twice. Coordinates are CSS pixels with y up (GLSL's way).\n *\n * `spread` is when the ink from drop `i` reaches a point: its start plus the distance to the drop\n * to a power, so the front slows as it goes. The distance is stretched along the paper's fibers\n * and bent by a slow unevenness of the sheet. The front the veil shows is also frayed by streaks\n * that run with the fibers, so it fingers out; the blooms are not, so the first and second\n * arrivals give each point a bloom and, where the two are close, one seam where two blooms met and\n * pushed pigment into a line, wandering a little off the meeting line as a real one does.\n *\n * With uMode 0 it writes the first arrival as a grey level for the veil above the text: 0.5 over\n * (2 - 1.5 t), so a brightness filter that falls in a straight line from 2 to 0.5 moves the\n * threshold through t in a straight line too. With uMode 1 it draws the dried wash: the wet area\n * is the text's box grown by a margin and worn by a slow unevenness, washed with the ink recipe\n * (crisp edge, dark dried rim, feathers on damp paper, granulation), thinner far from each drop,\n * with the seams and the two pigments mixing across them. Points too far past the wet area for\n * its feathers to reach are plain paper, and never wet in the map. Last, where the wash would leave the\n * text under 4.8 to 1, it is mixed back toward the paper until the text reaches it.\n */\nexport const FRAGMENT = `${linkGlsl(noiseGlsl, inkGlsl)}\nuniform vec2 uSize;\nuniform vec4 uBox;\nuniform float uMargin;\nuniform int uCount;\nuniform vec4 uDrop[${MAX_DROPS}];\nuniform float uPace;\nuniform float uSpan;\nuniform float uFiber;\nuniform vec2 uSeed;\nuniform vec3 uPaper;\nuniform vec3 uWash;\nuniform vec3 uAccent;\nuniform vec3 uLetters;\nuniform float uDark;\nuniform float uLoad;\nuniform int uMode;\nvec2 spread(vec2 p, int i) {\nvec2 dir = vec2(cos(uFiber), sin(uFiber));\nvec2 side = vec2(-dir.y, dir.x);\nvec2 v = p - uDrop[i].xy;\nfloat d = length(vec2(dot(v, dir) / 1.25, dot(v, side)));\nfloat s = float(i) * 17.0;\nd *= 1.0 + 0.5 * (sbFbm(p / 140.0 + s, uSeed, 3) - 0.5);\nfloat frayed = d * (1.0 + 0.16 * (sbFbm(vec2(dot(p, dir) / 30.0, dot(p, side) / 9.0) + s, uSeed + 3.0, 3) - 0.5));\nreturn uDrop[i].z + uPace * pow(vec2(d, frayed) / uSpan, vec2(${SPREAD.toFixed(2)}));\n}\nfloat box(vec2 p) {\nvec2 c = (uBox.xy + uBox.zw) * 0.5;\nvec2 h = (uBox.zw - uBox.xy) * 0.5 + uMargin;\nfloat r = min(uMargin * 1.6, min(h.x, h.y));\nvec2 q = abs(p - c) - h + r;\nreturn length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;\n}\nfloat wet(vec2 p, float b) {\nreturn b + (sbFbm(p / 130.0, uSeed + 11.0, 3) - 0.5) * uMargin * 1.5 + (sbFbm(p / 23.0, uSeed + 19.0, 2) - 0.5) * 5.0;\n}\nvec3 linear(vec3 c) {\nreturn pow(max(c, 0.0), vec3(2.2));\n}\nfloat luminance(vec3 c) {\nreturn dot(linear(c), vec3(0.2126, 0.7152, 0.0722));\n}\nvoid main() {\nfloat ratio = uResolution.x / uSize.x;\nvec2 p = gl_FragCoord.xy / ratio;\nfloat aa = 0.75 / ratio;\nfloat dither = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;\nfloat b = box(p);\nif (b > uMargin * 0.75 + 40.0) {\noutColor = vec4(uMode == 0 ? vec3(1.0) : uPaper + dither, 1.0);\nreturn;\n}\nfloat front = 9.0;\nfloat t1 = 9.0;\nfloat t2 = 9.0;\nint i1 = 0;\nint i2 = 0;\nfor (int i = 0; i < ${MAX_DROPS}; i++) {\nif (i >= uCount) break;\nvec2 t = spread(p, i);\nfront = min(front, t.y);\nif (t.x < t1) { t2 = t1; i2 = i1; t1 = t.x; i1 = i; } else if (t.x < t2) { t2 = t.x; i2 = i; }\n}\nif (uMode == 0) {\nfloat t = 0.08 + 0.84 * clamp(front, 0.0, 1.0);\noutColor = vec4(vec3(0.5 / (2.0 - 1.5 * t) + dither), 1.0);\nreturn;\n}\nfloat sd = wet(p, b);\nvec2 n = vec2(box(p + vec2(1.0, 0.0)) - box(p - vec2(1.0, 0.0)), box(p + vec2(0.0, 1.0)) - box(p - vec2(0.0, 1.0)));\nn /= max(length(n), 0.0001);\nfloat density = sbInkWash(sd, n, p, uSeed, uFiber, 9.0, 0.85, mix(0.45, 0.25, uDark), uLoad, aa);\ndensity *= 1.0 - 0.45 * smoothstep(0.0, 0.5, t1 - uDrop[i1].z);\nfloat g = t2 - t1;\nfloat w = max(fwidth(g), 0.00001) * ratio;\nfloat inside = 1.0 - smoothstep(-2.0, 2.0, sd);\nfloat wander = max(0.0, sbFbm(p / 7.0, uSeed + 41.0, 2) - 0.4) * 6.0 * w;\nfloat seam = uCount > 1 ? (1.0 - smoothstep(0.0, 1.6 * w, abs(g - wander))) * inside : 0.0;\ndensity += uLoad * 1.1 * seam;\nvec3 c1 = uDrop[i1].w > 0.5 ? uAccent : uWash;\nvec3 c2 = uDrop[i2].w > 0.5 ? uAccent : uWash;\nvec3 pigment = mix(c1, c2, 0.5 * (1.0 - smoothstep(0.0, 8.0 * w, g)));\nvec3 color = sbInkOver(uPaper, pigment, density, uDark);\nfloat lt = luminance(uLetters);\nfloat lc = luminance(color);\nfloat lp = luminance(uPaper);\nbool light = lt > lp;\nfloat need = light ? (lt + 0.05) / 4.8 - 0.05 : 4.8 * (lt + 0.05) - 0.05;\nfloat lack = light ? lc - need : need - lc;\nif (lack > 0.0) color = pow(mix(linear(color), linear(uPaper), clamp(lack / max(abs(lp - lc), 0.0001), 0.0, 1.0)), vec3(1.0 / 2.2));\noutColor = vec4(color + dither, 1.0);\n}\n`;\n"
+      },
+      {
+        "path": "ink-bleed.component.ts",
+        "source": "pieces/motion/ink-bleed/angular/ink-bleed.component.ts",
+        "sha256": "bfcd43db0d890e3d60916b829f4606095b82678965463b7789cfbbdf8c3da03c",
+        "content": "import {\n  afterNextRender,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  DestroyRef,\n  ElementRef,\n  effect,\n  inject,\n  input,\n  ViewEncapsulation,\n} from '@angular/core';\nimport type { PieceInstance } from './runtime/options';\nimport { type InkBleedOptions, mount } from './core/ink-bleed';\n\n@Component({\n  selector: 'sb-ink-bleed',\n  template: '<ng-content />',\n  styleUrl: './core/ink-bleed.css',\n  // The stylesheet is already scoped by its sb- class prefix and cascade layer.\n  encapsulation: ViewEncapsulation.None,\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: { class: 'sb-ink-bleed' },\n})\nexport class InkBleedComponent {\n  readonly seed = input<number>();\n  readonly progress = input<number>();\n  readonly intensity = input<number>();\n\n  private readonly options = computed(() => ({\n    seed: this.seed(),\n    progress: this.progress(),\n    intensity: this.intensity(),\n  }));\n\n  constructor() {\n    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;\n    let piece: PieceInstance<InkBleedOptions> | undefined;\n    // afterNextRender never runs during server rendering, so the piece only mounts in a browser.\n    afterNextRender(() => {\n      piece = mount(host, this.options());\n    });\n    effect(() => {\n      const options = this.options();\n      piece?.update(options);\n    });\n    inject(DestroyRef).onDestroy(() => {\n      piece?.destroy();\n      piece = undefined;\n    });\n  }\n}\n"
+      },
+      {
+        "path": "ink-bleed.element.ts",
+        "source": "pieces/motion/ink-bleed/vanilla/ink-bleed.element.ts",
+        "sha256": "dd38450b1033c34c0cb20b9f468accbd4d162ca53b41c676fd890b85b0f95c4f",
+        "content": "import {\n  type AttributeType,\n  observedAttributes,\n  parseAttribute,\n  propName,\n} from './runtime/element';\nimport { defineElement, ElementBase } from './runtime/env';\nimport type { OptionsInput, PieceInstance } from './runtime/options';\nimport { type InkBleedOptions, mount } from './core/ink-bleed';\n\nconst types = {\n  seed: 'number',\n  progress: 'number',\n  intensity: 'number',\n} satisfies Record<keyof InkBleedOptions, AttributeType>;\n\ntype Key = keyof InkBleedOptions;\n\n/** `<sb-ink-bleed>`: the plain HTML version. Set options as attributes or as properties. */\nexport class InkBleedElement extends ElementBase {\n  static readonly observedAttributes = observedAttributes(types);\n\n  #options: OptionsInput<InkBleedOptions> = {};\n  #piece: PieceInstance<InkBleedOptions> | undefined;\n\n  connectedCallback(): void {\n    // A property set before the element was defined hides the setter; move it through the setter.\n    for (const key of Object.keys(types) as Key[]) {\n      if (!Object.hasOwn(this, key)) continue;\n      const value = this[key];\n      Reflect.deleteProperty(this, key);\n      this.#set(key, value);\n    }\n    this.#piece ??= mount(this, this.#options);\n  }\n\n  disconnectedCallback(): void {\n    this.#piece?.destroy();\n    this.#piece = undefined;\n  }\n\n  attributeChangedCallback(name: string, _previous: string | null, value: string | null): void {\n    const key = propName(name) as Key;\n    this.#set(key, parseAttribute(types[key], value));\n  }\n\n  #set(key: Key, value: unknown): void {\n    this.#options = { ...this.#options, [key]: value };\n    this.#piece?.update(this.#options);\n  }\n\n  get seed(): number | undefined {\n    return this.#options.seed;\n  }\n  set seed(value: number | undefined) {\n    this.#set('seed', value);\n  }\n\n  get progress(): number | undefined {\n    return this.#options.progress;\n  }\n  set progress(value: number | undefined) {\n    this.#set('progress', value);\n  }\n\n  get intensity(): number | undefined {\n    return this.#options.intensity;\n  }\n  set intensity(value: number | undefined) {\n    this.#set('intensity', value);\n  }\n}\n\ndefineElement('sb-ink-bleed', InkBleedElement);\n\ndeclare global {\n  interface HTMLElementTagNameMap {\n    'sb-ink-bleed': InkBleedElement;\n  }\n}\n"
+      },
+      {
+        "path": "InkBleed.svelte",
+        "source": "pieces/motion/ink-bleed/svelte/InkBleed.svelte",
+        "sha256": "ece3468d2ae07684f22eb52927adf8b7bba7173ea40627b052218aedfe20a75c",
+        "content": "<script lang=\"ts\">\nimport type { HTMLAttributes } from 'svelte/elements';\nimport type { PieceInstance } from './runtime/options';\nimport { type InkBleedOptions, mount } from './core/ink-bleed';\nimport './core/ink-bleed.css';\n\ninterface Props extends HTMLAttributes<HTMLDivElement> {\n  seed?: number;\n  progress?: number;\n  intensity?: number;\n}\n\nlet { seed, progress, intensity, class: className, children, ...rest }: Props = $props();\n\nlet root: HTMLDivElement;\nlet piece: PieceInstance<InkBleedOptions> | undefined;\n\n$effect(() => {\n  const instance = mount(root);\n  piece = instance;\n  return () => {\n    instance.destroy();\n    piece = undefined;\n  };\n});\n\n// Declared after the mount effect, so it runs second and the first frame has these values.\n$effect(() => {\n  piece?.update({ seed, progress, intensity });\n});\n</script>\n\n<div {...rest} bind:this={root} class={['sb-ink-bleed', className]}>\n  {@render children?.()}\n</div>\n"
+      },
+      {
+        "path": "InkBleed.tsx",
+        "source": "pieces/motion/ink-bleed/react/InkBleed.tsx",
+        "sha256": "e1e31ce746eadd719a19d6083b7fe595ddbe7b9350a21705a792fc364d810971",
+        "content": "'use client';\n\nimport { type HTMLAttributes, useEffect, useRef } from 'react';\nimport type { PieceInstance } from './runtime/options';\nimport { type InkBleedOptions, mount } from './core/ink-bleed';\nimport './core/ink-bleed.css';\n\nexport interface InkBleedProps\n  extends Partial<InkBleedOptions>,\n    Omit<HTMLAttributes<HTMLDivElement>, keyof InkBleedOptions> {}\n\nexport function InkBleed({\n  seed,\n  progress,\n  intensity,\n  className,\n  children,\n  ...rest\n}: InkBleedProps) {\n  const root = useRef<HTMLDivElement>(null);\n  const piece = useRef<PieceInstance<InkBleedOptions> | null>(null);\n\n  useEffect(() => {\n    if (!root.current) return;\n    const instance = mount(root.current);\n    piece.current = instance;\n    return () => {\n      instance.destroy();\n      piece.current = null;\n    };\n  }, []);\n\n  // Runs after the mount effect in the same commit, so the first frame already has these values.\n  useEffect(() => {\n    piece.current?.update({ seed, progress, intensity });\n  }, [seed, progress, intensity]);\n\n  return (\n    <div {...rest} ref={root} className={className ? `sb-ink-bleed ${className}` : 'sb-ink-bleed'}>\n      {children}\n    </div>\n  );\n}\n"
+      },
+      {
+        "path": "InkBleed.vue",
+        "source": "pieces/motion/ink-bleed/vue/InkBleed.vue",
+        "sha256": "2c1b9194fc10772faf78035579a883d2f9a16d6bdc0d7bc700ac5117e039ca72",
+        "content": "<script setup lang=\"ts\">\nimport { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';\nimport type { PieceInstance } from './runtime/options';\nimport { type InkBleedOptions, mount } from './core/ink-bleed';\nimport './core/ink-bleed.css';\n\nconst props = defineProps<{\n  seed?: number;\n  progress?: number;\n  intensity?: number;\n}>();\n\nconst root = useTemplateRef<HTMLDivElement>('root');\nlet piece: PieceInstance<InkBleedOptions> | undefined;\n\nonMounted(() => {\n  if (root.value) piece = mount(root.value, { ...props });\n});\n\nwatch(\n  () => ({ ...props }),\n  (options) => piece?.update(options),\n);\n\nonBeforeUnmount(() => {\n  piece?.destroy();\n  piece = undefined;\n});\n</script>\n\n<template>\n  <div ref=\"root\" class=\"sb-ink-bleed\"><slot /></div>\n</template>\n"
+      },
+      {
+        "path": "usage.html",
+        "source": "pieces/motion/ink-bleed/vanilla/usage.html",
+        "sha256": "ea835a07b65eee16299a9a5754ef5eee09dd4048d2c3b4a6793138323ed910d0",
+        "content": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>Ink bleed</title>\n    <link rel=\"stylesheet\" href=\"./core/ink-bleed.css\" />\n    <script type=\"module\" src=\"./ink-bleed.element.js\"></script>\n    <style>\n      html {\n        color-scheme: light dark;\n      }\n      body {\n        margin: 0;\n      }\n      sb-ink-bleed {\n        display: block;\n        height: 100vh;\n      }\n    </style>\n  </head>\n  <body>\n    <sb-ink-bleed></sb-ink-bleed>\n  </body>\n</html>\n"
+      }
+    ],
+    "js": [
+      {
+        "path": "core/ink-bleed.css",
+        "source": "pieces/motion/ink-bleed/core/ink-bleed.css",
+        "sha256": "81a6f2a81ee249ba6cbd27f725c32bdd5f6d3281af3fe2bbf7443886c8ffb262",
+        "content": "@layer swatchbook {\n  /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */\n  :root {\n    --sb-ink-bleed-paper: light-dark(#f1ede4, #181a21);\n    --sb-ink-bleed-text: light-dark(#1d1d22, #e8e2d3);\n    --sb-ink-bleed-wash: light-dark(#3c4e8f, #93a6cb);\n    --sb-ink-bleed-accent: light-dark(#9b5a3b, #cf9470);\n  }\n\n  .sb-ink-bleed {\n    position: relative;\n    isolation: isolate;\n    display: grid;\n    place-content: center;\n    gap: 1rem;\n    min-block-size: 100vh;\n    padding: clamp(2.5rem, 8vw, 6rem) clamp(1.5rem, 6vw, 4rem);\n    background: var(--sb-ink-bleed-paper);\n    color: var(--sb-ink-bleed-text);\n    /* The piece's way through the viewport, which the reveal runs along. */\n    view-timeline: --sb-ink-bleed-view block;\n  }\n\n  .sb-ink-bleed > * {\n    max-inline-size: 36rem;\n    margin: 0;\n  }\n\n  /* The dried wash, drawn once, behind the text. */\n  .sb-ink-bleed > .sb-ink-bleed__wash {\n    position: absolute;\n    inset: 0;\n    z-index: -1;\n    max-inline-size: none;\n    pointer-events: none;\n  }\n\n  /*\n   * The veil: paper where the ink has not arrived. Its map is thresholded by the filter below and\n   * multiplied by the paper color, then lightens what is under it, so dark text and ink vanish\n   * into the paper and reappear where the map turns black. Over pale text it is inverted and\n   * darkens instead. It shows only once the script has drawn the map.\n   */\n  .sb-ink-bleed__veil {\n    display: none;\n    position: absolute;\n    inset: 0;\n    z-index: 1;\n    max-inline-size: none;\n    pointer-events: none;\n    mix-blend-mode: lighten;\n  }\n\n  .sb-ink-bleed[data-sb-ink-ready] > .sb-ink-bleed__veil {\n    display: block;\n  }\n\n  .sb-ink-bleed[data-sb-ink-pale] > .sb-ink-bleed__veil {\n    mix-blend-mode: darken;\n    filter: invert(1);\n  }\n\n  .sb-ink-bleed__map,\n  .sb-ink-bleed__cover {\n    position: absolute;\n    inset: 0;\n    inline-size: 100%;\n    block-size: 100%;\n  }\n\n  .sb-ink-bleed__cover {\n    mix-blend-mode: multiply;\n  }\n\n  /*\n   * The duration is nominal: the scroll timeline, or the script where there is none, maps scroll\n   * progress onto it, so 0 to 1 of the way through the viewport is 0 to 1 second.\n   */\n  .sb-ink-bleed__map {\n    animation: sb-ink-bleed-reveal 1s linear both;\n  }\n\n  @supports (animation-timeline: view()) {\n    .sb-ink-bleed:not([data-sb-scroll]) .sb-ink-bleed__map {\n      animation-timeline: --sb-ink-bleed-view;\n    }\n  }\n\n  /* The still state is the designed resting place: the text on the dried wash. */\n  @media (prefers-reduced-motion: reduce) {\n    .sb-ink-bleed[data-sb-ink-ready] > .sb-ink-bleed__veil {\n      display: none;\n    }\n\n    .sb-ink-bleed__map {\n      animation: none;\n    }\n  }\n\n  /*\n   * The map holds 0.5 / (2 - 1.5 t) for an arrival time t, so as brightness falls in a straight\n   * line from 2 to 0.5 the edge between paper and ink moves through t in a straight line too.\n   * Nothing shows before 12% of the way through the viewport, and everything by 55%.\n   */\n  @keyframes sb-ink-bleed-reveal {\n    0%,\n    12% {\n      filter: brightness(2) contrast(20);\n    }\n    55%,\n    100% {\n      filter: brightness(0.5) contrast(20);\n    }\n  }\n}\n"
+      },
+      {
+        "path": "core/ink-bleed.js",
+        "source": "pieces/motion/ink-bleed/core/ink-bleed.js",
+        "sha256": "aaa5079dac807f5d35c365dcb775bb2ab2db1eeee52d28053c74c746f25931b4",
+        "content": "import { createGlSurface } from '../gl/surface.js';\nimport { holdAnimations, pageAnimations } from '../runtime/animation.js';\nimport { readColors } from '../runtime/color.js';\nimport { onReducedMotionChange, prefersReducedMotion } from '../runtime/media.js';\nimport { claimRoot, withDefaults } from '../runtime/options.js';\nimport { observeSize } from '../runtime/resize.js';\nimport {\n  observeViewProgress,\n  supportsScrollTimeline,\n  viewProgress,\n} from '../runtime/scroll.js';\nimport { onThemeChange } from '../runtime/theme.js';\nimport { nextFrame } from '../runtime/ticker.js';\nimport { observeVisibility } from '../runtime/visibility.js';\nimport { layOut, MAX_DROPS } from './layout.js';\nimport { FRAGMENT } from './shader.js';\n\nexport const defaults = {\n  seed: 1,\n  progress: undefined,\n  intensity: 0.6,\n};\n\nconst COLORS = [\n  'var(--sb-ink-bleed-paper)',\n  'var(--sb-ink-bleed-text)',\n  'var(--sb-ink-bleed-wash)',\n  'var(--sb-ink-bleed-accent)',\n];\n\nconst rgb = (color) => color.slice(0, 3);\nconst luminance = ([r, g, b]) => 0.2126 * r ** 2.2 + 0.7152 * g ** 2.2 + 0.0722 * b ** 2.2;\n\n/**\n * The text stays ordinary DOM text from start to end. The dried wash is drawn once, in WebGL,\n * behind it. Above it lies a veil: a grey map of when the ink reaches each point, copied out of\n * the same WebGL context, under a CSS filter that turns it into a sharp mask. The veil shows the\n * paper where the ink has not yet arrived and lets the text and the wash through where it has;\n * it blends with `lighten` over dark text, or is inverted and blends with `darken` over pale\n * text, so it never draws anything the page did not already have.\n *\n * The filter is a CSS animation that runs on a view timeline where the browser has one. Where it\n * does not, or when a fixed progress is set, the script marks the piece with `data-sb-scroll`,\n * which takes the animation off the view timeline, and holds it at the scroll progress itself, so\n * both paths draw the same picture. Under reduced motion the veil is gone and the text sits on\n * the dried wash.\n */\nexport function mount(element, input = {}) {\n  let options = withDefaults(defaults, input);\n  const releaseRoot = claimRoot(element, 'sb-ink-bleed');\n  const veil = document.createElement('div');\n  veil.className = 'sb-ink-bleed__veil';\n  veil.setAttribute('aria-hidden', 'true');\n  const map = document.createElement('canvas');\n  map.className = 'sb-ink-bleed__map';\n  const cover = document.createElement('div');\n  cover.className = 'sb-ink-bleed__cover';\n  veil.append(map, cover);\n  // The wash gets a layer of its own, because the surface fits its container's content box and\n  // the piece has padding.\n  const layer = document.createElement('div');\n  layer.className = 'sb-ink-bleed__wash';\n  layer.setAttribute('aria-hidden', 'true');\n  element.append(layer, veil);\n  const mapContext = map.getContext('2d');\n\n  let scripted = false;\n  let progress = 0;\n  let stopFollowing;\n  let stopDraw;\n  let destroyed = false;\n\n  // Made at the first draw, so a piece mounted and gone again within a frame builds nothing.\n  let surface;\n  let program;\n  const drops = new Float32Array(MAX_DROPS * 4);\n\n  /** The box the text takes up, from the piece's own children, in CSS pixels. */\n  function textBox() {\n    const frame = element.getBoundingClientRect();\n    let left = Number.POSITIVE_INFINITY;\n    let top = Number.POSITIVE_INFINITY;\n    let right = Number.NEGATIVE_INFINITY;\n    let bottom = Number.NEGATIVE_INFINITY;\n    for (const child of Array.from(element.children)) {\n      if (child === veil || child === layer) continue;\n      const box = child.getBoundingClientRect();\n      if (box.width === 0 || box.height === 0) continue;\n      left = Math.min(left, box.left - frame.left);\n      top = Math.min(top, box.top - frame.top);\n      right = Math.max(right, box.right - frame.left);\n      bottom = Math.max(bottom, box.bottom - frame.top);\n    }\n    if (left < right && top < bottom) {\n      return { x: left, y: top, width: right - left, height: bottom - top };\n    }\n    // With nothing inside, the middle of the piece is washed.\n    const width = element.clientWidth;\n    const height = element.clientHeight;\n    return { x: width * 0.2, y: height * 0.25, width: width * 0.6, height: height * 0.5 };\n  }\n\n  function draw() {\n    stopDraw = undefined;\n    stale = false;\n    const width = element.clientWidth;\n    const height = element.clientHeight;\n    if (!mapContext || width < 1 || height < 1) return;\n    if (surface === undefined) {\n      surface = createGlSurface(layer, {\n        onRestore: () => schedule(),\n        onResize: () => schedule(),\n      });\n      program = surface?.program(FRAGMENT);\n    }\n    if (!surface || !program) return;\n    const [paper, text, wash, accent] = readColors(element, COLORS);\n    const pale = luminance(text) > luminance(paper);\n    const box = textBox();\n    const bloom = layOut(options.seed, box);\n    drops.fill(0);\n    bloom.drops.forEach((drop, index) => {\n      drops.set([drop.x, height - drop.y, drop.start, drop.pigment], index * 4);\n    });\n    program\n      .set('uSize', [width, height])\n      .set('uBox', [box.x, height - box.y - box.height, box.x + box.width, height - box.y])\n      .set('uMargin', bloom.margin)\n      .set('uCount', bloom.drops.length)\n      .set('uDrop', drops)\n      .set('uPace', bloom.pace)\n      .set('uSpan', bloom.span)\n      .set('uFiber', bloom.fiber)\n      .set('uSeed', [(options.seed * 13) % 997, (options.seed * 7) % 991])\n      .set('uPaper', rgb(paper))\n      .set('uWash', rgb(wash))\n      .set('uAccent', rgb(accent))\n      .set('uLetters', rgb(text))\n      .set('uDark', pale ? 1 : 0)\n      .set('uLoad', 0.12 + 0.4 * options.intensity)\n      .set('uMode', 0);\n    // The map is smooth, so half the resolution is enough under the filter.\n    surface.setScale(0.5);\n    surface.draw(program);\n    if (!surface.ready) return;\n    const mapWidth = surface.width;\n    const mapHeight = surface.height;\n    if (map.width !== mapWidth || map.height !== mapHeight) {\n      map.width = mapWidth;\n      map.height = mapHeight;\n    }\n    // A WebGL canvas can be copied until the frame is shown, so this reads the map just drawn.\n    mapContext.drawImage(surface.canvas, 0, 0, mapWidth, mapHeight);\n    program.set('uMode', 1);\n    surface.setScale(1);\n    surface.draw(program);\n    const [r, g, b] = rgb(paper).map((value) => Math.round((pale ? 1 - value : value) * 255));\n    cover.style.backgroundColor = `rgb(${r} ${g} ${b})`;\n    element.toggleAttribute('data-sb-ink-pale', pale);\n    element.setAttribute('data-sb-ink-ready', '');\n  }\n\n  // The wash is drawn the first time the piece is on screen, and again after a change, then not\n  // at all while the page scrolls. The first draw waits one more frame, so a piece mounted and\n  // removed at once, as a router may do, never builds its shader.\n  let onScreen = false;\n  let stale = true;\n  let first = true;\n  function schedule() {\n    stale = true;\n    if (destroyed || !onScreen) return;\n    stopDraw ??= first\n      ? nextFrame(() => {\n          first = false;\n          stopDraw = nextFrame(draw);\n        })\n      : nextFrame(draw);\n  }\n\n  // The animation lasts a nominal second, so a progress of 0.4 is 0.4 seconds in.\n  const hold = (value) => {\n    progress = Math.min(1, Math.max(0, value));\n    holdAnimations(element, progress);\n  };\n\n  function apply() {\n    stopFollowing?.();\n    stopFollowing = undefined;\n    const fixed = options.progress;\n    const wasScripted = scripted;\n    scripted = fixed !== undefined || !supportsScrollTimeline();\n    if (scripted) {\n      element.setAttribute('data-sb-scroll', '');\n      hold(fixed ?? viewProgress(element));\n      // Under reduced motion there is nothing to move, so there is nothing to listen to.\n      if (fixed === undefined && !prefersReducedMotion()) {\n        stopFollowing = observeViewProgress(element, hold);\n      }\n    } else {\n      element.removeAttribute('data-sb-scroll');\n      // Animations the script paused stay paused on the view timeline until played again.\n      if (wasScripted) {\n        for (const animation of element.getAnimations({ subtree: true })) {\n          if (animation.playState === 'paused') animation.play();\n        }\n      }\n    }\n  }\n\n  // Content added later, such as a framework re-rendering children, starts new animations.\n  const onStart = () => {\n    if (scripted && pageAnimations(element).some((animation) => animation.playState !== 'paused'))\n      hold(progress);\n  };\n  element.addEventListener('animationstart', onStart);\n  const stops = [\n    observeVisibility(element, (visible) => {\n      onScreen = visible;\n      if (visible && stale) schedule();\n    }),\n    onReducedMotionChange(() => apply()),\n    onThemeChange(() => schedule()),\n    // The text rewraps when its box changes, as when a font arrives, and the wash follows it.\n    observeSize(element, () => schedule()),\n  ];\n  document.fonts?.ready.then(() => schedule());\n  apply();\n  schedule();\n\n  return {\n    update(next) {\n      const before = options;\n      options = withDefaults(defaults, next);\n      if (options.seed !== before.seed || options.intensity !== before.intensity) schedule();\n      apply();\n    },\n    destroy() {\n      destroyed = true;\n      stopDraw?.();\n      stopFollowing?.();\n      for (const stop of stops) stop();\n      element.removeEventListener('animationstart', onStart);\n      element.removeAttribute('data-sb-scroll');\n      element.removeAttribute('data-sb-ink-ready');\n      element.removeAttribute('data-sb-ink-pale');\n      surface?.destroy();\n      layer.remove();\n      veil.remove();\n      releaseRoot();\n    },\n  };\n}\n"
+      },
+      {
+        "path": "core/layout.js",
+        "source": "pieces/motion/ink-bleed/core/layout.js",
+        "sha256": "e1cabd4c6e55b3ecc6c3ce3084d8b6d3518a5f5c9faa6461a774d392725baf5a",
+        "content": "import { createRandom } from '../runtime/random.js';\n\n/** The most drops the shader takes. */\nexport const MAX_DROPS = 7;\n/** The spread follows distance to this power, so it slows as it goes, like water soaking out. */\nexport const SPREAD = 1.7;\n/**\n * The arrival time, without the paper's unevenness, of the last point of the wet area. The\n * unevenness stretches a few points later, and the reveal ends at 1.\n */\nexport const LAST = 0.8;\n\n/** The arrival time at `x, y` of ink from `drop`, before the paper bends it. */\nexport function arrival(drop, x, y, bloom) {\n  return drop.start + bloom.pace * (Math.hypot(x - drop.x, y - drop.y) / bloom.span) ** SPREAD;\n}\n\n/**\n * Lays out the drops that wet the paper around `text`: a first drop near the start of the text,\n * the rest spread along it at slightly later times, alternating loosely between two pigments.\n */\nexport function layOut(seed, text) {\n  const random = createRandom(seed);\n  const area = text.width * text.height;\n  const count = Math.max(3, Math.min(MAX_DROPS, Math.round(area / 70000) + 2));\n  const margin = Math.max(24, Math.min(80, Math.min(text.width, text.height) * 0.2));\n  const span = Math.hypot(text.width, text.height) + margin * 2;\n  const wide = text.width >= text.height;\n  const drops = [];\n  for (let index = 0; index < count; index++) {\n    // Stratified along the longer side, so the drops cover the text without clumping.\n    const along = (index + random.range(index === 0 ? 0.1 : 0.2, index === 0 ? 0.4 : 0.8)) / count;\n    const across = random.range(0.15, 0.85);\n    drops.push({\n      x: text.x + text.width * (wide ? along : across),\n      y: text.y + text.height * (wide ? across : along),\n      start: index === 0 ? 0 : random.range(0.04, 0.3),\n      pigment: random.next() < 0.3 ? 1 : 0,\n    });\n  }\n  // The first drop lands where reading starts; the others follow in the order they land.\n  drops.sort((a, b) => a.start - b.start);\n  const bloom = { drops, span, pace: 1, margin, fiber: random.range(-0.5, 0.5) };\n  // The pace that brings ink to the last point of the wet area at LAST, found by bisection over\n  // a grid of points, since a later drop's start does not scale with the pace.\n  const latest = () => {\n    let last = 0;\n    const steps = 16;\n    for (let row = 0; row <= steps; row++) {\n      for (let column = 0; column <= steps; column++) {\n        const x = text.x - margin + ((text.width + margin * 2) * column) / steps;\n        const y = text.y - margin + ((text.height + margin * 2) * row) / steps;\n        let first = Number.POSITIVE_INFINITY;\n        for (const drop of drops) first = Math.min(first, arrival(drop, x, y, bloom));\n        last = Math.max(last, first);\n      }\n    }\n    return last;\n  };\n  let low = 0;\n  let high = 64;\n  for (let step = 0; step < 22; step++) {\n    bloom.pace = (low + high) / 2;\n    if (latest() > LAST) high = bloom.pace;\n    else low = bloom.pace;\n  }\n  bloom.pace = low;\n  return bloom;\n}\n"
+      },
+      {
+        "path": "core/shader.js",
+        "source": "pieces/motion/ink-bleed/core/shader.js",
+        "sha256": "7e83647cc5e858eef207443e8c8ca7b542f0e9c0f9f3dc680cda4f26b3ed5a98",
+        "content": "import { linkGlsl, noiseGlsl } from '../materials/glsl.js';\nimport { inkGlsl } from '../materials/ink-glsl.js';\nimport { MAX_DROPS, SPREAD } from './layout.js';\n\n/*\n * One shader, drawn twice. Coordinates are CSS pixels with y up (GLSL's way).\n *\n * `spread` is when the ink from drop `i` reaches a point: its start plus the distance to the drop\n * to a power, so the front slows as it goes. The distance is stretched along the paper's fibers\n * and bent by a slow unevenness of the sheet. The front the veil shows is also frayed by streaks\n * that run with the fibers, so it fingers out; the blooms are not, so the first and second\n * arrivals give each point a bloom and, where the two are close, one seam where two blooms met and\n * pushed pigment into a line, wandering a little off the meeting line as a real one does.\n *\n * With uMode 0 it writes the first arrival as a grey level for the veil above the text: 0.5 over\n * (2 - 1.5 t), so a brightness filter that falls in a straight line from 2 to 0.5 moves the\n * threshold through t in a straight line too. With uMode 1 it draws the dried wash: the wet area\n * is the text's box grown by a margin and worn by a slow unevenness, washed with the ink recipe\n * (crisp edge, dark dried rim, feathers on damp paper, granulation), thinner far from each drop,\n * with the seams and the two pigments mixing across them. Points too far past the wet area for\n * its feathers to reach are plain paper, and never wet in the map. Last, where the wash would leave the\n * text under 4.8 to 1, it is mixed back toward the paper until the text reaches it.\n */\nexport const FRAGMENT = `${linkGlsl(noiseGlsl, inkGlsl)}\nuniform vec2 uSize;\nuniform vec4 uBox;\nuniform float uMargin;\nuniform int uCount;\nuniform vec4 uDrop[${MAX_DROPS}];\nuniform float uPace;\nuniform float uSpan;\nuniform float uFiber;\nuniform vec2 uSeed;\nuniform vec3 uPaper;\nuniform vec3 uWash;\nuniform vec3 uAccent;\nuniform vec3 uLetters;\nuniform float uDark;\nuniform float uLoad;\nuniform int uMode;\nvec2 spread(vec2 p, int i) {\nvec2 dir = vec2(cos(uFiber), sin(uFiber));\nvec2 side = vec2(-dir.y, dir.x);\nvec2 v = p - uDrop[i].xy;\nfloat d = length(vec2(dot(v, dir) / 1.25, dot(v, side)));\nfloat s = float(i) * 17.0;\nd *= 1.0 + 0.5 * (sbFbm(p / 140.0 + s, uSeed, 3) - 0.5);\nfloat frayed = d * (1.0 + 0.16 * (sbFbm(vec2(dot(p, dir) / 30.0, dot(p, side) / 9.0) + s, uSeed + 3.0, 3) - 0.5));\nreturn uDrop[i].z + uPace * pow(vec2(d, frayed) / uSpan, vec2(${SPREAD.toFixed(2)}));\n}\nfloat box(vec2 p) {\nvec2 c = (uBox.xy + uBox.zw) * 0.5;\nvec2 h = (uBox.zw - uBox.xy) * 0.5 + uMargin;\nfloat r = min(uMargin * 1.6, min(h.x, h.y));\nvec2 q = abs(p - c) - h + r;\nreturn length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;\n}\nfloat wet(vec2 p, float b) {\nreturn b + (sbFbm(p / 130.0, uSeed + 11.0, 3) - 0.5) * uMargin * 1.5 + (sbFbm(p / 23.0, uSeed + 19.0, 2) - 0.5) * 5.0;\n}\nvec3 linear(vec3 c) {\nreturn pow(max(c, 0.0), vec3(2.2));\n}\nfloat luminance(vec3 c) {\nreturn dot(linear(c), vec3(0.2126, 0.7152, 0.0722));\n}\nvoid main() {\nfloat ratio = uResolution.x / uSize.x;\nvec2 p = gl_FragCoord.xy / ratio;\nfloat aa = 0.75 / ratio;\nfloat dither = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;\nfloat b = box(p);\nif (b > uMargin * 0.75 + 40.0) {\noutColor = vec4(uMode == 0 ? vec3(1.0) : uPaper + dither, 1.0);\nreturn;\n}\nfloat front = 9.0;\nfloat t1 = 9.0;\nfloat t2 = 9.0;\nint i1 = 0;\nint i2 = 0;\nfor (int i = 0; i < ${MAX_DROPS}; i++) {\nif (i >= uCount) break;\nvec2 t = spread(p, i);\nfront = min(front, t.y);\nif (t.x < t1) { t2 = t1; i2 = i1; t1 = t.x; i1 = i; } else if (t.x < t2) { t2 = t.x; i2 = i; }\n}\nif (uMode == 0) {\nfloat t = 0.08 + 0.84 * clamp(front, 0.0, 1.0);\noutColor = vec4(vec3(0.5 / (2.0 - 1.5 * t) + dither), 1.0);\nreturn;\n}\nfloat sd = wet(p, b);\nvec2 n = vec2(box(p + vec2(1.0, 0.0)) - box(p - vec2(1.0, 0.0)), box(p + vec2(0.0, 1.0)) - box(p - vec2(0.0, 1.0)));\nn /= max(length(n), 0.0001);\nfloat density = sbInkWash(sd, n, p, uSeed, uFiber, 9.0, 0.85, mix(0.45, 0.25, uDark), uLoad, aa);\ndensity *= 1.0 - 0.45 * smoothstep(0.0, 0.5, t1 - uDrop[i1].z);\nfloat g = t2 - t1;\nfloat w = max(fwidth(g), 0.00001) * ratio;\nfloat inside = 1.0 - smoothstep(-2.0, 2.0, sd);\nfloat wander = max(0.0, sbFbm(p / 7.0, uSeed + 41.0, 2) - 0.4) * 6.0 * w;\nfloat seam = uCount > 1 ? (1.0 - smoothstep(0.0, 1.6 * w, abs(g - wander))) * inside : 0.0;\ndensity += uLoad * 1.1 * seam;\nvec3 c1 = uDrop[i1].w > 0.5 ? uAccent : uWash;\nvec3 c2 = uDrop[i2].w > 0.5 ? uAccent : uWash;\nvec3 pigment = mix(c1, c2, 0.5 * (1.0 - smoothstep(0.0, 8.0 * w, g)));\nvec3 color = sbInkOver(uPaper, pigment, density, uDark);\nfloat lt = luminance(uLetters);\nfloat lc = luminance(color);\nfloat lp = luminance(uPaper);\nbool light = lt > lp;\nfloat need = light ? (lt + 0.05) / 4.8 - 0.05 : 4.8 * (lt + 0.05) - 0.05;\nfloat lack = light ? lc - need : need - lc;\nif (lack > 0.0) color = pow(mix(linear(color), linear(uPaper), clamp(lack / max(abs(lp - lc), 0.0001), 0.0, 1.0)), vec3(1.0 / 2.2));\noutColor = vec4(color + dither, 1.0);\n}\n`;\n"
+      },
+      {
+        "path": "ink-bleed.element.js",
+        "source": "pieces/motion/ink-bleed/vanilla/ink-bleed.element.js",
+        "sha256": "35d29fd5c39ec6e940657f9d1ac4efcdbb3f4e59d86b807790d3d2a432e3a55d",
+        "content": "import {\n  observedAttributes,\n  parseAttribute,\n  propName,\n} from './runtime/element.js';\nimport { defineElement, ElementBase } from './runtime/env.js';\nimport { mount } from './core/ink-bleed.js';\n\nconst types = {\n  seed: 'number',\n  progress: 'number',\n  intensity: 'number',\n};\n\n/** `<sb-ink-bleed>`: the plain HTML version. Set options as attributes or as properties. */\nexport class InkBleedElement extends ElementBase {\n  static observedAttributes = observedAttributes(types);\n\n  #options = {};\n  #piece;\n\n  connectedCallback() {\n    // A property set before the element was defined hides the setter; move it through the setter.\n    for (const key of Object.keys(types)) {\n      if (!Object.hasOwn(this, key)) continue;\n      const value = this[key];\n      Reflect.deleteProperty(this, key);\n      this.#set(key, value);\n    }\n    this.#piece ??= mount(this, this.#options);\n  }\n\n  disconnectedCallback() {\n    this.#piece?.destroy();\n    this.#piece = undefined;\n  }\n\n  attributeChangedCallback(name, _previous, value) {\n    const key = propName(name);\n    this.#set(key, parseAttribute(types[key], value));\n  }\n\n  #set(key, value) {\n    this.#options = { ...this.#options, [key]: value };\n    this.#piece?.update(this.#options);\n  }\n\n  get seed() {\n    return this.#options.seed;\n  }\n  set seed(value) {\n    this.#set('seed', value);\n  }\n\n  get progress() {\n    return this.#options.progress;\n  }\n  set progress(value) {\n    this.#set('progress', value);\n  }\n\n  get intensity() {\n    return this.#options.intensity;\n  }\n  set intensity(value) {\n    this.#set('intensity', value);\n  }\n}\n\ndefineElement('sb-ink-bleed', InkBleedElement);\n"
+      },
+      {
+        "path": "InkBleed.jsx",
+        "source": "pieces/motion/ink-bleed/react/InkBleed.jsx",
+        "sha256": "3cc956abade06b5f06c1a7438eb2fd293ca176fa7de642028896f200592c9853",
+        "content": "'use client';\n\nimport { useEffect, useRef } from 'react';\nimport { mount } from './core/ink-bleed.js';\nimport './core/ink-bleed.css';\n\nexport function InkBleed({ seed, progress, intensity, className, children, ...rest }) {\n  const root = useRef(null);\n  const piece = useRef(null);\n\n  useEffect(() => {\n    if (!root.current) return;\n    const instance = mount(root.current);\n    piece.current = instance;\n    return () => {\n      instance.destroy();\n      piece.current = null;\n    };\n  }, []);\n\n  // Runs after the mount effect in the same commit, so the first frame already has these values.\n  useEffect(() => {\n    piece.current?.update({ seed, progress, intensity });\n  }, [seed, progress, intensity]);\n\n  return (\n    <div {...rest} ref={root} className={className ? `sb-ink-bleed ${className}` : 'sb-ink-bleed'}>\n      {children}\n    </div>\n  );\n}\n"
+      },
+      {
+        "path": "InkBleed.svelte",
+        "source": "pieces/motion/ink-bleed/svelte/InkBleed.svelte",
+        "sha256": "e73881b67627b2e773133f4ea6fc6bec648099f899c1acf6bb1fb0dd3e607efa",
+        "content": "<script>\nimport { mount } from './core/ink-bleed.js';\nimport './core/ink-bleed.css';\n\nlet { seed, progress, intensity, class: className, children, ...rest } = $props();\n\nlet root;\nlet piece;\n\n$effect(() => {\n  const instance = mount(root);\n  piece = instance;\n  return () => {\n    instance.destroy();\n    piece = undefined;\n  };\n});\n\n// Declared after the mount effect, so it runs second and the first frame has these values.\n$effect(() => {\n  piece?.update({ seed, progress, intensity });\n});\n</script>\n\n<div {...rest} bind:this={root} class={['sb-ink-bleed', className]}>\n  {@render children?.()}\n</div>\n"
+      },
+      {
+        "path": "InkBleed.vue",
+        "source": "pieces/motion/ink-bleed/vue/InkBleed.vue",
+        "sha256": "f14cd018c98ba05303d8b0d8da0937a204bd378f6bf03a4d4366eaa33334dde9",
+        "content": "<script setup>\nimport { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';\nimport { mount } from './core/ink-bleed.js';\nimport './core/ink-bleed.css';\n\nconst props = defineProps({\n  seed: Number,\n  progress: Number,\n  intensity: Number,\n});\n\nconst root = useTemplateRef('root');\nlet piece;\n\nonMounted(() => {\n  if (root.value) piece = mount(root.value, { ...props });\n});\n\nwatch(\n  () => ({ ...props }),\n  (options) => piece?.update(options),\n);\n\nonBeforeUnmount(() => {\n  piece?.destroy();\n  piece = undefined;\n});\n</script>\n\n<template>\n  <div ref=\"root\" class=\"sb-ink-bleed\"><slot /></div>\n</template>\n"
+      },
+      {
+        "path": "usage.html",
+        "source": "pieces/motion/ink-bleed/vanilla/usage.html",
+        "sha256": "ea835a07b65eee16299a9a5754ef5eee09dd4048d2c3b4a6793138323ed910d0",
+        "content": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>Ink bleed</title>\n    <link rel=\"stylesheet\" href=\"./core/ink-bleed.css\" />\n    <script type=\"module\" src=\"./ink-bleed.element.js\"></script>\n    <style>\n      html {\n        color-scheme: light dark;\n      }\n      body {\n        margin: 0;\n      }\n      sb-ink-bleed {\n        display: block;\n        height: 100vh;\n      }\n    </style>\n  </head>\n  <body>\n    <sb-ink-bleed></sb-ink-bleed>\n  </body>\n</html>\n"
+      }
+    ]
+  }
+}

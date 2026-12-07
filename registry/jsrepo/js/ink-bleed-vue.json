@@ -1,0 +1,54 @@
+{
+	"name": "ink-bleed-vue",
+	"title": "Ink bleed (vue)",
+	"description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "<script setup>\nimport { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';\nimport { mount } from '../core/ink-bleed.js';\nimport '../core/ink-bleed.css';\n\nconst props = defineProps({\n  seed: Number,\n  progress: Number,\n  intensity: Number,\n});\n\nconst root = useTemplateRef('root');\nlet piece;\n\nonMounted(() => {\n  if (root.value) piece = mount(root.value, { ...props });\n});\n\nwatch(\n  () => ({ ...props }),\n  (options) => piece?.update(options),\n);\n\nonBeforeUnmount(() => {\n  piece?.destroy();\n  piece = undefined;\n});\n</script>\n\n<template>\n  <div ref=\"root\" class=\"sb-ink-bleed\"><slot /></div>\n</template>\n",
+			"path": "InkBleed.vue",
+			"_imports_": [
+				{
+					"import": "../core/ink-bleed.js",
+					"item": "ink-bleed-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/ink-bleed.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/ink-bleed.css",
+					"item": "ink-bleed-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/ink-bleed.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"ink-bleed-core"
+	],
+	"dependencies": [
+		{
+			"ecosystem": "js",
+			"name": "vue",
+			"version": "^3.5.0"
+		}
+	],
+	"devDependencies": [],
+	"categories": [
+		"motion",
+		"ink",
+		"vue"
+	]
+}

@@ -151,6 +151,46 @@
       },
       "coreBytes": 8298,
       "file": "pieces/diorama.json"
+    },
+    {
+      "id": "motion/ink-bleed",
+      "slug": "ink-bleed",
+      "name": "Ink bleed",
+      "category": "motion",
+      "material": "ink",
+      "description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+      "added": "1.0.0",
+      "animated": false,
+      "template": "scroll",
+      "role": "decorative",
+      "peerDependencies": {},
+      "screenshots": {
+        "light": "pieces/motion/ink-bleed/screenshot-light.webp",
+        "dark": "pieces/motion/ink-bleed/screenshot-dark.webp"
+      },
+      "frameworks": {
+        "react": [
+          "ts",
+          "js"
+        ],
+        "vue": [
+          "ts",
+          "js"
+        ],
+        "svelte": [
+          "ts",
+          "js"
+        ],
+        "angular": [
+          "ts"
+        ],
+        "vanilla": [
+          "ts",
+          "js"
+        ]
+      },
+      "coreBytes": 8508,
+      "file": "pieces/ink-bleed.json"
     }
   ]
 }

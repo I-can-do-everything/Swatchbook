@@ -1,0 +1,89 @@
+{
+	"name": "ink-bleed-vanilla",
+	"title": "Ink bleed (vanilla)",
+	"description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "import {\n  type AttributeType,\n  observedAttributes,\n  parseAttribute,\n  propName,\n} from '../../../../shared/runtime/element';\nimport { defineElement, ElementBase } from '../../../../shared/runtime/env';\nimport type { OptionsInput, PieceInstance } from '../../../../shared/runtime/options';\nimport { type InkBleedOptions, mount } from '../core/ink-bleed';\n\nconst types = {\n  seed: 'number',\n  progress: 'number',\n  intensity: 'number',\n} satisfies Record<keyof InkBleedOptions, AttributeType>;\n\ntype Key = keyof InkBleedOptions;\n\n/** `<sb-ink-bleed>`: the plain HTML version. Set options as attributes or as properties. */\nexport class InkBleedElement extends ElementBase {\n  static readonly observedAttributes = observedAttributes(types);\n\n  #options: OptionsInput<InkBleedOptions> = {};\n  #piece: PieceInstance<InkBleedOptions> | undefined;\n\n  connectedCallback(): void {\n    // A property set before the element was defined hides the setter; move it through the setter.\n    for (const key of Object.keys(types) as Key[]) {\n      if (!Object.hasOwn(this, key)) continue;\n      const value = this[key];\n      Reflect.deleteProperty(this, key);\n      this.#set(key, value);\n    }\n    this.#piece ??= mount(this, this.#options);\n  }\n\n  disconnectedCallback(): void {\n    this.#piece?.destroy();\n    this.#piece = undefined;\n  }\n\n  attributeChangedCallback(name: string, _previous: string | null, value: string | null): void {\n    const key = propName(name) as Key;\n    this.#set(key, parseAttribute(types[key], value));\n  }\n\n  #set(key: Key, value: unknown): void {\n    this.#options = { ...this.#options, [key]: value };\n    this.#piece?.update(this.#options);\n  }\n\n  get seed(): number | undefined {\n    return this.#options.seed;\n  }\n  set seed(value: number | undefined) {\n    this.#set('seed', value);\n  }\n\n  get progress(): number | undefined {\n    return this.#options.progress;\n  }\n  set progress(value: number | undefined) {\n    this.#set('progress', value);\n  }\n\n  get intensity(): number | undefined {\n    return this.#options.intensity;\n  }\n  set intensity(value: number | undefined) {\n    this.#set('intensity', value);\n  }\n}\n\ndefineElement('sb-ink-bleed', InkBleedElement);\n\ndeclare global {\n  interface HTMLElementTagNameMap {\n    'sb-ink-bleed': InkBleedElement;\n  }\n}\n",
+			"path": "ink-bleed.element.ts",
+			"_imports_": [
+				{
+					"import": "../../../../shared/runtime/element",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/element.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/env",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/env.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/options",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/options.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/ink-bleed",
+					"item": "ink-bleed-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/ink-bleed.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		},
+		{
+			"type": "swatchbook",
+			"role": "example",
+			"content": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>Ink bleed</title>\n    <link rel=\"stylesheet\" href=\"../core/ink-bleed.css\" />\n    <script type=\"module\" src=\"./ink-bleed.element.js\"></script>\n    <style>\n      html {\n        color-scheme: light dark;\n      }\n      body {\n        margin: 0;\n      }\n      sb-ink-bleed {\n        display: block;\n        height: 100vh;\n      }\n    </style>\n  </head>\n  <body>\n    <sb-ink-bleed></sb-ink-bleed>\n  </body>\n</html>\n",
+			"path": "usage.html",
+			"_imports_": [
+				{
+					"import": "../core/ink-bleed.css",
+					"item": "ink-bleed-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/ink-bleed.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [
+				"ink-bleed-core"
+			],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"runtime",
+		"ink-bleed-core"
+	],
+	"dependencies": [],
+	"devDependencies": [],
+	"categories": [
+		"motion",
+		"ink",
+		"vanilla"
+	]
+}

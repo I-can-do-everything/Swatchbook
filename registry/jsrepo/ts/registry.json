@@ -978,6 +978,228 @@
 				"paper",
 				"vanilla"
 			]
+		},
+		{
+			"name": "ink-bleed-core",
+			"title": "Ink bleed core",
+			"description": "The framework-free core of Ink bleed, used by every framework version.",
+			"type": "swatchbook",
+			"add": "when-needed",
+			"registryDependencies": [
+				"gl",
+				"runtime",
+				"materials"
+			],
+			"dependencies": [],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "core/ink-bleed.css",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "core/ink-bleed.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "core/layout.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "core/shader.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			]
+		},
+		{
+			"name": "ink-bleed-react",
+			"title": "Ink bleed (react)",
+			"description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"runtime",
+				"ink-bleed-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "react",
+					"version": "^19.0.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "InkBleed.tsx",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"motion",
+				"ink",
+				"react"
+			]
+		},
+		{
+			"name": "ink-bleed-vue",
+			"title": "Ink bleed (vue)",
+			"description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"runtime",
+				"ink-bleed-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "vue",
+					"version": "^3.5.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "InkBleed.vue",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"motion",
+				"ink",
+				"vue"
+			]
+		},
+		{
+			"name": "ink-bleed-svelte",
+			"title": "Ink bleed (svelte)",
+			"description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"runtime",
+				"ink-bleed-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "svelte",
+					"version": "^5.0.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "InkBleed.svelte",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"motion",
+				"ink",
+				"svelte"
+			]
+		},
+		{
+			"name": "ink-bleed-angular",
+			"title": "Ink bleed (angular)",
+			"description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"runtime",
+				"ink-bleed-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "@angular/core",
+					"version": "^22.0.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "ink-bleed.component.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"motion",
+				"ink",
+				"angular"
+			]
+		},
+		{
+			"name": "ink-bleed-vanilla",
+			"title": "Ink bleed (vanilla)",
+			"description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"runtime",
+				"ink-bleed-core"
+			],
+			"dependencies": [],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "ink-bleed.element.ts",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "example",
+					"path": "usage.html",
+					"registryDependencies": [
+						"ink-bleed-core"
+					],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"motion",
+				"ink",
+				"vanilla"
+			]
 		}
 	]
 }

@@ -1,0 +1,91 @@
+{
+  "$schema": "../../../schema/piece.schema.json",
+  "name": "Ink bleed",
+  "slug": "ink-bleed",
+  "category": "motion",
+  "material": "ink",
+  "description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+  "added": "1.0.0",
+  "animated": false,
+  "template": "scroll",
+  "stage": "page",
+  "props": [
+    {
+      "name": "seed",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 9999,
+      "step": 1,
+      "description": "Seed for where the drops land and how the paper takes them. The same seed always draws the same blooms."
+    },
+    {
+      "name": "progress",
+      "type": "number",
+      "optional": true,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "description": "Holds the effect at this point of the scroll, from 0 as the piece enters at the bottom of the viewport to 1 as it leaves at the top. Left unset, the piece follows the page."
+    },
+    {
+      "name": "intensity",
+      "type": "number",
+      "default": 0.6,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "description": "How much pigment the water carries, from a faint tint to a full wash. Text stays at 4.8 to 1 or better against it."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "The text the ink reveals. It stays real, selectable text throughout."
+    }
+  ],
+  "cssVars": [
+    {
+      "name": "--sb-ink-bleed-paper",
+      "light": "#f1ede4",
+      "dark": "#181a21",
+      "description": "The sheet: cold-press watercolor paper, or indigo-dyed paper."
+    },
+    {
+      "name": "--sb-ink-bleed-text",
+      "light": "#1d1d22",
+      "dark": "#e8e2d3",
+      "description": "The text, which the wash keeps at 4.8 to 1 or better."
+    },
+    {
+      "name": "--sb-ink-bleed-wash",
+      "light": "#3c4e8f",
+      "dark": "#93a6cb",
+      "description": "The main pigment: ultramarine, or a pale blue gouache on indigo."
+    },
+    {
+      "name": "--sb-ink-bleed-accent",
+      "light": "#9b5a3b",
+      "dark": "#cf9470",
+      "description": "The second pigment some drops carry: burnt sienna, or its pale gouache."
+    }
+  ],
+  "example": {
+    "props": {},
+    "children": "<h2>Wet into wet</h2><p>Drop clean water on the sheet, then touch it with a loaded brush. The pigment runs out along the fibers, slows as the water thins, and stops where the paper is dry.</p><p>Where two blooms meet they push against each other and leave a line of pigment between them. As the wash dries, the water at its edge goes last and carries color with it, so the edge dries darker than the middle.</p>"
+  },
+  "screenshot": {
+    "props": {
+      "progress": 0.3
+    }
+  },
+  "accessibility": {
+    "role": "decorative",
+    "notes": "Only the ink is decorative: the text inside is ordinary DOM text, in place, selectable and readable by assistive technology at every point of the scroll, and the wash under it keeps it at 4.8 to 1 or better. The drawn layers are hidden from assistive technology and take no pointer events. With reduced motion the text sits fully shown on the dried wash."
+  },
+  "performance": {
+    "notes": "The wash and the arrival map are drawn once, in one WebGL2 pass each, when the piece is mounted, resized or restyled; nothing is drawn while scrolling. The reveal is a CSS filter on a scroll-driven animation where the browser has them, which runs off the main thread; elsewhere a passive scroll listener, attached only while the piece is on screen, moves the same animation at most once a frame. The context is released off screen.",
+    "coreBytes": 8508,
+    "frameMs": 0.4
+  }
+}

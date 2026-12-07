@@ -1,0 +1,54 @@
+{
+	"name": "ink-bleed-react",
+	"title": "Ink bleed (react)",
+	"description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "'use client';\n\nimport { useEffect, useRef } from 'react';\nimport { mount } from '../core/ink-bleed.js';\nimport '../core/ink-bleed.css';\n\nexport function InkBleed({ seed, progress, intensity, className, children, ...rest }) {\n  const root = useRef(null);\n  const piece = useRef(null);\n\n  useEffect(() => {\n    if (!root.current) return;\n    const instance = mount(root.current);\n    piece.current = instance;\n    return () => {\n      instance.destroy();\n      piece.current = null;\n    };\n  }, []);\n\n  // Runs after the mount effect in the same commit, so the first frame already has these values.\n  useEffect(() => {\n    piece.current?.update({ seed, progress, intensity });\n  }, [seed, progress, intensity]);\n\n  return (\n    <div {...rest} ref={root} className={className ? `sb-ink-bleed ${className}` : 'sb-ink-bleed'}>\n      {children}\n    </div>\n  );\n}\n",
+			"path": "InkBleed.jsx",
+			"_imports_": [
+				{
+					"import": "../core/ink-bleed.js",
+					"item": "ink-bleed-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/ink-bleed.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/ink-bleed.css",
+					"item": "ink-bleed-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/ink-bleed.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"ink-bleed-core"
+	],
+	"dependencies": [
+		{
+			"ecosystem": "js",
+			"name": "react",
+			"version": "^19.0.0"
+		}
+	],
+	"devDependencies": [],
+	"categories": [
+		"motion",
+		"ink",
+		"react"
+	]
+}

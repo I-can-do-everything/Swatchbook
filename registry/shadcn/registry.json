@@ -333,6 +333,118 @@
           "target": "components/swatchbook/runtime/theme.ts"
         }
       ]
+    },
+    {
+      "name": "ink-bleed",
+      "type": "registry:component",
+      "title": "Ink bleed",
+      "description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+      "dependencies": [],
+      "categories": [
+        "motion",
+        "ink"
+      ],
+      "meta": {
+        "swatchbook": "motion/ink-bleed",
+        "version": "0.0.0"
+      },
+      "files": [
+        {
+          "path": "swatchbook/InkBleed.tsx",
+          "type": "registry:component",
+          "target": "components/swatchbook/InkBleed.tsx"
+        },
+        {
+          "path": "swatchbook/core/ink-bleed.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/core/ink-bleed.ts"
+        },
+        {
+          "path": "swatchbook/core/layout.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/core/layout.ts"
+        },
+        {
+          "path": "swatchbook/core/shader.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/core/shader.ts"
+        },
+        {
+          "path": "swatchbook/core/ink-bleed.css",
+          "type": "registry:lib",
+          "target": "components/swatchbook/core/ink-bleed.css"
+        },
+        {
+          "path": "swatchbook/runtime/options.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/options.ts"
+        },
+        {
+          "path": "swatchbook/gl/surface.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/gl/surface.ts"
+        },
+        {
+          "path": "swatchbook/runtime/resize.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/resize.ts"
+        },
+        {
+          "path": "swatchbook/runtime/media.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/media.ts"
+        },
+        {
+          "path": "swatchbook/runtime/visibility.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/visibility.ts"
+        },
+        {
+          "path": "swatchbook/runtime/animation.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/animation.ts"
+        },
+        {
+          "path": "swatchbook/runtime/color.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/color.ts"
+        },
+        {
+          "path": "swatchbook/runtime/scroll.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/scroll.ts"
+        },
+        {
+          "path": "swatchbook/runtime/ticker.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/ticker.ts"
+        },
+        {
+          "path": "swatchbook/runtime/env.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/env.ts"
+        },
+        {
+          "path": "swatchbook/runtime/theme.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/theme.ts"
+        },
+        {
+          "path": "swatchbook/runtime/random.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/random.ts"
+        },
+        {
+          "path": "swatchbook/materials/glsl.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/materials/glsl.ts"
+        },
+        {
+          "path": "swatchbook/materials/ink-glsl.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/materials/ink-glsl.ts"
+        }
+      ]
     }
   ]
 }

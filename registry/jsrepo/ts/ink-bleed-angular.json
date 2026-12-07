@@ -1,0 +1,55 @@
+{
+	"name": "ink-bleed-angular",
+	"title": "Ink bleed (angular)",
+	"description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "import {\n  afterNextRender,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  DestroyRef,\n  ElementRef,\n  effect,\n  inject,\n  input,\n  ViewEncapsulation,\n} from '@angular/core';\nimport type { PieceInstance } from '../../../../shared/runtime/options';\nimport { type InkBleedOptions, mount } from '../core/ink-bleed';\n\n@Component({\n  selector: 'sb-ink-bleed',\n  template: '<ng-content />',\n  styleUrl: './core/ink-bleed.css',\n  // The stylesheet is already scoped by its sb- class prefix and cascade layer.\n  encapsulation: ViewEncapsulation.None,\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: { class: 'sb-ink-bleed' },\n})\nexport class InkBleedComponent {\n  readonly seed = input<number>();\n  readonly progress = input<number>();\n  readonly intensity = input<number>();\n\n  private readonly options = computed(() => ({\n    seed: this.seed(),\n    progress: this.progress(),\n    intensity: this.intensity(),\n  }));\n\n  constructor() {\n    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;\n    let piece: PieceInstance<InkBleedOptions> | undefined;\n    // afterNextRender never runs during server rendering, so the piece only mounts in a browser.\n    afterNextRender(() => {\n      piece = mount(host, this.options());\n    });\n    effect(() => {\n      const options = this.options();\n      piece?.update(options);\n    });\n    inject(DestroyRef).onDestroy(() => {\n      piece?.destroy();\n      piece = undefined;\n    });\n  }\n}\n",
+			"path": "ink-bleed.component.ts",
+			"_imports_": [
+				{
+					"import": "../../../../shared/runtime/options",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/options.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/ink-bleed",
+					"item": "ink-bleed-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/ink-bleed.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"runtime",
+		"ink-bleed-core"
+	],
+	"dependencies": [
+		{
+			"ecosystem": "js",
+			"name": "@angular/core",
+			"version": "^22.0.0"
+		}
+	],
+	"devDependencies": [],
+	"categories": [
+		"motion",
+		"ink",
+		"angular"
+	]
+}
