@@ -233,7 +233,7 @@ Other tokens in the stylesheet:
 ### Line recipes
 
 - `line.ts`: `crispWidth` and `crispCoord` (whole device pixels), `drawEnd` and `endInset` (butt, round, square, tick, arrow, dot and bar), `polylineLength`, `slicePolyline`, `endAngle`, `fitDashes` and `strokeDashed` (dashes fitted to the length), `hatchLines` and `hatchLayers` (tone by hatching).
-- `draw-on.ts`: `strokeProgress` (several strokes drawn in order at one pen speed), `drawOn` and `drawOnInOrder` for SVG, using `pathLength` so nothing has to be measured.
+- `draw-on.ts`: `strokeProgress` (several strokes drawn in order at one pen speed), `drawOn` and `drawOnInOrder` for SVG, using `pathLength` so nothing has to be measured. `prepareDrawOn`, `drawOnKeyframes` and `animateDrawOn` give the same drawing as an animation, for the page's clock, a scroll timeline (`ViewTimeline` with `duration: 'auto'`) or a script that holds `currentTime`; the pace of the pen goes in `easing`.
 - `line-glsl.ts`: `lineGlsl` (`sbCover`, `sbStroke`, `sbSegment`, `sbSegmentButt`, `sbHatch`, `sbHatchTone`), antialiased distance-field strokes.
 
 ## Print

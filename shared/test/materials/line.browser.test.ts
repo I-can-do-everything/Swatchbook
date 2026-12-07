@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drawOn, drawOnInOrder } from '../../materials/draw-on';
+import { animateDrawOn, drawOn, drawOnInOrder } from '../../materials/draw-on';
 import { linkGlsl } from '../../materials/glsl';
 import { strokeDashed } from '../../materials/line';
 import { lineGlsl } from '../../materials/line-glsl';
@@ -55,6 +55,29 @@ void main() {
     drawOn(paths[1] as SVGPathElement, 1);
     expect(paths[1]?.getAttribute('pathLength')).toBe('1');
     expect(paths[1]?.style.strokeDashoffset).toBe('0');
+    svg.remove();
+  });
+
+  it('animates a stroke on, hidden at the start and whole at the end', () => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M0 0 L100 0');
+    path.style.stroke = '#000';
+    svg.append(path);
+    document.body.append(svg);
+    const animation = animateDrawOn(path, { easing: 'linear' });
+    animation.pause();
+    const at = (seconds: number) => {
+      animation.currentTime = seconds * 1000;
+      const style = getComputedStyle(path);
+      return [Number.parseFloat(style.strokeDashoffset), style.visibility];
+    };
+    expect(path.getAttribute('pathLength')).toBe('1');
+    expect(path.style.strokeDasharray).toBe('1, 2');
+    expect(at(0)).toEqual([1, 'hidden']);
+    expect(at(0.25)).toEqual([0.75, 'visible']);
+    expect(at(1)).toEqual([0, 'visible']);
+    animation.cancel();
     svg.remove();
   });
 });

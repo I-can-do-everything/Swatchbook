@@ -17,16 +17,52 @@ export function strokeProgress(lengths: readonly number[], progress: number, pau
 }
 
 /**
- * Shows the first `progress` (0 to 1) of an SVG stroke, as if it were being drawn. The element's
- * length is set to 1 with `pathLength`, so nothing has to be measured, and the stroke is hidden
- * entirely at 0, where a round cap would otherwise leave a dot.
+ * Gets an SVG stroke ready to be drawn on: its length is set to 1 with `pathLength`, so nothing
+ * has to be measured, and its dashes to one dash as long as the stroke and a gap twice as long,
+ * so a dash offset from 1 to 0 shows it from nothing to whole.
+ */
+export function prepareDrawOn(element: SVGGeometryElement): void {
+  if (element.getAttribute('pathLength') !== '1') element.setAttribute('pathLength', '1');
+  element.style.strokeDasharray = '1 2';
+}
+
+/**
+ * Shows the first `progress` (0 to 1) of an SVG stroke, as if it were being drawn. The stroke is
+ * hidden entirely at 0, where a round cap would otherwise leave a dot.
  */
 export function drawOn(element: SVGGeometryElement, progress: number): void {
   const p = Math.min(1, Math.max(0, progress));
-  if (element.getAttribute('pathLength') !== '1') element.setAttribute('pathLength', '1');
-  element.style.strokeDasharray = '1 2';
+  prepareDrawOn(element);
   element.style.strokeDashoffset = String(1 - p);
   element.style.visibility = p === 0 ? 'hidden' : '';
+}
+
+/**
+ * The keyframes of a stroke being drawn on, for a stroke made ready with `prepareDrawOn`. Like
+ * `drawOn`, the stroke is hidden only at the very start: visibility animates as a step that
+ * shows the stroke as soon as the progress is above 0.
+ */
+export const drawOnKeyframes: readonly Keyframe[] = [
+  { strokeDashoffset: '1', visibility: 'hidden' },
+  { strokeDashoffset: '0', visibility: 'visible' },
+];
+
+/**
+ * Draws an SVG stroke on with the Web Animations API and returns the animation, which a page's
+ * clock, a scroll timeline or a script holding `currentTime` can drive. By default it lasts one
+ * second and fills both ways, so a time in seconds is the share drawn; pass `timeline` (with
+ * `duration: 'auto'`) for a scroll-driven drawing, and `easing` for the pace of the pen.
+ */
+export function animateDrawOn(
+  element: SVGGeometryElement,
+  options: KeyframeAnimationOptions = {},
+): Animation {
+  prepareDrawOn(element);
+  return element.animate(drawOnKeyframes as Keyframe[], {
+    duration: 1000,
+    fill: 'both',
+    ...options,
+  });
 }
 
 /** Draws several SVG strokes on in order with `strokeProgress`. */
