@@ -119,16 +119,16 @@
           "js"
         ]
       },
-      "coreBytes": 8902,
+      "coreBytes": 9110,
       "mainThread": {
         "driver": "pointer",
         "frames": 39,
-        "frameMedianMs": 6.9,
-        "frameP95Ms": 23.6,
-        "mountTaskMs": 11.9,
-        "resizeTaskMs": 3,
-        "mountTaskSlowCpuMs": 39,
-        "resizeTaskSlowCpuMs": 10.3
+        "frameMedianMs": 4.6,
+        "frameP95Ms": 24.8,
+        "mountTaskMs": 9.2,
+        "resizeTaskMs": 1.6,
+        "mountTaskSlowCpuMs": 44.9,
+        "resizeTaskSlowCpuMs": 9.6
       },
       "file": "pieces/pool-light.json"
     },

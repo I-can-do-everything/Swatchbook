@@ -1,9 +1,9 @@
 @layer swatchbook {
   /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */
   :root {
-    --sb-pool-light-floor: light-dark(#f3f4ef, #a3a69c);
-    --sb-pool-light-water: light-dark(#a8d3d9, #263f45);
-    --sb-pool-light-sun: light-dark(#fff6e0, #f0d39c);
+    --sb-pool-light-floor: light-dark(#f4dfc6, #a39c8d);
+    --sb-pool-light-water: light-dark(#e4eef0, #1c2c32);
+    --sb-pool-light-sun: light-dark(#fff4de, #ebc690);
   }
 
   .sb-pool-light {

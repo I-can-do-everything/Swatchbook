@@ -94,14 +94,14 @@ export class Example {}
 
 ## Props
 
-| Prop        | Type                        | Default  | Description                                                                                                          |
-| ----------- | --------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------- |
-| `seed`      | number from 0 to 9999       | `1`      | Seed for every random choice. The same seed always draws the same picture.                                           |
-| `time`      | number from 0 to 60 (s)     | not set  | A fixed time in seconds. When set, the piece draws that frame and does not animate.                                  |
-| `paused`    | boolean                     | `false`  | Stops the animation on the current frame.                                                                            |
-| `speed`     | number from 0 to 3          | `1`      | How fast the water moves. 1 is a light breeze over a pool.                                                           |
-| `intensity` | number from 0 to 1          | `0.6`    | How bright the lines of light are against the floor, and how strongly the pointer's ripples bend them.               |
-| `floor`     | `tile` or `stone` or `sand` | `'tile'` | What the floor under the water is made of: glazed pool tile with grout, pale stone slabs, or sand with ripple marks. |
+| Prop        | Type                        | Default   | Description                                                                                                              |
+| ----------- | --------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `seed`      | number from 0 to 9999       | `1`       | Seed for every random choice. The same seed always draws the same picture.                                               |
+| `time`      | number from 0 to 60 (s)     | not set   | A fixed time in seconds. When set, the piece draws that frame and does not animate.                                      |
+| `paused`    | boolean                     | `false`   | Stops the animation on the current frame.                                                                                |
+| `speed`     | number from 0 to 3          | `1`       | How fast the water moves. 1 is a light breeze over a pool.                                                               |
+| `intensity` | number from 0 to 1          | `0.6`     | How bright the lines of light are against the floor, and how strongly the pointer's ripples bend them.                   |
+| `floor`     | `tile` or `stone` or `sand` | `'stone'` | What the floor under the water is made of: pale limestone slabs, glazed pool tile with grout, or sand with ripple marks. |
 
 Every framework takes the same props. The plain HTML element takes them as attributes in kebab case, or as properties.
 
@@ -113,11 +113,11 @@ Every framework takes the same props. The plain HTML element takes them as attri
 
 Set these on the piece or any parent to change its colors. Each has a light and a dark value, chosen by the page's `color-scheme`.
 
-| Property                | Light     | Dark      | Description                                                                                       |
-| ----------------------- | --------- | --------- | ------------------------------------------------------------------------------------------------- |
-| `--sb-pool-light-floor` | `#f3f4ef` | `#a3a69c` | The floor itself: glazed tile, stone or sand, before the water tints it.                          |
-| `--sb-pool-light-water` | `#a8d3d9` | `#263f45` | The tint the water gives the floor, and the color shown before the first frame or without WebGL2. |
-| `--sb-pool-light-sun`   | `#fff6e0` | `#f0d39c` | The light the ripples gather into lines: midday sun, or the low warm light of dusk.               |
+| Property                | Light     | Dark      | Description                                                                                                                                                     |
+| ----------------------- | --------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--sb-pool-light-floor` | `#f4dfc6` | `#a39c8d` | The floor itself, limestone, tile or sand, before the water tints it: warm stone in daylight, the same stone in the dark of night.                              |
+| `--sb-pool-light-water` | `#e4eef0` | `#1c2c32` | The tint the water gives the floor, faint in clear shallow water by day and deep at night. It is also the color shown before the first frame or without WebGL2. |
+| `--sb-pool-light-sun`   | `#fff4de` | `#ebc690` | The light the ripples gather into lines: midday sun, or a warm lamp at night.                                                                                   |
 
 ## Accessibility
 
@@ -125,6 +125,6 @@ The water is hidden from assistive technology and takes no focus. Content placed
 
 ## Performance
 
-WebGL2. Each frame casts a grid of up to 90,000 cells of the water surface onto the floor at half resolution and adds the light where it lands, then draws the floor in one full-surface pass. The frame-cost monitor lowers the resolution, and with it the grid, when frames run long. The context is released while the piece is off screen. The frame time below was measured at 1440 by 900 in a browser drawing WebGL in software (SwiftShader), where every pixel and triangle runs on the CPU, so it overstates the cost on any real graphics chip many times over; the throttled and unthrottled figures were the same, as the main thread does almost nothing per frame.
+WebGL2, three passes a frame: the slope of the water at a quarter of the resolution, a cast of up to 60,000 cells of the surface onto the floor into a light buffer at about one pixel per CSS pixel, and one full-surface pass for the floor. The pointer's ripples cost nothing once they have faded. Drawing a frame allocates nothing and reads no layout. The frame-cost monitor lowers the resolution, and with it the grid, when frames run long, and the context is released while the piece is off screen. Measured with the trace below, in headless Chromium drawing WebGL in software (SwiftShader) at 1440 by 900 and a pixel ratio of 2: the compositor commit, where SwiftShader draws each frame on the CPU, blocked the main thread for 470 to 520 ms a frame, against about 800 ms on the same machine before the slope had its own pass, and the frame after a window resize blocked about as long as any other frame (488 ms), with 1.6 ms of the piece's own work. Those figures measure the software renderer; the cost on a graphics chip was not measured.
 
-The core is 8.7 kB compressed, including the shared code it uses. Measured with `npm run perf` on 2026-12-07 (Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.10GHz with 4 threads): while it is dragged over by a pointer with the CPU slowed four times, the main thread spends a median of 6.9 ms of its own work on it per frame, and 23.6 ms at the 95th percentile, over 39 frames. Its longest single task holds 11.9 ms of its own work at mount and 3 ms at a resize, or 39 ms and 10.3 ms with the CPU slowed four times. These figures leave out time the main thread spends waiting for the compositor and the GPU process, which software WebGL makes far longer than a real GPU does. It pauses when off screen or in a hidden tab, and shows a still frame when the visitor asks for reduced motion.
+The core is 8.9 kB compressed, including the shared code it uses. Measured with `npm run perf` on 2026-12-07 (Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.10GHz with 4 threads): while it is dragged over by a pointer with the CPU slowed four times, the main thread spends a median of 4.6 ms of its own work on it per frame, and 24.8 ms at the 95th percentile, over 39 frames. Its longest single task holds 9.2 ms of its own work at mount and 1.6 ms at a resize, or 44.9 ms and 9.6 ms with the CPU slowed four times. These figures leave out time the main thread spends waiting for the compositor and the GPU process, which software WebGL makes far longer than a real GPU does. It pauses when off screen or in a hidden tab, and shows a still frame when the visitor asks for reduced motion.
