@@ -915,7 +915,7 @@
 		{
 			"name": "diorama-react",
 			"title": "Diorama (react)",
-			"description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+			"description": "Five cut-paper layers of a cliffed coast shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
 			"type": "swatchbook",
 			"add": "when-added",
 			"registryDependencies": [
@@ -948,7 +948,7 @@
 		{
 			"name": "diorama-vue",
 			"title": "Diorama (vue)",
-			"description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+			"description": "Five cut-paper layers of a cliffed coast shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
 			"type": "swatchbook",
 			"add": "when-added",
 			"registryDependencies": [
@@ -981,7 +981,7 @@
 		{
 			"name": "diorama-svelte",
 			"title": "Diorama (svelte)",
-			"description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+			"description": "Five cut-paper layers of a cliffed coast shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
 			"type": "swatchbook",
 			"add": "when-added",
 			"registryDependencies": [
@@ -1014,7 +1014,7 @@
 		{
 			"name": "diorama-vanilla",
 			"title": "Diorama (vanilla)",
-			"description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+			"description": "Five cut-paper layers of a cliffed coast shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
 			"type": "swatchbook",
 			"add": "when-added",
 			"registryDependencies": [

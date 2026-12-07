@@ -188,7 +188,7 @@
       "name": "Diorama",
       "category": "heroes",
       "material": "paper",
-      "description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+      "description": "Five cut-paper layers of a cliffed coast shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
       "added": "1.0.0",
       "animated": true,
       "template": "effect",
@@ -219,16 +219,16 @@
           "js"
         ]
       },
-      "coreBytes": 8368,
+      "coreBytes": 10272,
       "mainThread": {
         "driver": "pointer",
-        "frames": 158,
-        "frameMedianMs": 7.5,
-        "frameP95Ms": 16.8,
-        "mountTaskMs": 225.3,
-        "resizeTaskMs": 214.1,
-        "mountTaskSlowCpuMs": 862.6,
-        "resizeTaskSlowCpuMs": 707.2
+        "frames": 269,
+        "frameMedianMs": 6.3,
+        "frameP95Ms": 14.8,
+        "mountTaskMs": 16.5,
+        "resizeTaskMs": 17.1,
+        "mountTaskSlowCpuMs": 43.9,
+        "resizeTaskSlowCpuMs": 43.3
       },
       "file": "pieces/diorama.json"
     },

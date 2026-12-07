@@ -1,7 +1,7 @@
 {
 	"name": "diorama-vanilla",
 	"title": "Diorama (vanilla)",
-	"description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+	"description": "Five cut-paper layers of a cliffed coast shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
 	"type": "swatchbook",
 	"add": "when-added",
 	"files": [
@@ -46,7 +46,7 @@
 		{
 			"type": "swatchbook",
 			"role": "example",
-			"content": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>Diorama</title>\n    <link rel=\"stylesheet\" href=\"../core/diorama.css\" />\n    <script type=\"module\" src=\"./diorama.element.js\"></script>\n    <style>\n      html {\n        color-scheme: light dark;\n      }\n      body {\n        margin: 0;\n      }\n      sb-diorama {\n        block-size: 100vh;\n      }\n    </style>\n  </head>\n  <body>\n    <sb-diorama seed=\"1\">\n      <h1 class=\"sb-diorama__title\">Walk the long way home</h1>\n      <p class=\"sb-diorama__text\">\n        Thirty-two routes through the hill country, each one walked in every season, with the\n        climbs, the stiles and the last bus back.\n      </p>\n    </sb-diorama>\n  </body>\n</html>\n",
+			"content": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>Diorama</title>\n    <link rel=\"stylesheet\" href=\"../core/diorama.css\" />\n    <script type=\"module\" src=\"./diorama.element.js\"></script>\n    <style>\n      html {\n        color-scheme: light dark;\n      }\n      body {\n        margin: 0;\n      }\n      sb-diorama {\n        block-size: 100vh;\n      }\n    </style>\n  </head>\n  <body>\n    <sb-diorama seed=\"1\">\n      <h1 class=\"sb-diorama__title\">Walk the whole coast path</h1>\n      <p class=\"sb-diorama__text\">\n        Two hundred and ten miles of cliff and cove in nineteen stages, with the tide times for\n        every crossing and a bed at the end of each day.\n      </p>\n    </sb-diorama>\n  </body>\n</html>\n",
 			"path": "usage.html",
 			"_imports_": [
 				{

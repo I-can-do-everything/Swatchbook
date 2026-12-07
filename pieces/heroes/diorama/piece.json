@@ -4,7 +4,7 @@
   "slug": "diorama",
   "category": "heroes",
   "material": "paper",
-  "description": "Five cut-paper layers of a landscape shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
+  "description": "Five cut-paper layers of a cliffed coast shift with the pointer and the scroll, each casting a soft shadow on the sheet behind it.",
   "added": "1.0.0",
   "animated": true,
   "template": "effect",
@@ -17,7 +17,7 @@
       "min": 0,
       "max": 9999,
       "step": 1,
-      "description": "Seed for every random choice. The same seed always draws the same picture."
+      "description": "Seed for every random choice. The same seed always cuts the same coast."
     },
     {
       "name": "time",
@@ -65,37 +65,55 @@
       "name": "--sb-diorama-sky",
       "light": "#efe6d4",
       "dark": "#161c24",
-      "description": "The back board: a warm evening sky, or ink-blue board at night. It is also the background of the text."
-    },
-    {
-      "name": "--sb-diorama-sun",
-      "light": "#e39a70",
-      "dark": "#ddd2ba",
-      "description": "The disc cut for the sun, or for the moon on dark board."
+      "description": "The back board: a warm pale sky, or ink-blue board at night. It is also the background of the text."
     },
     {
       "name": "--sb-diorama-far",
-      "light": "#cdd3c3",
-      "dark": "#2b3742",
-      "description": "The far ridge, the palest sheet in daylight."
+      "light": "#cdd1c2",
+      "dark": "#27333d",
+      "description": "The far headland, the palest sheet in daylight."
     },
     {
-      "name": "--sb-diorama-middle",
-      "light": "#a9bdaa",
-      "dark": "#26403b",
-      "description": "The middle hills."
+      "name": "--sb-diorama-sea",
+      "light": "#b5c4bf",
+      "dark": "#24323d",
+      "description": "The sea out to the horizon, and the slivers of light cut into it."
     },
     {
-      "name": "--sb-diorama-near",
-      "light": "#7f9984",
-      "dark": "#1c2f29",
-      "description": "The near hill and its trees."
+      "name": "--sb-diorama-cliff",
+      "light": "#dccbaa",
+      "dark": "#3d3833",
+      "description": "The cliff and its stack. The face and the strata are a shade of it toward the shadow color."
+    },
+    {
+      "name": "--sb-diorama-grass",
+      "light": "#9cb39b",
+      "dark": "#2a453d",
+      "description": "The turf glued along the cliff top."
+    },
+    {
+      "name": "--sb-diorama-surf",
+      "light": "#8ea7a4",
+      "dark": "#17232b",
+      "description": "The near water, torn along its top so its pale core shows as foam."
     },
     {
       "name": "--sb-diorama-front",
-      "light": "#cf9a6c",
-      "dark": "#4a2a22",
-      "description": "The low bank in front."
+      "light": "#7f9984",
+      "dark": "#1c2f29",
+      "description": "The bank in front, and the cottage roof mixed toward the shadow color."
+    },
+    {
+      "name": "--sb-diorama-house",
+      "light": "#f6f1e6",
+      "dark": "#77716a",
+      "description": "The cottage walls: whitewash by day, grey in the dark."
+    },
+    {
+      "name": "--sb-diorama-lamp",
+      "light": "#3d3a36",
+      "dark": "#e2b45c",
+      "description": "The cottage window: dark by day, lit at night."
     },
     {
       "name": "--sb-diorama-ink",
@@ -112,7 +130,7 @@
   ],
   "example": {
     "props": {},
-    "children": "<h1 class=\"sb-diorama__title\">Walk the long way home</h1><p class=\"sb-diorama__text\">Thirty-two routes through the hill country, each one walked in every season, with the climbs, the stiles and the last bus back.</p>"
+    "children": "<h1 class=\"sb-diorama__title\">Walk the whole coast path</h1><p class=\"sb-diorama__text\">Two hundred and ten miles of cliff and cove in nineteen stages, with the tide times for every crossing and a bed at the end of each day.</p>"
   },
   "screenshot": {
     "seed": 1,
@@ -120,24 +138,24 @@
   },
   "accessibility": {
     "role": "decorative",
-    "notes": "The paper scene is hidden from assistive technology and never takes focus. The headline and text passed in are ordinary content, read in order and kept above the scene. The text sits on the sky sheet, and the default ink has a contrast of 12.1:1 on it in the light theme and 13.7:1 in the dark, and at least 4.8:1 on every sheet should a long headline reach the hills. In right-to-left pages the landscape is mirrored so the sun stays across from the text. Under reduced motion the sheets rest in their composed positions and do not follow the pointer or the scroll."
+    "notes": "The paper scene is hidden from assistive technology and never takes focus. The headline and text passed in are ordinary content, read in order and kept above the scene. The text sits on the sky sheet, and the default ink has a contrast of 12.1:1 on it in the light theme and 13.7:1 in the dark, and at least 4.8:1 on every sheet should a long headline reach the scene. In right-to-left pages the scene is mirrored so the cliff stays across from the text. Under reduced motion the sheets rest in their composed positions and do not follow the pointer or the scroll."
   },
   "performance": {
-    "notes": "Each sheet is drawn once, with the shadows that fall on it, onto its own canvas; after that a frame only moves the five canvases with transforms, which the compositor does. The sheets are drawn again only when the size, theme, seed or pixel ratio changes.",
-    "coreBytes": 8368,
+    "notes": "The sheets are cut and drawn in steps of about 10 ms, each in its own task, and replace the old ones only when all are drawn; a resize waits until the size has been still for 180 ms. The board and the far sheet share one canvas that does not move, at up to 1.25 device pixels per CSS pixel; the sea's canvas is capped at 1.5 and the three nearer sheets at 2. At 1440 by 900 and a pixel ratio of 2 the five canvases hold 11.0 million pixels, about 42 MB, and the four that move are composited layers. A frame sets the transforms of those four canvases from the pointer and reads no layout. The rise with the scroll is a CSS scroll-driven animation where the browser has them; elsewhere a scroll listener reads the box's position at most once a frame while it is on screen. There is no frame-cost monitor, because a frame has no resolution to lower; the paper is drawn again only when the size, theme, seed or pixel ratio changes.",
+    "coreBytes": 10272,
     "mainThread": {
       "method": "npm run perf: a Chromium trace of the plain HTML version at 1440 by 900 and a pixel ratio of 2. Frame figures are the main thread's own work per frame while the piece is driven, with the CPU slowed 4 times. Mount and resize figures are the own work of the longest single task, at the machine's own speed and slowed 4 times. Own work leaves out time blocked in the compositor commit and in synchronous waits on the GPU process, such as shader compile and link and readbacks.",
       "environment": "Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.10GHz with 4 threads",
       "measured": "2026-12-07",
       "values": {
         "driver": "pointer",
-        "frames": 158,
-        "frameMedianMs": 7.5,
-        "frameP95Ms": 16.8,
-        "mountTaskMs": 225.3,
-        "resizeTaskMs": 214.1,
-        "mountTaskSlowCpuMs": 862.6,
-        "resizeTaskSlowCpuMs": 707.2
+        "frames": 269,
+        "frameMedianMs": 6.3,
+        "frameP95Ms": 14.8,
+        "mountTaskMs": 16.5,
+        "resizeTaskMs": 17.1,
+        "mountTaskSlowCpuMs": 43.9,
+        "resizeTaskSlowCpuMs": 43.3
       }
     }
   }

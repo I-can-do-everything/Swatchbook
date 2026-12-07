@@ -2,11 +2,14 @@
   /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */
   :root {
     --sb-diorama-sky: light-dark(#efe6d4, #161c24);
-    --sb-diorama-sun: light-dark(#e39a70, #ddd2ba);
-    --sb-diorama-far: light-dark(#cdd3c3, #2b3742);
-    --sb-diorama-middle: light-dark(#a9bdaa, #26403b);
-    --sb-diorama-near: light-dark(#7f9984, #1c2f29);
-    --sb-diorama-front: light-dark(#cf9a6c, #4a2a22);
+    --sb-diorama-far: light-dark(#cdd1c2, #27333d);
+    --sb-diorama-sea: light-dark(#b5c4bf, #24323d);
+    --sb-diorama-cliff: light-dark(#dccbaa, #3d3833);
+    --sb-diorama-grass: light-dark(#9cb39b, #2a453d);
+    --sb-diorama-surf: light-dark(#8ea7a4, #17232b);
+    --sb-diorama-front: light-dark(#7f9984, #1c2f29);
+    --sb-diorama-house: light-dark(#f6f1e6, #77716a);
+    --sb-diorama-lamp: light-dark(#3d3a36, #e2b45c);
     --sb-diorama-ink: light-dark(#2a2621, #ece5d6);
     --sb-diorama-shadow: light-dark(#2e241a8c, #000000b3);
   }
@@ -21,9 +24,10 @@
     block-size: 100%;
     padding-block: clamp(2rem, 7%, 7rem) 2rem;
     padding-inline: clamp(1.25rem, 7%, 6.5rem);
-    overflow: hidden;
+    overflow: clip;
     isolation: isolate;
     container-type: size;
+    view-timeline: --sb-diorama-view block;
     background: var(--sb-diorama-sky);
     color: var(--sb-diorama-ink);
   }
@@ -32,14 +36,43 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    overflow: hidden;
+    overflow: clip;
     pointer-events: none;
   }
 
   .sb-diorama__sheet {
     position: absolute;
     display: block;
+  }
+
+  /* The nearer sheets move with the pointer, so each keeps its own layer. */
+  .sb-diorama__sheet + .sb-diorama__sheet {
     will-change: transform;
+  }
+
+  /*
+   * As the hero scrolls through the view, the nearer sheets rise faster than the far ones. The
+   * script sets how far each one rises in --sb-diorama-lift; the compositor runs the motion.
+   */
+  @supports (animation-timeline: view()) {
+    .sb-diorama__sheet + .sb-diorama__sheet {
+      animation: sb-diorama-lift 1s linear both;
+      animation-timeline: --sb-diorama-view;
+    }
+
+    .sb-diorama__scene[data-still] .sb-diorama__sheet + .sb-diorama__sheet {
+      animation: none;
+    }
+  }
+
+  @keyframes sb-diorama-lift {
+    from {
+      translate: 0 var(--sb-diorama-lift, 0px);
+    }
+
+    to {
+      translate: 0 calc(-1 * var(--sb-diorama-lift, 0px));
+    }
   }
 
   .sb-diorama__title {
@@ -58,5 +91,11 @@
     font-size: clamp(1rem, 0.85rem + 0.5cqi, 1.25rem);
     line-height: 1.5;
     text-wrap: pretty;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sb-diorama__sheet + .sb-diorama__sheet {
+      animation: none;
+    }
   }
 }

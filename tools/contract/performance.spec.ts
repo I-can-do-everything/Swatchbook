@@ -7,10 +7,7 @@ import { measureTasks, TASK_BUDGET_MS } from '../perf/measure.ts';
  * to fail, so a fix makes it report "expected to fail, but passed" until the entry is removed:
  * an entry can never hide a piece that has since gone over again.
  */
-const KNOWN_OVER_BUDGET: Record<string, string> = {
-  'heroes/diorama':
-    'Diorama draws all five paper sheets in one task at mount and again on every resize, about 200 ms at a pixel ratio of 2. Its fixer removes this entry.',
-};
+const KNOWN_OVER_BUDGET: Record<string, string> = {};
 
 // Noise on a shared machine only ever adds time, so a piece gets three tries to come in under.
 const ATTEMPTS = 3;

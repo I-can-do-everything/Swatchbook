@@ -2,12 +2,16 @@ import { noiseSeed } from '../../../../shared/materials/noise';
 import {
   cutEdgeColor,
   drawCutFace,
+  drawTearFringe,
   fillPaper,
-  paperTexture,
+  paperTextureSteps,
+  roughEdge,
+  tearCoreColor,
 } from '../../../../shared/materials/paper';
 import { castShadow, drawShadow, type Light } from '../../../../shared/materials/shadow';
-import { type Rgba, readColors } from '../../../../shared/runtime/color';
+import { isDarkGround, type Rgba, readColors } from '../../../../shared/runtime/color';
 import { createLoop, type Frame } from '../../../../shared/runtime/loop';
+import { prefersReducedMotion } from '../../../../shared/runtime/media';
 import {
   claimRoot,
   type OptionsInput,
@@ -16,12 +20,19 @@ import {
 } from '../../../../shared/runtime/options';
 import { trackPointer } from '../../../../shared/runtime/pointer';
 import { createRandom, type Random } from '../../../../shared/runtime/random';
-import { observeSize, pixelRatio, type Size } from '../../../../shared/runtime/resize';
+import {
+  observeSize,
+  onPixelRatioChange,
+  pixelRatio,
+  type Size,
+} from '../../../../shared/runtime/resize';
+import { observeViewProgress, supportsScrollTimeline } from '../../../../shared/runtime/scroll';
+import { runInSlices } from '../../../../shared/runtime/slices';
 import { createSpring } from '../../../../shared/runtime/spring';
 import { onThemeChange } from '../../../../shared/runtime/theme';
 
 export interface DioramaOptions {
-  /** Seed for every random choice: the same seed always cuts the same landscape. */
+  /** Seed for every random choice: the same seed always cuts the same scene. */
   seed: number;
   /** A fixed time in seconds. When set, the piece draws that frame and does not animate. */
   time: number | undefined;
@@ -38,39 +49,67 @@ export const defaults: DioramaOptions = {
   intensity: 0.6,
 };
 
-const ROLES = ['sky', 'sun', 'far', 'middle', 'near', 'front', 'shadow'] as const;
+const ROLES = [
+  'sky',
+  'far',
+  'sea',
+  'cliff',
+  'grass',
+  'surf',
+  'front',
+  'house',
+  'lamp',
+  'shadow',
+] as const;
+type Role = (typeof ROLES)[number];
 const COLORS = ROLES.map((role) => `var(--sb-diorama-${role})`);
 
 /*
- * A low lamp in front of the box and to the inline end, beside the sun: each sheet throws its
- * shadow up and away onto the sheet behind, where it shows as a dark band above the front
- * sheet's crest, which is how layered paper landscapes are lit and photographed.
+ * A low lamp in front of the box and to the inline end: each sheet throws its shadow up and away
+ * onto the sheet behind, where it shows as a dark band above the front sheet's edge, which is how
+ * layered paper scenes are lit and photographed.
  */
 const LIGHT: Light = { direction: -2.1, elevation: 50, size: 30 };
 
 /** Distance of each sheet from the back board, in CSS pixels at a 900 px tall box. */
 const DEPTH = [5, 18, 32, 50, 72];
-/** How far each sheet slides as the viewpoint moves, the back board being still. */
-const SLIDE = [0.08, 0.22, 0.45, 0.7, 1];
+/**
+ * How far each sheet slides as the viewpoint moves, the back board being still. The far sheet
+ * barely moves, so it is drawn on the board's canvas and does not move at all.
+ */
+const SLIDE = [0, 0.25, 0.48, 0.72, 1];
 /** The most a sheet slides with the pointer, as a share of the width, at full intensity. */
 const REACH = 0.035;
-/** How far the front sheet rises as the hero scrolls away, as a share of the scroll. */
-const LIFT = 0.3;
+/** How far the front sheet rises as the hero scrolls through the view, as a share of its height. */
+const LIFT = 0.16;
+/** CSS pixels per shadow pixel: shadows are soft, so they are drawn at half resolution or less. */
+const SHADOW_SCALE = 0.5;
+/**
+ * The most device pixels per CSS pixel for each canvas. The board and far sheet barely move and
+ * sit behind everything, and the sea is a broad flat sheet, so they need less detail than the
+ * cliff and the sheets in front.
+ */
+const RATIO_CAP = [1.25, 1.5, 2, 2, 2];
 
-interface Sheet {
+interface Part {
   path: Path2D;
+  color: Rgba;
+}
+
+interface Sheet extends Part {
   /** The top of the sheet's shape, in CSS pixels from the top of the box. */
   top: number;
-  color: Rgba;
-  /** A strip glued onto the sheet, such as a path, cut from another stock. */
-  inlay?: Path2D;
+  /** Pieces of other stock glued onto the sheet. */
+  inlays: Part[];
+  /** The points of a torn top edge, which shows a pale fringe of fiber. */
+  torn?: Array<[number, number]>;
 }
 
 interface Hump {
   center: number;
   width: number;
   height: number;
-  /** Above 1 narrows the top into a peak; 1 is a rounded hill. */
+  /** Above 1 narrows the top into a peak; below 1 flattens it. */
   peak: number;
 }
 
@@ -84,174 +123,48 @@ function crest(x: number, base: number, humps: readonly Hump[]): number {
   return y;
 }
 
-/** A sheet cut along a crest line, from below the box's edges up to the crest. */
-function hillPath(
+/** Points along a line through the box, `width / 200` of them, plus the margins. */
+function trace(
   width: number,
-  bottom: number,
   margin: number,
   line: (x: number) => number,
-): { path: Path2D; top: number } {
+): Array<[number, number]> {
+  const points: Array<[number, number]> = [];
+  const step = Math.max(2, width / 200);
+  for (let x = -margin; x < width + margin + step; x += step) points.push([x, line(x)]);
+  return points;
+}
+
+/** A closed path through points, then down to `bottom` at each end when it is given. */
+function shape(points: ReadonlyArray<readonly [number, number]>, bottom?: number): Path2D {
   const path = new Path2D();
-  path.moveTo(-margin, bottom);
-  let top = bottom;
-  const step = Math.max(2, width / 360);
-  for (let x = -margin; x <= width + margin + step; x += step) {
-    const y = line(x);
-    top = Math.min(top, y);
-    path.lineTo(x, y);
-  }
-  path.lineTo(width + margin, bottom);
+  const first = points[0] ?? [0, 0];
+  const last = points[points.length - 1] ?? first;
+  if (bottom !== undefined) path.moveTo(first[0], bottom);
+  for (const [x, y] of points) path.lineTo(x, y);
+  if (bottom !== undefined) path.lineTo(last[0], bottom);
   path.closePath();
-  return { path, top };
+  return path;
 }
 
-/**
- * Cuts the landscape for a box: the sun on the back board, a far ridge of soft peaks, broad
- * middle hills, a near hill with a stand of trees, and a low bank in front. Every curve is a
- * sum of a few smooth humps placed by the seed, the way a paper artist cuts with long strokes.
- */
-function cut(size: Size, random: Random, colors: Record<(typeof ROLES)[number], Rgba>): Sheet[] {
-  const { width: w, height: h } = size;
-  // A tall box gets taller hills, so a phone's landscape fills its lower half.
-  const unit = Math.min(w * 1.3, h);
-  const margin = w * REACH + 8;
-  const bottom = h * (1 + LIFT) + 8;
-  // A tall box keeps the hills in its lower part, so a headline has the sky to itself.
-  const horizon = h * (h > w ? 0.52 : 0.6);
-  const sheets: Sheet[] = [];
+const topOf = (points: ReadonlyArray<readonly [number, number]>) =>
+  Math.min(...points.map(([, y]) => y));
 
-  const sunX = w * random.range(0.7, 0.8);
-  const sunR = unit * random.range(0.075, 0.09);
-  const sun = new Path2D();
-  sun.arc(sunX, horizon - unit * 0.075, sunR, 0, Math.PI * 2);
-  sheets.push({ path: sun, top: horizon - unit * 0.075 - sunR, color: colors.sun });
-
-  const far: Hump[] = [];
-  const peaks = Math.max(4, Math.round(w / 260));
-  for (let index = 0; index < peaks; index++) {
-    far.push({
-      center: (w * (index + random.range(0.2, 0.8))) / peaks,
-      width: (w / peaks) * random.range(0.8, 1.25),
-      height: unit * random.range(0.04, 0.095),
-      peak: random.range(1.4, 2.2),
-    });
-  }
-  // A dip under the sun lets it sit low without hiding behind a peak.
-  far.push({ center: sunX, width: w * 0.12, height: -unit * 0.035, peak: 1 });
-  sheets.push({
-    ...hillPath(w, bottom, margin, (x) => crest(x, horizon, far)),
-    color: colors.far,
-  });
-
-  const middleBase = horizon + unit * 0.08;
-  const middle: Hump[] = [0, 1, 2].map((index) => ({
-    center: w * (index * 0.45 + random.range(-0.08, 0.12)),
-    width: w * random.range(0.3, 0.42),
-    height: unit * random.range(0.05, 0.085),
-    peak: 1,
-  }));
-  sheets.push({
-    ...hillPath(w, bottom, margin, (x) => crest(x, middleBase, middle)),
-    color: colors.middle,
-  });
-
-  const nearBase = horizon + unit * 0.19;
-  const hillX = w * random.range(0.16, 0.3);
-  const near: Hump[] = [
-    { center: hillX, width: w * 0.42, height: unit * random.range(0.11, 0.14), peak: 1.15 },
-    { center: w * random.range(0.75, 0.95), width: w * 0.3, height: unit * 0.04, peak: 1 },
-  ];
-  const nearLine = (x: number) => crest(x, nearBase, near);
-  const nearSheet = hillPath(w, bottom, margin, nearLine);
-  // A stand of cypresses on the shoulder of the near hill, tallest nearest the top. Each is a
-  // flame-shaped crown on a short trunk, cut from the same sheet as the hill.
-  const trees = random.int(3, 5);
-  let x = hillX + w * random.range(0.02, 0.05);
-  for (let index = 0; index < trees; index++) {
-    const tall = unit * random.range(0.085, 0.12) * (1 - index * 0.08);
-    const wide = tall * random.range(0.26, 0.32);
-    const foot = nearLine(x) + 3;
-    const base = foot - tall * 0.14;
-    const tip = foot - tall;
-    const half = wide / 2;
-    const path = nearSheet.path;
-    path.moveTo(x - half * 0.16, foot + 2);
-    path.lineTo(x - half * 0.16, base);
-    path.bezierCurveTo(
-      x - half * 1.25,
-      base - tall * 0.08,
-      x - half * 1.05,
-      tip + tall * 0.45,
-      x,
-      tip,
-    );
-    path.bezierCurveTo(
-      x + half * 1.05,
-      tip + tall * 0.45,
-      x + half * 1.25,
-      base - tall * 0.08,
-      x + half * 0.16,
-      base,
-    );
-    path.lineTo(x + half * 0.16, foot + 2);
-    path.closePath();
-    nearSheet.top = Math.min(nearSheet.top, tip);
-    x += wide * random.range(1.15, 1.7);
-  }
-  // A footpath winds up the near hill to the trees, wide where it is close and fine at the
-  // top, cut from a paler stock and glued onto the hill.
-  const endX = hillX - w * 0.01;
-  const endY = nearLine(endX) + 2;
-  const startX = hillX + w * random.range(0.2, 0.28);
-  const controls = [
-    [startX, h + 10],
-    [startX + w * 0.1, h * 0.84],
-    [endX - w * 0.12, endY + unit * 0.1],
-    [endX, endY],
-  ] as const;
-  const left: Array<[number, number]> = [];
-  const right: Array<[number, number]> = [];
-  for (let step = 0; step <= 48; step++) {
-    const t = step / 48;
-    const u = 1 - t;
-    const weights = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
-    const slopes = [-3 * u * u, 3 * u * u - 6 * u * t, 6 * u * t - 3 * t * t, 3 * t * t];
-    let px = 0;
-    let py = 0;
-    let dx = 0;
-    let dy = 0;
-    controls.forEach(([cx, cy], index) => {
-      px += cx * (weights[index] ?? 0);
-      py += cy * (weights[index] ?? 0);
-      dx += cx * (slopes[index] ?? 0);
-      dy += cy * (slopes[index] ?? 0);
-    });
-    const length = Math.hypot(dx, dy) || 1;
-    const half = (unit * (0.045 * (1 - t) ** 1.6 + 0.003)) / 2;
-    left.push([px - (dy / length) * half, py + (dx / length) * half]);
-    right.push([px + (dy / length) * half, py - (dx / length) * half]);
-  }
-  const inlay = new Path2D();
-  for (const [index, [px, py]] of [...left, ...right.reverse()].entries()) {
-    if (index === 0) inlay.moveTo(px, py);
-    else inlay.lineTo(px, py);
-  }
-  inlay.closePath();
-  sheets.push({ ...nearSheet, color: colors.near, inlay });
-
-  const frontBase = h * 0.97;
-  const front: Hump[] = [
-    { center: w * random.range(0.82, 0.98), width: w * 0.55, height: unit * 0.17, peak: 1 },
-    { center: w * random.range(0.05, 0.25), width: w * 0.3, height: unit * 0.035, peak: 1 },
-  ];
-  sheets.push({
-    ...hillPath(w, bottom, margin, (x) => crest(x, frontBase, front)),
-    color: colors.front,
-  });
-  return sheets;
+/** A band between two lines, from `from` to `to`. */
+function band(
+  from: number,
+  to: number,
+  upper: (x: number) => number,
+  lower: (x: number) => number,
+): Path2D {
+  const step = Math.max(2, (to - from) / 120);
+  const points: Array<[number, number]> = [];
+  for (let x = from; x <= to; x += step) points.push([x, upper(x)]);
+  for (let x = to; x >= from; x -= step) points.push([x, lower(x)]);
+  return shape(points);
 }
 
-const lightness = ([r, g, b]: Rgba) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+type Palette = Record<Role, Rgba>;
 
 const mix = (a: Rgba, b: Rgba, t: number): Rgba => [
   a[0] + (b[0] - a[0]) * t,
@@ -259,6 +172,184 @@ const mix = (a: Rgba, b: Rgba, t: number): Rgba => [
   a[2] + (b[2] - a[2]) * t,
   1,
 ];
+
+/**
+ * A cliffed coast: a far headland and an island on the horizon, the sea, a chalk cliff with a
+ * stack below it and one cottage on its top, a band of surf torn along its top so its pale core
+ * shows as foam, and a grass bank in front. A tall box gets its own layout rather than a crop.
+ */
+function coast(size: Size, random: Random, colors: Palette, bottom: number): Sheet[] {
+  const { width: w, height: h } = size;
+  const tall = h > w * 1.1;
+  const unit = Math.min(w * 1.3, h);
+  const margin = w * REACH + 8;
+  const horizon = h * (tall ? 0.52 : 0.6);
+
+  // The coast goes on beyond the cliff as a paler headland that ends in a face of its own.
+  const cape = w * (tall ? 0.3 : random.range(0.36, 0.42));
+  const far = trace(w, margin, (x) => {
+    const t = Math.min(1, Math.max(0, ((tall ? cape - x : x - cape) / unit) * 40));
+    return horizon + 3 - unit * (0.035 + 0.012 * Math.sin(x / 61)) * t * t * (3 - 2 * t);
+  });
+
+  const sea = new Path2D();
+  sea.rect(-margin, horizon, w + margin * 2, bottom - horizon);
+  const swell: Part[] = [];
+  for (let index = 0; index < 4; index++) {
+    const y = horizon + h * (0.025 + 0.05 * index ** 1.3);
+    const x = w * random.range(0.04, tall ? 0.3 : 0.4);
+    const length = w * random.range(0.08, 0.2) * (1 + index * 0.25);
+    const thick = 1.2 + index * 0.7;
+    swell.push({
+      path: band(
+        x,
+        x + length,
+        (px) => y - thick * Math.sin((Math.PI * (px - x)) / length),
+        () => y,
+      ),
+      color: mix(colors.sea, colors.sky, 0.5),
+    });
+  }
+
+  // The cliff top rises gently inland, then drops as a face with a ledge or two into the sea.
+  const edge = w * (tall ? 0.46 : 0.6);
+  const rise = unit * (tall ? 0.21 : 0.16);
+  const swells: Hump[] = [
+    { center: edge + (w - edge) * 0.62, width: (w - edge) * 0.4, height: -unit * 0.028, peak: 1 },
+    { center: w * 1.02, width: (w - edge) * 0.5, height: tall ? 0 : unit * 0.02, peak: 1 },
+  ];
+  const top = (x: number) =>
+    crest(x, horizon - rise + ((w - x) / (w - edge)) * unit * 0.04, swells) -
+    unit * 0.004 * Math.sin(x / 37);
+  const face: Array<[number, number]> = [
+    [edge, top(edge)],
+    [edge - unit * 0.006, top(edge) + rise * 0.22],
+    [edge - unit * 0.002, top(edge) + rise * 0.38],
+    [edge - unit * 0.022, top(edge) + rise * 0.46],
+    [edge - unit * 0.026, top(edge) + rise * 0.72],
+    [edge - unit * 0.04, horizon + h * 0.03],
+    [edge - unit * 0.05, bottom],
+  ];
+  const cliffLine: Array<[number, number]> = [];
+  for (let x = w + margin; x > edge; x -= Math.max(2, w / 200)) cliffLine.push([x, top(x)]);
+  const cliff = shape([[w + margin, bottom], ...cliffLine, ...face]);
+  // A stack stands off the face, left behind as the cliff wore back.
+  const stackX = edge - unit * 0.1;
+  const stackTop = horizon - rise * 0.26;
+  cliff.addPath(
+    shape(
+      [
+        [-0.034, 0],
+        [-0.02, 0.62],
+        [-0.024, 0.78],
+        [-0.016, 0.96],
+        [0.008, 1],
+        [0.016, 0.86],
+        [0.02, 0.5],
+        [0.036, 0],
+      ].map(([x = 0, y = 0]): [number, number] => [
+        stackX + unit * x,
+        y ? stackTop + (1 - y) * (horizon + h * 0.1 - stackTop) : bottom,
+      ]),
+    ),
+  );
+  // The face turns away from the lamp, so it is a shade darker than the top.
+  const shade = mix(colors.cliff, colors.shadow, 0.14);
+  const cliffInlays: Part[] = [
+    {
+      path: shape([
+        ...face,
+        [edge + unit * 0.05, bottom],
+        [edge + unit * 0.03, top(edge) + rise * 0.5],
+        [edge + unit * 0.012, top(edge) + rise * 0.12],
+      ]),
+      color: shade,
+    },
+    {
+      path: band(
+        edge + unit * 0.004,
+        w + margin,
+        (x) => top(x) - 0.5,
+        (x) => top(x) + unit * (0.012 + 0.004 * Math.sin(x / 23)),
+      ),
+      color: colors.grass,
+    },
+  ];
+  // Two beds of harder rock run through the cliff and show as thin darker strata.
+  for (const depth of [0.36, 0.64]) {
+    const lift = random.range(-0.02, 0.02);
+    cliffInlays.push({
+      path: band(
+        edge - unit * 0.012,
+        w + margin,
+        (x) =>
+          top(edge) + rise * (depth + lift) + (x - edge) * -0.035 + unit * 0.004 * Math.sin(x / 53),
+        (x) =>
+          top(edge) +
+          rise * (depth + lift) +
+          (x - edge) * -0.035 +
+          unit * (0.004 * Math.sin(x / 53) + Math.min(0.008, ((x - edge) / unit) * 0.12)),
+      ),
+      color: shade,
+    });
+  }
+  // The cottage: whitewashed walls under a dark roof, with one window. At night it is lit.
+  const houseX = edge + (w - edge) * (tall ? 0.42 : 0.3);
+  const ground = top(houseX);
+  const span = unit * (tall ? 0.045 : 0.034);
+  const wall = span * 0.52;
+  const walls = new Path2D();
+  walls.rect(houseX, ground - wall, span, wall + 3);
+  const roof = shape([
+    [houseX - span * 0.08, ground - wall + 0.5],
+    [houseX + span * 0.18, ground - wall - span * 0.34],
+    [houseX + span * 0.82, ground - wall - span * 0.34],
+    [houseX + span * 1.08, ground - wall + 0.5],
+  ]);
+  roof.rect(houseX + span * 0.66, ground - wall - span * 0.5, span * 0.1, span * 0.2);
+  const pane = new Path2D();
+  pane.rect(houseX + span * 0.58, ground - wall * 0.66, span * 0.16, wall * 0.36);
+  cliff.addPath(walls);
+  cliff.addPath(roof);
+  cliffInlays.push(
+    { path: walls, color: colors.house },
+    { path: roof, color: mix(colors.front, colors.shadow, 0.1) },
+    { path: pane, color: colors.lamp },
+  );
+
+  // The surf is torn, not cut, along its top: the fringe of pale core reads as broken water.
+  const surfY = h * (tall ? 0.73 : 0.79);
+  const torn = roughEdge(random, [-margin, surfY], [w + margin, surfY + h * 0.05], {
+    amplitude: 7,
+    roughness: 0.62,
+    step: 3,
+  }).map(([x, y]): [number, number] => [
+    x,
+    y - Math.sin((x / w) * Math.PI * 1.6 + 0.6) * h * 0.018,
+  ]);
+
+  const bank = trace(w, margin, (x) =>
+    crest(x, h * 1.02, [
+      {
+        center: w * 0.02,
+        width: w * (tall ? 0.9 : 0.5),
+        height: unit * (tall ? 0.2 : 0.17),
+        peak: 1.1,
+      },
+      { center: w * 0.62, width: w * 0.2, height: unit * 0.02, peak: 1 },
+    ]),
+  );
+
+  return [
+    { path: shape(far, bottom), top: topOf(far), color: colors.far, inlays: [] },
+    { path: sea, top: horizon, color: colors.sea, inlays: swell },
+    { path: cliff, top: top(w) - span, color: colors.cliff, inlays: cliffInlays },
+    { path: shape(torn, bottom), top: topOf(torn) - 8, color: colors.surf, inlays: [], torn },
+    { path: shape(bank, bottom), top: topOf(bank), color: colors.front, inlays: [] },
+  ];
+}
+
+const CREAM: Rgba = [1, 0.98, 0.94, 1];
 
 export function mount(
   element: HTMLElement,
@@ -273,8 +364,13 @@ export function mount(
   let size: Size = { width: element.clientWidth, height: element.clientHeight };
   let colors = readColors(element, COLORS);
   let canvases: HTMLCanvasElement[] = [];
+  let slides: number[] = [];
   let built = '';
+  let wanted = '';
   let mirror = 1;
+  let cancel: (() => void) | undefined;
+  let debounce: ReturnType<typeof setTimeout> | undefined;
+  let texture: { key: string; canvas: HTMLCanvasElement } | undefined;
   const pointer = trackPointer(element);
   // One viewpoint for the whole box: the sheets are fixed in it, so they move as one.
   const view = {
@@ -282,113 +378,183 @@ export function mount(
     y: createSpring(0, { stiffness: 38, damping: 13 }),
   };
 
+  const keyNow = () =>
+    `${size.width}x${size.height}@${pixelRatio(2)}/${options.seed}/${colors.join()}`;
+
   /**
-   * Draws every sheet once, on its own canvas, with the shadows of the sheets in front of it
-   * already on it. A shadow is fixed to the sheet it falls on, so when the viewpoint moves the
-   * sheets slide over each other and each shadow stays where the light put it.
+   * Cuts and draws every sheet, with the shadows of the sheets in front of it already on it, a
+   * step at a time. A shadow is fixed to the sheet it falls on, so when the viewpoint moves the
+   * sheets slide over each other and each shadow stays where the light put it. The new canvases
+   * replace the old ones only when all of them are drawn.
    */
-  function build(quality: number): void {
-    const ratio = pixelRatio(2) * quality;
-    const key = `${size.width}x${size.height}@${ratio}/${options.seed}/${colors.join()}`;
-    if (key === built || size.width < 1 || size.height < 1) return;
-    built = key;
-    // The landscape turns round with the text, so the sun stays across from it. This is set
-    // here rather than with :dir() in the stylesheet, which some CSS minifiers rewrite.
-    mirror = getComputedStyle(element).direction === 'rtl' ? -1 : 1;
-    scene.style.scale = mirror < 0 ? '-1 1' : '';
+  function* build(): Generator<void, HTMLCanvasElement[]> {
+    const { width: w, height: h } = size;
+    const ratio = pixelRatio(2);
     const named = Object.fromEntries(
       ROLES.map((role, index) => [role, colors[index] ?? [0, 0, 0, 1]]),
-    ) as Record<(typeof ROLES)[number], Rgba>;
+    ) as Palette;
     const random = createRandom(options.seed);
-    const dark = lightness(named.sky) < 0.3;
-    const texture = paperTexture({
-      seed: noiseSeed(random),
-      random: random.fork(),
-      ratio,
-      lightFibers: dark ? 0.7 : 0.35,
-      strength: dark ? 0.75 : 1,
-    });
-    const sheets = cut(size, random, named);
-    const scale = Math.min(size.width, size.height) / 900;
-    const depth = DEPTH.map((value) => value * Math.max(0.55, scale));
-    const board: Sheet = {
-      path: new Path2D(),
-      top: 0,
-      color: named.sky,
-    };
-    board.path.rect(0, 0, size.width, size.height);
+    const dark = isDarkGround(named.sky);
+    const seed = noiseSeed(random);
+    const fibers = random.fork();
+    const textureKey = `${options.seed}/${ratio}/${dark}`;
+    if (texture?.key !== textureKey) {
+      const canvas = yield* paperTextureSteps({
+        seed,
+        random: fibers,
+        ratio,
+        lightFibers: dark ? 0.7 : 0.35,
+        strength: dark ? 0.75 : 1,
+      });
+      texture = { key: textureKey, canvas };
+    }
+    const tile = texture.canvas;
+    const bottom = h * (1 + LIFT) + 8;
+    const sheets = coast(size, random, named, bottom);
+    yield;
+    const scale = Math.min(w, h) / 900;
+    const depth = [0, ...DEPTH.map((value) => value * Math.max(0.55, scale))];
+    const board: Sheet = { path: new Path2D(), top: 0, color: named.sky, inlays: [] };
+    board.path.rect(0, 0, w, h);
     const all = [board, ...sheets];
-    for (const canvas of canvases) canvas.remove();
-    canvases = all.map((sheet, index) => {
-      const z = index === 0 ? 0 : (depth[index - 1] ?? 0);
-      const margin = index === 0 ? 0 : size.width * REACH + 8;
-      const pad = index === 0 ? 0 : 3;
+    const fringe = createRandom(`${options.seed}:fringe`);
+    // The board and the far sheet share one still canvas; each nearer sheet has its own.
+    const layers = [[0, 1], [2], [3], [4], [5]];
+    const made: HTMLCanvasElement[] = [];
+    for (const members of layers) {
+      const first = members[0] ?? 0;
+      const back = first === 0;
+      const slide = SLIDE[first - 1] ?? 0;
+      const layerRatio = Math.min(ratio, RATIO_CAP[made.length] ?? 2);
+      const margin = back ? 0 : w * REACH * slide + 8;
       const left = -margin;
-      const top = Math.max(-margin, sheet.top - pad);
-      const width = size.width + margin * 2;
-      const height = index === 0 ? size.height : size.height * (1 + LIFT) + 8 - top;
+      const top = back ? 0 : Math.max(-margin, (all[first]?.top ?? 0) - 6);
+      const width = w + margin * 2;
+      const height = (back ? h : h * (1 + LIFT * slide) + 8) - top;
       const canvas = document.createElement('canvas');
       canvas.className = 'sb-diorama__sheet';
-      canvas.width = Math.ceil(width * ratio);
-      canvas.height = Math.ceil(height * ratio);
+      canvas.width = Math.ceil(width * layerRatio);
+      canvas.height = Math.ceil(height * layerRatio);
       canvas.style.left = `${left}px`;
       canvas.style.top = `${top}px`;
-      canvas.style.width = `${canvas.width / ratio}px`;
-      canvas.style.height = `${canvas.height / ratio}px`;
+      canvas.style.width = `${canvas.width / layerRatio}px`;
+      canvas.style.height = `${canvas.height / layerRatio}px`;
       const context = canvas.getContext('2d');
-      if (!context) return canvas;
-      context.setTransform(ratio, 0, 0, ratio, -left * ratio, -top * ratio);
-      const offset = [index * 97, index * 61] as const;
-      if (index === 0) {
-        fillPaper(context, sheet.path, sheet.color, texture, ratio, offset);
-      } else {
-        drawCutFace(context, sheet.path, {
-          face: sheet.color,
-          // A cut edge shows the sheet's core: pale on dyed black board, a lighter tint of the
-          // stock on light card.
-          edge: dark
-            ? cutEdgeColor(sheet.color, named.shadow)
-            : mix(sheet.color, [1, 0.98, 0.94, 1], 0.16),
-          thickness: 1.4,
-          texture,
-          ratio,
-          light: LIGHT,
-          offset,
-        });
+      made.push(canvas);
+      if (!context) continue;
+      context.setTransform(layerRatio, 0, 0, layerRatio, -left * layerRatio, -top * layerRatio);
+      for (const index of members) {
+        const sheet = all[index] as Sheet;
+        const offset = [index * 97, index * 61] as const;
+        const edgeOf = (face: Rgba, amount: number) =>
+          dark ? cutEdgeColor(face, named.shadow) : mix(face, CREAM, amount);
+        if (index === 0) {
+          fillPaper(context, sheet.path, sheet.color, tile, ratio, offset);
+        } else {
+          if (sheet.torn) {
+            drawTearFringe(context, fringe, sheet.torn, tearCoreColor(sheet.color), 3.5);
+          }
+          drawCutFace(context, sheet.path, {
+            face: sheet.color,
+            // A cut edge shows the sheet's core: pale on dyed dark board, a lighter tint of the
+            // stock on light card.
+            edge: edgeOf(sheet.color, 0.16),
+            thickness: 1.4,
+            texture: tile,
+            // The tile is made at the full ratio, whatever the canvas it lands on.
+            ratio,
+            light: LIGHT,
+            offset,
+          });
+        }
+        yield;
+        for (const [part, inlay] of sheet.inlays.entries()) {
+          drawShadow(context, inlay.path, castShadow(1.5, LIGHT), named.shadow);
+          drawCutFace(context, inlay.path, {
+            face: inlay.color,
+            edge: edgeOf(inlay.color, 0.2),
+            thickness: 0.8,
+            texture: tile,
+            ratio,
+            light: LIGHT,
+            offset: [31 + part * 13, 17 + index * 7],
+          });
+        }
+        yield;
+        // Each sheet in front throws its shadow here, softer and wider the further away it is.
+        // Only the next two count: anything further is hidden behind them. Shadows are soft, so
+        // they are drawn small on a scratch canvas and scaled up.
+        const shadow = document.createElement('canvas');
+        shadow.width = Math.ceil(width * SHADOW_SCALE);
+        shadow.height = Math.ceil(height * SHADOW_SCALE);
+        const small = shadow.getContext('2d');
+        if (!small) continue;
+        small.setTransform(
+          SHADOW_SCALE,
+          0,
+          0,
+          SHADOW_SCALE,
+          -left * SHADOW_SCALE,
+          -top * SHADOW_SCALE,
+        );
+        for (let caster = index + 1; caster <= Math.min(all.length - 1, index + 2); caster++) {
+          const gap = (depth[caster] ?? 0) - (depth[index] ?? 0);
+          drawShadow(small, (all[caster] as Sheet).path, castShadow(gap, LIGHT), named.shadow);
+        }
+        context.save();
+        context.clip(sheet.path);
+        context.drawImage(shadow, left, top, width, height);
+        context.restore();
+        yield;
       }
-      if (sheet.inlay) {
-        const strip = dark ? mix(named.near, named.sun, 0.2) : mix(named.sky, named.front, 0.35);
-        drawShadow(context, sheet.inlay, castShadow(1.5, LIGHT), named.shadow);
-        drawCutFace(context, sheet.inlay, {
-          face: strip,
-          edge: dark ? cutEdgeColor(strip, named.shadow) : mix(strip, [1, 0.98, 0.94, 1], 0.2),
-          thickness: 0.8,
-          texture,
-          ratio,
-          light: LIGHT,
-          offset: [31, 17],
-        });
-      }
-      // Each sheet in front throws its shadow here, softer and wider the further away it is.
-      // Only the next two count: anything further is hidden behind them.
-      context.save();
-      context.clip(sheet.path);
-      for (let caster = index + 1; caster <= Math.min(all.length - 1, index + 2); caster++) {
-        const other = all[caster] as Sheet;
-        const gap = (depth[caster - 1] ?? 0) - z;
-        drawShadow(context, other.path, castShadow(gap, LIGHT), named.shadow);
-      }
-      context.restore();
-      scene.append(canvas);
-      return canvas;
+    }
+    return made;
+  }
+
+  /** How far each sheet rises with the scroll, which the stylesheet's scroll animation reads. */
+  function setLift(): void {
+    for (const [index, canvas] of canvases.entries()) {
+      const lift = size.height * LIFT * (slides[index] ?? 0) * options.intensity;
+      canvas.style.setProperty('--sb-diorama-lift', `${lift.toFixed(1)}px`);
+    }
+  }
+
+  function start(): void {
+    clearTimeout(debounce);
+    debounce = undefined;
+    const key = keyNow();
+    if (key === wanted || size.width < 1 || size.height < 1) return;
+    wanted = key;
+    cancel?.();
+    cancel = runInSlices(build(), (made) => {
+      cancel = undefined;
+      built = key;
+      // The scene turns round with the text, so the cliff stays across from it. This is set here
+      // rather than with :dir() in the stylesheet, which some CSS minifiers rewrite.
+      mirror = getComputedStyle(element).direction === 'rtl' ? -1 : 1;
+      scene.style.scale = mirror < 0 ? '-1 1' : '';
+      scene.replaceChildren(...made);
+      canvases = made;
+      slides = made.map((_, index) => (index === 0 ? 0 : (SLIDE[index] ?? 0)));
+      setLift();
+      loop.invalidate();
     });
   }
 
+  /** A change of size waits until the resizing stops, then draws once. */
+  function resized(): void {
+    size = { width: element.clientWidth, height: element.clientHeight };
+    if (built === '' && !cancel) {
+      start();
+      return;
+    }
+    clearTimeout(debounce);
+    debounce = setTimeout(start, 180);
+  }
+
   function draw(frame: Frame): void {
-    build(frame.quality);
     let tx = 0;
     let ty = 0;
-    let lift = 0;
     if (!frame.reducedMotion) {
       // Before a pointer is seen, the viewpoint sways slowly, so a phone still shows depth.
       tx = Math.sin((frame.time * Math.PI * 2) / 13) * 0.6;
@@ -397,10 +563,6 @@ export function mount(
       if (!frame.still && seen.inside) {
         tx = seen.u * 2 - 1;
         ty = seen.v * 2 - 1;
-      }
-      if (!frame.still) {
-        const box = element.getBoundingClientRect();
-        lift = Math.min(size.height * 0.5, Math.max(-size.height, box.top));
       }
     }
     view.x.target = tx;
@@ -414,10 +576,10 @@ export function mount(
     }
     const reach = size.width * REACH * options.intensity;
     for (const [index, canvas] of canvases.entries()) {
-      if (index === 0) continue;
-      const slide = SLIDE[index - 1] ?? 0;
+      const slide = slides[index] ?? 0;
+      if (slide === 0) continue;
       const x = -view.x.value * reach * slide * mirror;
-      const y = -view.y.value * reach * slide * 0.5 + lift * LIFT * options.intensity * slide;
+      const y = -view.y.value * reach * slide * 0.5;
       canvas.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
     }
   }
@@ -428,31 +590,52 @@ export function mount(
     speed: options.speed,
     stillTime: 0,
     render: draw,
+    // A frame only moves four canvases, so there is no resolution to lower; a lower quality
+    // would only mean drawing all the paper again.
+    quality: false,
   });
+
+  const still = () => options.paused || options.time !== undefined;
+  scene.toggleAttribute('data-still', still());
 
   const stops = [
     // The scene fills the padding box, around the text's padding, not the content box.
-    observeSize(element, () => {
-      size = { width: element.clientWidth, height: element.clientHeight };
-      loop.invalidate();
-    }),
+    observeSize(element, resized),
+    onPixelRatioChange(start),
     onThemeChange(() => {
       colors = readColors(element, COLORS);
-      built = '';
-      loop.invalidate();
+      start();
     }),
   ];
+  // Where the browser cannot tie an animation to the scroll, the lift follows it from here.
+  if (!supportsScrollTimeline()) {
+    stops.push(
+      observeViewProgress(element, (progress) => {
+        if (prefersReducedMotion() || still()) return;
+        for (const canvas of canvases) {
+          const lift = Number.parseFloat(canvas.style.getPropertyValue('--sb-diorama-lift')) || 0;
+          canvas.style.translate = `0 ${(lift * (1 - progress * 2)).toFixed(1)}px`;
+        }
+      }),
+    );
+  }
+  start();
 
   return {
     update(next) {
       const previous = options;
       options = withDefaults(defaults, next);
-      if (options.seed !== previous.seed || options.intensity !== previous.intensity) {
+      if (options.seed !== previous.seed) start();
+      if (options.intensity !== previous.intensity) {
+        setLift();
         loop.invalidate();
       }
+      scene.toggleAttribute('data-still', still());
       loop.set({ time: options.time, paused: options.paused, speed: options.speed });
     },
     destroy() {
+      cancel?.();
+      clearTimeout(debounce);
       loop.destroy();
       pointer.destroy();
       for (const stop of stops) stop();
