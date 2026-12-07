@@ -587,7 +587,7 @@
       "name": "through-line",
       "type": "registry:component",
       "title": "Through line",
-      "description": "One pen line runs down the page beside your sections, crossing between them and drawing itself in as you read.",
+      "description": "One pen line runs down the margins beside your sections, crossing between them where there is room, and draws itself in as you read.",
       "dependencies": [],
       "categories": [
         "motion",
@@ -619,14 +619,9 @@
           "target": "components/swatchbook/runtime/options.ts"
         },
         {
-          "path": "swatchbook/materials/line.ts",
+          "path": "swatchbook/materials/draw-on.ts",
           "type": "registry:lib",
-          "target": "components/swatchbook/materials/line.ts"
-        },
-        {
-          "path": "swatchbook/runtime/random.ts",
-          "type": "registry:lib",
-          "target": "components/swatchbook/runtime/random.ts"
+          "target": "components/swatchbook/materials/draw-on.ts"
         },
         {
           "path": "swatchbook/runtime/animation.ts",
@@ -642,6 +637,11 @@
           "path": "swatchbook/runtime/media.ts",
           "type": "registry:lib",
           "target": "components/swatchbook/runtime/media.ts"
+        },
+        {
+          "path": "swatchbook/runtime/random.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/random.ts"
         },
         {
           "path": "swatchbook/runtime/resize.ts",

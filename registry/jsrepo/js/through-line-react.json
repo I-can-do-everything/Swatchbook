@@ -1,7 +1,7 @@
 {
 	"name": "through-line-react",
 	"title": "Through line (react)",
-	"description": "One pen line runs down the page beside your sections, crossing between them and drawing itself in as you read.",
+	"description": "One pen line runs down the margins beside your sections, crossing between them where there is room, and draws itself in as you read.",
 	"type": "swatchbook",
 	"add": "when-added",
 	"files": [

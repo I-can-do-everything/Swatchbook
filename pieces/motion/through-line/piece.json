@@ -4,7 +4,7 @@
   "slug": "through-line",
   "category": "motion",
   "material": "line",
-  "description": "One pen line runs down the page beside your sections, crossing between them and drawing itself in as you read.",
+  "description": "One pen line runs down the margins beside your sections, crossing between them where there is room, and draws itself in as you read.",
   "added": "1.0.0",
   "animated": false,
   "template": "scroll",
@@ -24,13 +24,13 @@
       "type": "enum",
       "options": ["start", "end"],
       "default": "end",
-      "description": "The side the pen goes down on, beside the first section: start is the side lines of text begin on, end the side they finish on. Later sections alternate."
+      "description": "The side the pen goes down on, beside the first section: start is the side lines of text begin on, end the side they finish on. The line changes sides at most once a screenful, in a gap between sections deep enough to pass through clear of the type."
     }
   ],
   "slots": [
     {
       "name": "default",
-      "description": "Your sections, one child element each, in a single column. The line runs in a lane on each side and crosses in the gap between sections; set the lane with --sb-through-line-lane, the gap with --sb-through-line-gap and the pen width with --sb-through-line-weight."
+      "description": "Your sections, one child element each, in a single column, or inside one element that wraps them all. The piece does not change their layout. It takes a lane at each side, set with --sb-through-line-lane (clamp(2.25rem, 7vw, 4rem) by default; set it to 0 when your content already has margins), and the line uses whatever margins and gaps your layout leaves: it crosses only where the gap between the type of two sections is about 1.8rem or more. Set the pen width with --sb-through-line-weight (2px)."
     }
   ],
   "cssVars": [
@@ -38,38 +38,38 @@
       "name": "--sb-through-line-ink",
       "light": "#b23f2e",
       "dark": "#e28d79",
-      "description": "The color of the line, its starting dot and its closing bar: a red pencil on the page."
+      "description": "The color of the line: a red pencil on the page."
     }
   ],
   "example": {
     "props": {},
-    "children": "<div style=\"max-inline-size: 38rem; margin-inline: auto\"><section><h2>Walking the old canal</h2><p>The canal was dug in the 1790s to carry coal to the mills, and the path beside it was made for the horses that pulled the boats. Nothing is carried on it now, but the path is still there, level and quiet, and it is the easiest long walk in the county.</p></section><section><h3>The towpath</h3><p>The path keeps to one bank for most of its length. Where it changes sides it crosses on a small hump-backed bridge, built so a horse could walk over without being untied from its boat.</p><p>Look for the grooves worn into the stone on the bridge corners. Each one was cut by a towing rope rubbing in the same place for a hundred years.</p></section><section><blockquote><p>A canal is a road that climbs hills by standing still.</p></blockquote><p>The water never runs downhill on a canal. Instead the canal is made of level pounds, and the boats climb from one pound to the next through locks.</p></section><section><h3>Working a lock</h3><ol><li>Close the gates behind the boat.</li><li>Open the paddles on the upper gates and let the chamber fill.</li><li>When the levels match, push the upper gates open and go on.</li></ol></section><section><h3>Where it ends</h3><p>The path ends at the basin, where the boats were unloaded. The warehouses are flats now, and the crane that lifted the coal stands at the water’s edge with nothing to lift.</p></section></div>"
+    "children": "<div style=\"max-inline-size: 38rem; margin-inline: auto; display: flex; flex-direction: column; gap: 1.5rem\"><section><h2>Walking the old canal</h2><p>The canal was dug in the 1790s to carry coal to the mills, and the path beside it was made for the horses that pulled the boats. Nothing is carried on it now, but the path is still there, level and quiet, and it is the easiest long walk in the county.</p></section><section><h3>The towpath</h3><p>The path keeps to one bank for most of its length. Where it changes sides it crosses on a small hump-backed bridge, built so a horse could walk over without being untied from its boat.</p><p>Look for the grooves worn into the stone on the bridge corners. Each one was cut by a towing rope rubbing in the same place for a hundred years.</p></section><section><blockquote><p>A canal is a road that climbs hills by standing still.</p></blockquote><p>The water never runs downhill on a canal. Instead the canal is made of level pounds, and the boats climb from one pound to the next through locks.</p></section><section><h3>Working a lock</h3><ol><li>Close the gates behind the boat.</li><li>Open the paddles on the upper gates and let the chamber fill.</li><li>When the levels match, push the upper gates open and go on.</li></ol></section><section><h3>Where it ends</h3><p>The path ends at the basin, where the boats were unloaded. The warehouses are flats now, and the crane that lifted the coal stands at the water’s edge with nothing to lift.</p></section></div>"
   },
   "screenshot": {
     "props": {
-      "progress": 0.3
+      "progress": 0.55
     }
   },
   "accessibility": {
     "role": "decorative",
-    "notes": "The line is drawn behind the content and hidden from assistive technology, takes no pointer events and is laid out around the type, never across it, so the sections read, select and focus as they would without it. Under reduced motion the whole line is shown, from the dot to the bar, and nothing moves."
+    "notes": "The line is drawn behind the content and hidden from assistive technology, takes no pointer events and is laid out around the type with a clearance of about 0.75rem beside it and 0.4rem above and below, never across it, so the sections read, select and focus as they would without it. Under reduced motion the whole line is shown and nothing moves."
   },
   "performance": {
-    "notes": "A CSS scroll-driven animation where the browser has them, which runs off the main thread; elsewhere a passive scroll listener, attached only while the piece is on screen, moves the same animation at most once a frame. The line is laid out from the boxes of the type when the piece changes size, its content changes, the window changes height or a font arrives: all boxes are read in one pass on an animation frame and the line written after, so it costs one layout. With the CPU slowed four times and the page scrolled a little every frame, frames kept to the 60 Hz interval on both paths at 1440 and 390 wide, and the line was laid out again within two frames of a resize.",
-    "coreBytes": 5404,
+    "notes": "The line is drawn on by one Web Animation of a stroke dash offset (the shared draw-on helper), on a ViewTimeline where the browser has one and otherwise held at the scroll progress by a passive scroll listener that is attached only while the piece is on screen. Which thread runs the dash offset animation was not measured; the scrolled-through frame figures below are the main thread's own work with the CPU slowed four times. The line is laid out from the boxes of the lines of type at mount and when the piece changes size, its content changes, the window changes height or a font arrives: the boxes are read in one pass and the outline written after. That layout is the cost: over five runs on this machine on 2026-12-07 the mount task took 16 to 29 ms of own work (66 to 168 ms with the CPU slowed four times, over the 50 ms budget) and the resize task 11 to 24 ms (28 to 74 ms slowed, over the budget in three runs); the old boxed design, measured three times the same day, took 9 to 14 ms at mount (45 to 74 ms slowed) and about 2 ms at resize (11 to 25 ms slowed). The figures move a great deal from run to run on this machine.",
+    "coreBytes": 6372,
     "mainThread": {
       "method": "npm run perf: a Chromium trace of the plain HTML version at 1440 by 900 and a pixel ratio of 2. Frame figures are the main thread's own work per frame while the piece is driven, with the CPU slowed 4 times. Mount and resize figures are the own work of the longest single task, at the machine's own speed and slowed 4 times. Own work leaves out time blocked in the compositor commit and in synchronous waits on the GPU process, such as shader compile and link and readbacks.",
-      "environment": "Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.10GHz with 4 threads",
+      "environment": "Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.30GHz with 4 threads",
       "measured": "2026-12-07",
       "values": {
         "driver": "scroll",
-        "frames": 600,
-        "frameMedianMs": 1.9,
-        "frameP95Ms": 4.3,
-        "mountTaskMs": 9.4,
-        "resizeTaskMs": 3.5,
-        "mountTaskSlowCpuMs": 63.3,
-        "resizeTaskSlowCpuMs": 7.4
+        "frames": 595,
+        "frameMedianMs": 1.5,
+        "frameP95Ms": 9.8,
+        "mountTaskMs": 15.8,
+        "resizeTaskMs": 16.8,
+        "mountTaskSlowCpuMs": 66.1,
+        "resizeTaskSlowCpuMs": 28.5
       }
     }
   }

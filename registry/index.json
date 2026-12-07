@@ -288,7 +288,7 @@
       "name": "Through line",
       "category": "motion",
       "material": "line",
-      "description": "One pen line runs down the page beside your sections, crossing between them and drawing itself in as you read.",
+      "description": "One pen line runs down the margins beside your sections, crossing between them where there is room, and draws itself in as you read.",
       "added": "1.0.0",
       "animated": false,
       "template": "scroll",
@@ -319,16 +319,16 @@
           "js"
         ]
       },
-      "coreBytes": 5404,
+      "coreBytes": 6372,
       "mainThread": {
         "driver": "scroll",
-        "frames": 600,
-        "frameMedianMs": 1.9,
-        "frameP95Ms": 4.3,
-        "mountTaskMs": 9.4,
-        "resizeTaskMs": 3.5,
-        "mountTaskSlowCpuMs": 63.3,
-        "resizeTaskSlowCpuMs": 7.4
+        "frames": 595,
+        "frameMedianMs": 1.5,
+        "frameP95Ms": 9.8,
+        "mountTaskMs": 15.8,
+        "resizeTaskMs": 16.8,
+        "mountTaskSlowCpuMs": 66.1,
+        "resizeTaskSlowCpuMs": 28.5
       },
       "file": "pieces/through-line.json"
     }

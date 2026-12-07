@@ -1,5 +1,5 @@
-import { crispCoord, crispWidth, type Point } from '../../../../shared/materials/line';
-import { holdAnimations, pageAnimations } from '../../../../shared/runtime/animation';
+import { animateDrawOn, drawOn } from '../../../../shared/materials/draw-on';
+import { holdAnimations } from '../../../../shared/runtime/animation';
 import { onReducedMotionChange, prefersReducedMotion } from '../../../../shared/runtime/media';
 import {
   claimRoot,
@@ -7,7 +7,8 @@ import {
   type PieceInstance,
   withDefaults,
 } from '../../../../shared/runtime/options';
-import { observeSize, onPixelRatioChange } from '../../../../shared/runtime/resize';
+import { createRandom } from '../../../../shared/runtime/random';
+import { observeSize } from '../../../../shared/runtime/resize';
 import {
   observeViewProgress,
   supportsScrollTimeline,
@@ -23,7 +24,7 @@ export interface ThroughLineOptions {
    * the viewport to 1 as it leaves at the top. Left unset, the piece follows the page.
    */
   progress: number | undefined;
-  /** The side the pen goes down on, beside the first section. Later sections alternate. */
+  /** The side the pen goes down on, beside the first section. */
   side: ThroughLineSide;
 }
 
@@ -32,6 +33,8 @@ export const defaults: ThroughLineOptions = {
   side: 'end',
 };
 
+type Point = readonly [number, number];
+
 interface Box {
   top: number;
   bottom: number;
@@ -39,36 +42,38 @@ interface Box {
   right: number;
 }
 
-/** A stretch of one section where the line keeps one distance `inset` in from its lane. */
-interface Run {
+interface Section {
+  blocks: Box[];
+  lines: Box[];
   top: number;
   bottom: number;
-  inset: number;
-  /** The clear space between this run's last block and the next run's first. */
-  below: number;
+  left: number;
+  right: number;
 }
 
-interface Piece {
-  length: number;
-  from: Point;
-  to: Point;
-  /** SVG path commands that draw this piece from `from`. */
-  command: string;
+/** A point the line passes through; an anchor is where the pen should be as the reader is. */
+interface Knot {
+  at: Point;
+  anchor?: boolean;
 }
 
 const NS = 'http://www.w3.org/2000/svg';
 // Elements whose box is content even without text: pictures, rules and controls.
 const SOLID = 'img,svg,video,canvas,iframe,picture,hr,input,button,select,textarea,[role="img"]';
+// The pen moves this far, along the line, between the points the path is written with.
+const STEP = 3;
+let masks = 0;
 
 /**
  * The blocks of a section, such as its heading, paragraphs and list items, as the boxes their
  * lines of type and their pictures cover, relative to `origin`, in order down the page. Blocks
- * side by side are taken as one. Also returns the section's first line of type.
+ * side by side are taken as one. Also returns the lines of type and pictures one by one, so the
+ * line can pass through the space at the end of a short line.
  */
-function readBlocks(section: Element, origin: DOMRect): { blocks: Box[]; first?: Box } {
+function readBlocks(section: Element, origin: DOMRect): { blocks: Box[]; lines: Box[] } {
   const byBlock = new Map<Element, Box>();
   const blockOf = new Map<Element, Element>();
-  let first: Box | undefined;
+  const lines: Box[] = [];
   const add = (owner: Element, rect: DOMRect) => {
     if (rect.width < 1 || rect.height < 1) return;
     const box = {
@@ -77,7 +82,18 @@ function readBlocks(section: Element, origin: DOMRect): { blocks: Box[]; first?:
       left: rect.left - origin.left,
       right: rect.right - origin.left,
     };
-    if (!first || box.top < first.top) first = box;
+    // Fragments of one line of type, side by side, make one line.
+    const line = lines.find(
+      (other) =>
+        Math.min(other.bottom, box.bottom) - Math.max(other.top, box.top) >
+        0.5 * (box.bottom - box.top),
+    );
+    if (line) {
+      line.left = Math.min(line.left, box.left);
+      line.right = Math.max(line.right, box.right);
+      line.top = Math.min(line.top, box.top);
+      line.bottom = Math.max(line.bottom, box.bottom);
+    } else lines.push({ ...box });
     const known = byBlock.get(owner);
     if (!known) byBlock.set(owner, box);
     else {
@@ -116,175 +132,248 @@ function readBlocks(section: Element, origin: DOMRect): { blocks: Box[]; first?:
       last.right = Math.max(last.right, box.right);
     } else blocks.push({ ...box });
   }
-  return first ? { blocks, first } : { blocks };
+  return { blocks, lines: lines.sort((a, b) => a.top - b.top) };
+}
+
+/** One axis of a Catmull-Rom curve at `t`, by Barry and Goldman's pyramid of blends. */
+function pyramid(
+  c0: number,
+  c1: number,
+  c2: number,
+  c3: number,
+  t: number,
+  t1: number,
+  t2: number,
+  t3: number,
+): number {
+  const a1 = c0 + ((c1 - c0) * t) / t1;
+  const a2 = c1 + ((c2 - c1) * (t - t1)) / (t2 - t1);
+  const a3 = c2 + ((c3 - c2) * (t - t2)) / (t3 - t2);
+  const b1 = a1 + ((a2 - a1) * t) / t2;
+  const b2 = a2 + ((a3 - a2) * (t - t1)) / (t3 - t1);
+  return b1 + ((b2 - b1) * (t - t1)) / (t2 - t1);
 }
 
 /**
- * The runs of one section on one side. Each block allows the line in as far as its near edge,
- * less a clearance. The line changes runs on the boundary between two blocks, so it steps in only
- * where the space between them is wide enough to read as space; otherwise a horizontal stroke
- * beside a line of type would read as an underline. Neighbouring blocks that allow about the same
- * are merged, as is any run too short for its bends and a straight, and blocks too close together
- * to pass between, always toward the lane, so the line never comes closer to the type than a
- * block allows.
+ * A centripetal Catmull-Rom curve through the knots, sampled every `STEP` pixels along its
+ * length, as x and y pairs in one array. Centripetal spacing keeps the curve from looping or
+ * overshooting where knots are unevenly spaced, as they are between a long run and a gesture.
  */
-function planRuns(
-  rows: Box[],
-  room: (row: Box) => number,
-  step: number,
-  bend: number,
-  straight: number,
-  passage: number,
-  top: number,
-  bottom: number,
-): Run[] {
-  const runs: Run[] = rows.map((row, index) => {
-    const next = rows[index + 1];
-    const previous = rows[index - 1];
-    return {
-      top: previous ? (previous.bottom + row.top) / 2 : top,
-      bottom: next ? (row.bottom + next.top) / 2 : bottom,
-      inset: Math.max(0, room(row)),
-      below: next ? next.top - row.bottom : Infinity,
-    };
-  });
-  // Each bend reaches its radius into the runs on both sides of the boundary it sits on.
-  const needs = (index: number) => {
-    let bends = 0;
-    for (const other of [runs[index - 1], runs[index + 1]])
-      if (other && other.inset !== (runs[index] as Run).inset) bends += 1;
-    return bends ? bends * bend + straight : 0;
-  };
-  for (let merged = true; merged; ) {
-    merged = false;
-    for (let index = 0; index < runs.length - 1; index += 1) {
-      const a = runs[index] as Run;
-      const b = runs[index + 1] as Run;
-      const short = a.bottom - a.top < needs(index) || b.bottom - b.top < needs(index + 1) ? 1 : 0;
-      if (Math.abs(a.inset - b.inset) < step || a.below < passage || short) {
-        runs.splice(index, 2, {
-          top: a.top,
-          bottom: b.bottom,
-          inset: Math.min(a.inset, b.inset),
-          below: b.below,
-        });
-        merged = true;
-        break;
-      }
+function sampleCurve(knots: Point[]): { points: Float64Array; at: number[] } {
+  const count = knots.length;
+  if (count === 0) return { points: new Float64Array(0), at: [] };
+  // The curve, finely and unevenly sampled first.
+  const fine: number[] = [(knots[0] as Point)[0], (knots[0] as Point)[1]];
+  // Where each knot falls among the fine samples.
+  const starts: number[] = [0];
+  const knot = (index: number) => knots[Math.min(count - 1, Math.max(0, index))] as Point;
+  for (let index = 0; index < count - 1; index += 1) {
+    const p0 = knot(index - 1);
+    const p1 = knot(index);
+    const p2 = knot(index + 1);
+    const p3 = knot(index + 2);
+    const t1 = Math.max(1e-3, Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) ** 0.5);
+    const t2 = t1 + Math.max(1e-3, Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) ** 0.5);
+    const t3 = t2 + Math.max(1e-3, Math.hypot(p3[0] - p2[0], p3[1] - p2[1]) ** 0.5);
+    const chord = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+    const steps = Math.max(2, Math.ceil(chord / STEP));
+    for (let step = 1; step <= steps; step += 1) {
+      const t = t1 + ((t2 - t1) * step) / steps;
+      fine.push(pyramid(p0[0], p1[0], p2[0], p3[0], t, t1, t2, t3));
+      fine.push(pyramid(p0[1], p1[1], p2[1], p3[1], t, t1, t2, t3));
     }
+    starts.push(fine.length / 2 - 1);
   }
-  return runs;
+  // Then evenly spaced along the length, so widths and shares can be read per point.
+  const even: number[] = [fine[0] as number, fine[1] as number];
+  const lengths = new Float64Array(fine.length / 2);
+  let carry = 0;
+  for (let index = 2; index < fine.length; index += 2) {
+    const ax = fine[index - 2] as number;
+    const ay = fine[index - 1] as number;
+    const dx = (fine[index] as number) - ax;
+    const dy = (fine[index + 1] as number) - ay;
+    const length = Math.hypot(dx, dy);
+    lengths[index / 2] = (lengths[index / 2 - 1] as number) + length;
+    let along = STEP - carry;
+    for (; along <= length; along += STEP)
+      even.push(ax + (dx * along) / length, ay + (dy * along) / length);
+    carry = length - (along - STEP);
+  }
+  const lastX = fine[fine.length - 2] as number;
+  const lastY = fine[fine.length - 1] as number;
+  if (
+    Math.hypot(
+      lastX - (even[even.length - 2] as number),
+      lastY - (even[even.length - 1] as number),
+    ) > 0.1
+  )
+    even.push(lastX, lastY);
+  const total = even.length / 2 - 1;
+  return {
+    points: Float64Array.from(even),
+    at: starts.map((start) => Math.min(total, Math.round((lengths[start] as number) / STEP))),
+  };
 }
 
 /**
- * Rounds every corner of a path of straight, square-cornered strokes with one radius, as a
- * drafter does with a radius template, and returns the pieces in order with their lengths.
+ * Pushes any point that comes within `clear` beside or `lift` above or below a line of type out
+ * to the nearest edge of that clearance, so the line never runs into the text whatever the
+ * curve does.
  */
-function roundCorners(corners: Point[], radius: number): Piece[] {
-  // Repeated points and points in the middle of a straight stretch are not corners.
-  const points: Point[] = [];
-  for (const point of corners) {
-    const a = points.at(-2);
-    const b = points.at(-1);
-    if (b && Math.hypot(point[0] - b[0], point[1] - b[1]) < 0.01) continue;
-    if (
-      a &&
-      b &&
-      Math.abs((b[0] - a[0]) * (point[1] - b[1]) - (b[1] - a[1]) * (point[0] - b[0])) < 0.01
-    )
-      points.pop();
-    points.push(point);
-  }
-  const pieces: Piece[] = [];
-  let at = points[0] as Point;
-  const line = (to: Point) => {
-    const length = Math.hypot(to[0] - at[0], to[1] - at[1]);
-    if (length > 0.01) pieces.push({ length, from: at, to, command: `L${to[0]} ${to[1]}` });
-    at = to;
-  };
-  for (let index = 1; index < points.length; index += 1) {
-    const corner = points[index] as Point;
-    const next = points[index + 1];
-    if (!next) {
-      line(corner);
-      break;
+function keepClear(points: Float64Array, boxes: Box[], clear: number, lift: number): number {
+  let moved = 0;
+  // The boxes by bands of height, so each point is checked only against the lines near it.
+  const band = 32;
+  const bands = new Map<number, Box[]>();
+  for (const box of boxes)
+    for (
+      let at = Math.floor((box.top - lift) / band);
+      at <= Math.floor((box.bottom + lift) / band);
+      at += 1
+    ) {
+      const list = bands.get(at);
+      if (list) list.push(box);
+      else bands.set(at, [box]);
     }
-    const before = Math.hypot(corner[0] - at[0], corner[1] - at[1]);
-    const after = Math.hypot(next[0] - corner[0], next[1] - corner[1]);
-    const r = Math.min(radius, before, index + 2 < points.length ? after / 2 : after);
-    const ux = (corner[0] - at[0]) / (before || 1);
-    const uy = (corner[1] - at[1]) / (before || 1);
-    const vx = (next[0] - corner[0]) / (after || 1);
-    const vy = (next[1] - corner[1]) / (after || 1);
-    line([corner[0] - ux * r, corner[1] - uy * r]);
-    const end: Point = [corner[0] + vx * r, corner[1] + vy * r];
-    if (r > 0.01) {
-      const sweep = ux * vy - uy * vx > 0 ? 1 : 0;
-      pieces.push({
-        length: (Math.PI / 2) * r,
-        from: at,
-        to: end,
-        command: `A${r} ${r} 0 0 ${sweep} ${end[0]} ${end[1]}`,
-      });
+  for (let index = 0; index < points.length; index += 2) {
+    let x = points[index] as number;
+    let y = points[index + 1] as number;
+    const near = bands.get(Math.floor(y / band));
+    if (!near) continue;
+    for (let at = 0; at < near.length; at += 1) {
+      const box = near[at] as Box;
+      const left = box.left - clear;
+      const right = box.right + clear;
+      const top = box.top - lift;
+      const bottom = box.bottom + lift;
+      if (x <= left || x >= right || y <= top || y >= bottom) continue;
+      const toLeft = x - left;
+      const toRight = right - x;
+      const toTop = y - top;
+      const toBottom = bottom - y;
+      const least = Math.min(toLeft, toRight, toTop, toBottom);
+      if (least === toLeft) x = left;
+      else if (least === toRight) x = right;
+      else if (least === toTop) y = top;
+      else y = bottom;
+      moved += 1;
     }
-    at = end;
+    points[index] = x;
+    points[index + 1] = y;
   }
-  return pieces;
+  return moved;
+}
+
+/** Evens out small bends, such as those `keepClear` makes, keeping the ends where they are. */
+function smooth(points: Float64Array, passes: number): void {
+  const copy = new Float64Array(points.length);
+  for (let pass = 0; pass < passes; pass += 1) {
+    copy.set(points);
+    for (let index = 2; index < points.length - 2; index += 1)
+      points[index] =
+        ((copy[index - 2] as number) + 2 * (copy[index] as number) + (copy[index + 2] as number)) /
+        4;
+  }
 }
 
 /**
  * How far along the line the pen is, as a share of its length, for each depth down the piece.
- * The pen follows depth on the long runs. A crossing is drawn while the reader moves through a
- * window around it, from a little before to a little after, so it sweeps across instead of
- * appearing at once.
+ * At the anchors (indices of points) the pen is level with the reader. Between them the
+ * reader's depth is shared out by the pen's effort: going down costs its distance, and going
+ * across or around a gesture costs a part of it too, so a crossing or a loop is drawn over a
+ * stretch of the scroll instead of all at once, and the pen slows in them as a hand does.
  */
-function depthToShare(pieces: Piece[], height: number): Array<[number, number]> {
-  const total = pieces.reduce((sum, piece) => sum + piece.length, 0) || 1;
-  const knots: Array<[number, number]> = [];
-  const windows: Array<[number, number]> = [];
-  let along = 0;
-  for (const piece of pieces) {
-    if (knots.length === 0) knots.push([piece.from[1], 0]);
-    along += piece.length;
-    knots.push([piece.to[1], along / total]);
-    const across = Math.abs(piece.to[0] - piece.from[0]);
-    if (Math.abs(piece.to[1] - piece.from[1]) < 0.5 && across > 0.5) {
-      const half = Math.min(160, Math.max(24, across * 0.15));
-      windows.push([Math.max(0, piece.from[1] - half), Math.min(height, piece.from[1] + half)]);
+function depthToShare(points: Float64Array, anchors: number[]): Array<[number, number]> {
+  const count = points.length / 2;
+  const effort = new Float64Array(count);
+  for (let index = 1; index < count; index += 1) {
+    const dx = (points[2 * index] as number) - (points[2 * index - 2] as number);
+    const dy = (points[2 * index + 1] as number) - (points[2 * index - 1] as number);
+    effort[index] =
+      (effort[index - 1] as number) + Math.max(0, dy) + 0.4 * Math.abs(dx) + 0.3 * Math.max(0, -dy);
+  }
+  const last = count - 1;
+  const marks = [...new Set([0, ...anchors, last])].sort((a, b) => a - b);
+  const result: Array<[number, number]> = [];
+  for (let m = 0; m < marks.length - 1; m += 1) {
+    const i0 = marks[m] as number;
+    const i1 = marks[m + 1] as number;
+    const y0 = points[2 * i0 + 1] as number;
+    const y1 = Math.max(y0, points[2 * i1 + 1] as number);
+    const e0 = effort[i0] as number;
+    const e1 = effort[i1] as number;
+    for (let index = i0; index <= i1; index += 1) {
+      const depth = y0 + ((y1 - y0) * ((effort[index] as number) - e0)) / (e1 - e0 || 1);
+      const share = index / (last || 1);
+      const previous = result.at(-1);
+      // One share for each depth, rising, and a knot every 20 pixels or so is enough.
+      if (previous && depth - previous[0] < 20 && index !== i1) continue;
+      if (previous && depth <= previous[0]) previous[1] = Math.max(previous[1], share);
+      else result.push([depth, Math.max(share, previous?.[1] ?? 0)]);
     }
   }
-  windows.sort((a, b) => a[0] - b[0]);
-  const merged: Array<[number, number]> = [];
-  for (const window of windows) {
-    const last = merged.at(-1);
-    if (last && window[0] <= last[1]) last[1] = Math.max(last[1], window[1]);
-    else merged.push([...window]);
+  return result;
+}
+
+/**
+ * The outline of a pen stroke along `points` whose width swells on the way down and thins on
+ * the way across and up, as a pointed nib does, with a little more ink where the pen goes down
+ * and a taper where it lifts off.
+ */
+function nibOutline(points: Float64Array, thin: number, thick: number): string {
+  const count = points.length / 2;
+  const last = count - 1;
+  const widths = new Float64Array(count);
+  for (let index = 0; index < count; index += 1) {
+    const a = 2 * Math.max(0, index - 2);
+    const b = 2 * Math.min(last, index + 2);
+    const dx = (points[b] as number) - (points[a] as number);
+    const dy = (points[b + 1] as number) - (points[a + 1] as number);
+    const down = Math.max(0, dy / (Math.sqrt(dx * dx + dy * dy) || 1));
+    widths[index] = thin + (thick - thin) * down * down;
   }
-  // The share where the line first reaches a depth, and where it last is at it.
-  const first = (depth: number) => {
-    for (let index = 1; index < knots.length; index += 1) {
-      const [y1, s1] = knots[index] as [number, number];
-      const [y0, s0] = knots[index - 1] as [number, number];
-      if (y1 >= depth) return y1 === y0 ? s0 : s0 + ((s1 - s0) * (depth - y0)) / (y1 - y0);
-    }
-    return 1;
-  };
-  const last = (depth: number) => {
-    for (let index = knots.length - 1; index > 0; index -= 1) {
-      const [y0, s0] = knots[index - 1] as [number, number];
-      const [y1, s1] = knots[index] as [number, number];
-      if (y0 <= depth)
-        return y1 === y0 ? s1 : s0 + ((s1 - s0) * (Math.min(depth, y1) - y0)) / (y1 - y0);
-    }
-    return 0;
-  };
-  const inside = (depth: number) => merged.some(([a, b]) => depth > a && depth < b);
-  const result: Array<[number, number]> = knots.filter(([depth]) => !inside(depth));
-  const clamp = (value: number) => Math.min(1, Math.max(0, value));
-  for (const [a, b] of merged) result.push([a, clamp(first(a))], [b, clamp(last(b))]);
-  result.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  // Equal depths keep the larger share, so the curve has one value for each depth.
-  return result.filter((knot, index) => (result[index + 1]?.[0] ?? Infinity) > knot[0]);
+  // Smoothed, so the width changes as a hand's pressure does, not at each turn.
+  for (let pass = 0; pass < 3; pass += 1)
+    for (let index = 1; index < last; index += 1)
+      widths[index] =
+        ((widths[index - 1] as number) +
+          2 * (widths[index] as number) +
+          (widths[index + 1] as number)) /
+        4;
+  const total = last * STEP;
+  const left: string[] = [];
+  const right: string[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const from = index * STEP;
+    const start = Math.min(1, from / 10);
+    const blot = 1 + 0.35 * Math.max(0, 1 - from / 8);
+    const lift = Math.min(1, (total - from) / 28);
+    const half =
+      ((widths[index] as number) * blot * (0.25 + 0.75 * Math.sqrt(lift)) * (0.7 + 0.3 * start)) /
+      2;
+    const a = 2 * Math.max(0, index - 1);
+    const b = 2 * Math.min(last, index + 1);
+    const dx = (points[b] as number) - (points[a] as number);
+    const dy = (points[b + 1] as number) - (points[a + 1] as number);
+    const length = Math.sqrt(dx * dx + dy * dy) || 1;
+    const nx = (-dy / length) * half;
+    const ny = (dx / length) * half;
+    const x = points[2 * index] as number;
+    const y = points[2 * index + 1] as number;
+    left.push(`${(x + nx).toFixed(1)} ${(y + ny).toFixed(1)}`);
+    right.push(`${(x - nx).toFixed(1)} ${(y - ny).toFixed(1)}`);
+  }
+  return `M${left.join('L')}L${right.reverse().join('L')}Z`;
+}
+
+function polyline(points: Float64Array): string {
+  const parts: string[] = [];
+  for (let index = 0; index < points.length; index += 2)
+    parts.push(
+      `${(points[index] as number).toFixed(1)} ${(points[index + 1] as number).toFixed(1)}`,
+    );
+  return parts.length ? `M${parts.join('L')}` : '';
 }
 
 /**
@@ -292,48 +381,45 @@ function depthToShare(pieces: Piece[], height: number): Array<[number, number]> 
  * little below the middle of the viewport, where the reader is, and in the last viewport it
  * catches up so the line is finished when the end of the piece comes into view.
  */
-function paceEasing(
-  knots: Array<[number, number]>,
-  height: number,
-  viewport: number,
-): { pace: string; done: number } {
+function paceEasing(knots: Array<[number, number]>, height: number, viewport: number): string {
   const span = viewport + height;
   const late = height - viewport;
   const pen = (scrolled: number) =>
     scrolled - 0.4 * viewport + 0.4 * Math.min(viewport, Math.max(0, scrolled - late));
-  const share = (depth: number) => {
-    const [y0 = 0, s0 = 0] = knots[0] ?? [];
-    if (depth <= y0) return depth < y0 ? 0 : s0;
-    for (let index = 1; index < knots.length; index += 1) {
-      const [y1, s1] = knots[index] as [number, number];
-      const [ya, sa] = knots[index - 1] as [number, number];
-      if (depth <= y1) return sa + ((s1 - sa) * (depth - ya)) / (y1 - ya);
-    }
-    return 1;
-  };
   // The scroll at which the pen is at each depth, on each straight stretch of the pen's motion.
-  const stops = new Set<number>([0, span, Math.max(0, late), height]);
-  for (const [depth] of knots) {
+  const stops = [0, span, Math.max(0, late), height];
+  for (const knot of knots) {
+    const depth = knot[0];
     for (const scrolled of [depth + 0.4 * viewport, (depth + 0.4 * height) / 1.4, depth])
-      if (Math.abs(pen(scrolled) - depth) < 0.01) stops.add(scrolled);
+      if (Math.abs(pen(scrolled) - depth) < 0.01) stops.push(scrolled);
   }
-  const points = [...stops]
-    .filter((scrolled) => scrolled >= 0 && scrolled <= span)
-    .sort((a, b) => a - b)
-    .map((scrolled) => [scrolled / span, share(pen(scrolled))] as const);
-  const done = points.find(([, value]) => value >= 1)?.[0] ?? 1;
-  const pace = points
-    .map(([at, value]) => `${value.toFixed(4)} ${(at * 100).toFixed(3)}%`)
-    .join(', ');
-  return { pace: `linear(${pace})`, done };
+  stops.sort((a, b) => a - b);
+  // The pen only goes down as the page scrolls, so one walk along the knots finds every share.
+  const parts: string[] = [];
+  let at = 0;
+  let previous = -1;
+  for (const scrolled of stops) {
+    if (scrolled < 0 || scrolled > span || scrolled === previous) continue;
+    previous = scrolled;
+    const depth = pen(scrolled);
+    while (at < knots.length && (knots[at] as [number, number])[0] < depth) at += 1;
+    let value = 1;
+    if (at === 0) value = depth < (knots[0]?.[0] ?? 0) ? 0 : (knots[0]?.[1] ?? 0);
+    else if (at < knots.length) {
+      const [ya, sa] = knots[at - 1] as [number, number];
+      const [yb, sb] = knots[at] as [number, number];
+      value = sa + ((sb - sa) * (depth - ya)) / (yb - ya || 1);
+    }
+    parts.push(`${value.toFixed(4)} ${((scrolled / span) * 100).toFixed(3)}%`);
+  }
+  return `linear(${parts.join(', ')})`;
 }
 
 /**
- * The line is an SVG behind the content, drawn on by a CSS animation on the piece's view
- * timeline where the browser has one. The script measures the content, lays the line around
- * it, and writes the pace of the drawing into the stylesheet as an easing, so the native
- * timeline and the scripted fallback, which holds the same animation at the scroll progress,
- * draw the same picture.
+ * The line is an SVG behind the content. The script measures the type, lays one pen line
+ * around it in the margins and the gaps between sections, and draws it on with the shared
+ * draw-on animation, on the piece's view timeline where the browser has one, or held at the
+ * scroll progress by the script where it has not, with the same pace in both.
  */
 export function mount(
   element: HTMLElement,
@@ -345,21 +431,28 @@ export function mount(
   art.setAttribute('class', 'sb-through-line__art');
   art.setAttribute('aria-hidden', 'true');
   art.setAttribute('focusable', 'false');
+  // The stroke is a filled outline, so its width can change along it, uncovered by a mask whose
+  // own stroke follows the middle of the line and is drawn on.
+  masks += 1;
+  const mask = document.createElementNS(NS, 'mask');
+  mask.id = `sb-through-line-${masks}`;
+  mask.setAttribute('maskUnits', 'userSpaceOnUse');
+  const pen = document.createElementNS(NS, 'path');
+  pen.setAttribute('class', 'sb-through-line__reveal');
+  mask.append(pen);
   const path = document.createElementNS(NS, 'path');
-  path.setAttribute('class', 'sb-through-line__path');
-  path.setAttribute('pathLength', '1');
-  const start = document.createElementNS(NS, 'circle');
-  start.setAttribute('class', 'sb-through-line__start');
-  const finish = document.createElementNS(NS, 'path');
-  finish.setAttribute('class', 'sb-through-line__end');
-  art.append(path, start, finish);
+  path.setAttribute('class', 'sb-through-line__ink');
+  path.setAttribute('mask', `url(#${mask.id})`);
+  art.append(mask);
+  art.append(path);
   element.prepend(art);
 
   let scripted = false;
   let progress = 0;
+  let pace = 'linear';
+  let animation: Animation | undefined;
   let stopFollowing: (() => void) | undefined;
   let stopFrame: (() => void) | undefined;
-  let column: Element | undefined;
 
   const hold = (value: number) => {
     progress = Math.min(1, Math.max(0, value));
@@ -369,18 +462,12 @@ export function mount(
   /** Reads every box first and writes after, so laying out the line costs one layout. */
   function layout(): void {
     stopFrame = undefined;
-    // Sections are the piece's children, or the children of the one element wrapping them all,
-    // which is then laid out as the column so the gaps between sections are the piece's.
+    // Sections are the piece's children, or the children of the one element wrapping them all.
     let host: Element = element;
     for (;;) {
       const only = [...host.children].filter((child) => child !== art);
       if (only.length !== 1 || (only[0] as Element).children.length === 0) break;
       host = only[0] as Element;
-    }
-    if (host !== column) {
-      column?.removeAttribute('data-sb-through-line-column');
-      column = host === element ? undefined : host;
-      column?.setAttribute('data-sb-through-line-column', '');
     }
     const origin = element.getBoundingClientRect();
     const style = getComputedStyle(element);
@@ -388,130 +475,215 @@ export function mount(
     const height = element.clientHeight;
     const viewport = document.documentElement.clientHeight;
     if (width === 0 || height === 0) return;
-    const ratio = window.devicePixelRatio || 1;
     const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    const weight = crispWidth(
-      Number.parseFloat(style.getPropertyValue('--sb-through-line-weight')) || 2,
-      ratio,
-    );
-    const radius = 1.5 * rem;
-    const clear = rem;
-    const step = 4 * rem;
-    const lanes = [
-      Number.parseFloat(style.paddingLeft) / 2,
-      width - Number.parseFloat(style.paddingRight) / 2,
-    ];
-    const sections = [...host.children]
-      .filter((child) => child !== art)
-      .map((section) => readBlocks(section, origin))
-      .filter((section) => section.first);
-
-    // Sides alternate from the one the pen goes down on; `start` and `end` follow the direction.
-    const rtl = style.direction === 'rtl';
-    const first = (options.side === 'end') !== rtl ? 1 : 0;
-    const corners: Point[] = [];
-    let tick: Point | undefined;
-    const x = (side: number, inset: number) =>
-      crispCoord(side ? (lanes[1] as number) - inset : (lanes[0] as number) + inset, weight, ratio);
-    const y = (value: number) => crispCoord(value, weight, ratio);
-    const rooms = sections.map((_, index) => {
-      const side = (first + index) % 2;
-      const lane = lanes[side] as number;
-      return (row: Box) =>
-        Math.min(
-          side ? lane - row.right - clear : row.left - clear - lane,
-          (lanes[1] as number) - (lanes[0] as number) - 4 * rem,
-        );
-    });
-    // A section's runs reach to the middle of the gaps around it, where the line crosses, so a
-    // short heading at the top has room for the line to come in beside it.
-    const gaps = sections.map(({ blocks }, index) => {
-      const next = sections[index + 1]?.blocks[0];
-      const last = blocks.at(-1) as Box;
-      return next ? (last.bottom + next.top) / 2 : last.bottom;
-    });
-    const plans = sections.map(({ blocks }, index) =>
-      planRuns(
+    const weight = Number.parseFloat(style.getPropertyValue('--sb-through-line-weight')) || 2;
+    const sections: Section[] = [];
+    for (const child of host.children) {
+      if (child === art) continue;
+      const { blocks, lines } = readBlocks(child, origin);
+      if (blocks.length === 0 || lines.length === 0) continue;
+      sections.push({
         blocks,
-        rooms[index] as (row: Box) => number,
-        step,
-        radius,
-        2 * rem,
-        2.5 * rem,
-        index ? (gaps[index - 1] as number) : (blocks[0] as Box).top,
-        gaps[index] as number,
-      ),
-    );
-    // On each side, runs that sit about as far in as the side's outermost run are set on one
-    // line with it, so the line keeps one edge down the page as a column of type does.
-    for (const side of [0, 1]) {
-      const own = plans.flatMap((runs, index) => ((first + index) % 2 === side ? runs : []));
-      const edge = Math.min(...own.map((run) => run.inset));
-      for (const run of own) if (run.inset - edge < step) run.inset = edge;
-    }
-    sections.forEach(({ blocks: rows, first: line }, index) => {
-      const side = (first + index) % 2;
-      const room = rooms[index] as (row: Box) => number;
-      const runs = plans[index] as Run[];
-      const top = rows[0] as Box;
-      if (index === 0) {
-        // The pen goes down on a dot just past the end of the first line, and a leader takes it
-        // out to the run.
-        const middle = y(((line as Box).top + (line as Box).bottom) / 2);
-        const dot = Math.max(0, room(line as Box));
-        (runs[0] as Run).top = middle;
-        corners.push([x(side, Math.max(dot, (runs[0] as Run).inset)), middle]);
-        corners.push([x(side, (runs[0] as Run).inset), middle]);
-      } else {
-        // A crossing in the middle of the gap above, from the other lane.
-        const above = sections[index - 1]?.blocks.at(-1) as Box;
-        const gap = y((above.bottom + top.top) / 2);
-        const previous = corners.at(-1) as Point;
-        corners.push([previous[0], gap], [x(side, (runs[0] as Run).inset), gap]);
-      }
-      runs.forEach((run, at) => {
-        const next = runs[at + 1];
-        if (!next) return;
-        // The bend sits on the boundary, in the space between the two blocks.
-        const level = y(run.bottom);
-        corners.push([x(side, run.inset), level], [x(side, next.inset), level]);
+        lines,
+        top: (blocks[0] as Box).top,
+        bottom: (blocks.at(-1) as Box).bottom,
+        left: Math.min(...blocks.map((box) => box.left)),
+        right: Math.max(...blocks.map((box) => box.right)),
       });
-      if (index === sections.length - 1) {
-        // The pen comes off with a short stroke in under the last line, ending on a bar.
-        const last = runs.at(-1) as Run;
-        const bottom = y(Math.min(height - weight, (rows.at(-1) as Box).bottom + clear + radius));
-        const inward = Math.min(10 * rem, ((lanes[1] as number) - (lanes[0] as number)) * 0.3);
-        const end = x(side, last.inset + inward);
-        corners.push([x(side, last.inset), bottom], [end, bottom]);
-        tick = [end, bottom];
-      }
+    }
+
+    const rtl = style.direction === 'rtl';
+    if (sections.length === 0) {
+      path.setAttribute('d', '');
+      pen.setAttribute('d', '');
+      return;
+    }
+    // The clearance between the middle of the line and the nearest type.
+    const clear = 0.75 * rem + weight;
+    // Above and below a line of type less is needed: its box already holds some leading.
+    const lift = 0.4 * rem + weight;
+    const random = createRandom(7);
+    // How far, as a share of the margin, the line wanders out from the type.
+    const wander: [number, number] = [0.35, 1];
+    // Side 1 is the right. A section's margin on a side is the room between its type and the edge.
+    const margin = (section: Section, side: number) =>
+      side ? width - section.right : section.left;
+    const near = (section: Section, side: number) =>
+      Math.max(clear, Math.min(margin(section, side) * 0.42, 2.5 * rem));
+    const far = (section: Section, side: number) =>
+      Math.max(
+        near(section, side),
+        Math.min(
+          margin(section, side) - Math.max(0.5 * rem, margin(section, side) * 0.28),
+          near(section, side) + 7 * rem,
+        ),
+      );
+    // A point `share` of the way from the near edge of the margin to the far edge.
+    const out = (section: Section, side: number, share: number) => {
+      const distance = near(section, side) + (far(section, side) - near(section, side)) * share;
+      return side ? section.right + distance : section.left - distance;
+    };
+    const usable = (section: Section, side: number) => margin(section, side) >= 2 * clear;
+
+    // The line changes sides at most once a screenful, in the gap nearest the middle of what is
+    // left, so it never crosses above and below one stretch of text and box it in. A gap must be
+    // deep enough to pass through clear of the type.
+    const first = (options.side === 'end') !== rtl ? 1 : 0;
+    const crossAt = new Set<number>();
+    const end = (sections.at(-1) as Section).bottom;
+    for (
+      let from = (sections[0] as Section | undefined)?.top ?? 0, gaps = 0;
+      gaps < sections.length;
+      gaps += 1
+    ) {
+      const target = Math.min(from + Math.max(0.9 * viewport, 0.4 * height), (from + end) / 2);
+      let best = -1;
+      sections.forEach((section, index) => {
+        const above = sections[index - 1];
+        if (!above || section.top - above.bottom < 2 * lift + 0.75 * rem) return;
+        const y = (above.bottom + section.top) / 2;
+        if (y - from < Math.min(0.9 * viewport, 0.3 * height) || end - y < 0.2 * height) return;
+        const bestY =
+          best < 0
+            ? Infinity
+            : ((sections[best - 1] as Section).bottom + (sections[best] as Section).top) / 2;
+        if (Math.abs(y - target) < Math.abs(bestY - target)) best = index;
+      });
+      if (best < 0) break;
+      crossAt.add(best);
+      from = ((sections[best - 1] as Section).bottom + (sections[best] as Section).top) / 2;
+    }
+    const sides: number[] = [];
+    sections.forEach((section, index) => {
+      let side = index === 0 ? first : (sides[index - 1] as number);
+      if (crossAt.has(index)) side = 1 - side;
+      // A side with no room beside this section is left for the other.
+      if (!usable(section, side) && usable(section, 1 - side)) side = 1 - side;
+      sides.push(side);
     });
 
-    const pieces = corners.length > 1 ? roundCorners(corners, radius) : [];
-    const begin = corners[0];
-    const { pace, done } = paceEasing(depthToShare(pieces, height), height, viewport);
+    const knots: Knot[] = [];
+    const push = (x: number, y: number, anchor = false) => {
+      knots.push(anchor ? { at: [x, y], anchor } : { at: [x, y] });
+    };
+    // A small, tall loop the pen throws outward beside a heading, as a hand does in passing.
+    const loop = (section: Section, side: number, y: number) => {
+      const room = far(section, side) - near(section, side);
+      const a = Math.max(2.5, Math.min(room / 2.5, 0.625 * rem));
+      const v = 1.75 * rem;
+      const b = 1.375 * rem;
+      const x0 = out(section, side, 0.05);
+      const sign = side ? 1 : -1;
+      for (let step = 0; step <= 20; step += 1) {
+        const t = step / 20;
+        push(
+          x0 + sign * a * (1 - Math.cos(2 * Math.PI * t)) + sign * 0.15 * a * t,
+          y - v / 2 + v * t + b * Math.sin(2 * Math.PI * t),
+        );
+      }
+    };
+    let loops = 0;
+    sections.forEach((section, index) => {
+      const side = sides[index] as number;
+      const sign = side ? 1 : -1;
+      const firstLine = section.lines[0] as Box;
+      const head = (firstLine.top + firstLine.bottom) / 2;
+      const span = section.bottom - section.top;
+      const enteredAcross = index > 0 && sides[index - 1] !== side;
+      if (index === 0) {
+        // The pen goes down just past the end of the first line and sets off out to the margin.
+        const x = side ? firstLine.right + clear : firstLine.left - clear;
+        push(x, firstLine.bottom - 0.3 * (firstLine.bottom - firstLine.top), true);
+        push(x + (out(section, side, 0.1) - x) * 0.55, head - 0.3 * rem);
+        push(out(section, side, 0.1), head + 1.2 * rem);
+      } else if (!enteredAcross && index < sections.length - 1) {
+        // One gesture beside each heading the line passes on the same side: a loop, or a nudge
+        // in toward the heading and away again.
+        if (loops % 2 === 0 && far(section, side) - near(section, side) >= rem)
+          loop(section, side, head);
+        else {
+          push(out(section, side, 0.35), head - 3 * rem);
+          push(out(section, side, 0), head + 0.2 * rem);
+          push(out(section, side, 0.4), head + 3 * rem);
+        }
+        loops += 1;
+      }
+      // Down the section, drifting out into the margin and back.
+      const drifts = Math.max(1, Math.round(span / (16 * rem)));
+      const next = sections[index + 1];
+      for (let drift = 0; drift < drifts; drift += 1) {
+        const y = section.top + (span * (drift + 0.6)) / (drifts + 0.4);
+        const lowest = Math.max(...knots.map((knot) => knot.at[1]));
+        if (y > head + 2 * rem && y > lowest + 2 * rem && y < section.bottom - (next ? 0 : 3 * rem))
+          push(out(section, side, random.range(wander[0], wander[1])), y, true);
+      }
+      if (!next) {
+        // The pen comes in close beside the last line and lifts off with a hook outward and up.
+        const x = out(section, side, 0);
+        const r = 0.6 * rem;
+        push(out(section, side, wander[0] * 0.5), section.bottom - 2.5 * rem);
+        push(x, section.bottom - 0.6 * rem, true);
+        push(x + sign * 0.3 * r, section.bottom - 0.6 * rem + r * 0.9);
+        push(x + sign * r * 1.2, section.bottom - 0.6 * rem + r * 1.1);
+        push(x + sign * r * 2, section.bottom - 0.6 * rem + r * 0.2);
+        return;
+      }
+      const nextSide = sides[index + 1] as number;
+      if (nextSide === side) return;
+      // Across the gap, from this margin into the other, by a curve whose shape and pace
+      // differ from one crossing to the next.
+      // It sets off from the end of the section's last line and comes in beside the start of
+      // the next section's first, so where those lines are short or indented it runs through
+      // the space they leave, on a slant, instead of along the gap like a rule.
+      const last = section.lines.at(-1) as Box;
+      const next1 = next.lines[0] as Box;
+      const middle = (section.bottom + next.top) / 2;
+      const band = Math.max(0, next.top - section.bottom - 2 * lift);
+      const columnLeft = Math.min(section.left, next.left);
+      const columnRight = Math.max(section.right, next.right);
+      const leave = side ? last.right + clear : last.left - clear;
+      const arrive = nextSide ? next1.right + clear : next1.left - clear;
+      const from = side ? columnRight : columnLeft;
+      const to = side ? columnLeft : columnRight;
+      const pocket = 3 * clear;
+      if (Math.abs(leave - from) > pocket) {
+        push(out(section, side, wander[0]), (last.top + last.bottom) / 2 + 0.1 * rem);
+        push(leave, last.bottom + lift + 0.15 * rem);
+      } else {
+        push(out(section, side, random.range(wander[0], wander[1])), last.top - 1.5 * rem);
+        push(from + sign * clear * 0.5, section.bottom + lift + band * 0.2);
+      }
+      const set = Math.abs(leave - from) > pocket ? leave : from;
+      push(set + (to - set) * random.range(0.35, 0.6), middle + band * random.range(0, 0.25), true);
+      if (Math.abs(arrive - to) > pocket) push(arrive, next1.top - lift - 0.15 * rem);
+      else push(to - sign * clear * 0.5, next.top - lift - band * 0.2);
+      push(
+        out(next, nextSide, random.range(wander[0], wander[1])),
+        next.top + Math.min(next.bottom - next.top, 2.5 * rem),
+      );
+    });
+
+    const { points, at } = sampleCurve(knots.map((knot) => knot.at));
+    // The sampled points the anchors fell on.
+    const anchors = knots.flatMap((knot, index) => (knot.anchor ? [at[index] as number] : []));
+    // Cleared, smoothed where the clearing bent it, and cleared again.
+    const lines = sections.flatMap((section) => section.lines);
+    if (keepClear(points, lines, clear - weight, lift) > 0) {
+      smooth(points, 6);
+      keepClear(points, lines, clear - weight, lift);
+    }
+    const knotsByDepth = depthToShare(points, anchors);
+    pace = paceEasing(knotsByDepth, height, viewport);
 
     // Writes only from here on.
     art.setAttribute('viewBox', `0 0 ${width} ${height}`);
-    art.style.setProperty('--sb-through-line-stroke', `${weight}px`);
     path.setAttribute(
       'd',
-      begin ? `M${begin[0]} ${begin[1]}${pieces.map((piece) => piece.command).join('')}` : '',
+      points.length > 2 ? nibOutline(points, weight * 0.45, weight * 1.5) : '',
     );
-    if (begin) {
-      start.setAttribute('cx', String(begin[0]));
-      start.setAttribute('cy', String(begin[1]));
-      start.setAttribute('r', String(Math.max(2.5, weight * 1.6)));
-    }
-    finish.setAttribute(
-      'd',
-      tick ? `M${tick[0]} ${tick[1] - 3 * weight - 3}v${6 * weight + 6}` : '',
-    );
-    element.style.setProperty('--sb-through-line-pace', pace);
-    element.style.setProperty(
-      '--sb-through-line-finish',
-      `linear(0, 0 ${(done * 100).toFixed(3)}%, 1 ${(done * 100).toFixed(3)}%, 1)`,
-    );
+    pen.setAttribute('d', polyline(points));
+    pen.style.strokeWidth = `${weight * 2 + 4}px`;
+    animation?.effect?.updateTiming({ easing: pace });
     if (scripted) hold(options.progress ?? viewProgress(element));
   }
 
@@ -519,71 +691,61 @@ export function mount(
     stopFrame ??= nextFrame(layout);
   };
 
+  /** Starts the drawing on the right clock, or shows it whole under reduced motion. */
   function apply(): void {
     stopFollowing?.();
     stopFollowing = undefined;
+    animation?.cancel();
+    animation = undefined;
     const fixed = options.progress;
-    const wasScripted = scripted;
-    scripted = fixed !== undefined || !supportsScrollTimeline();
-    if (scripted) {
-      element.setAttribute('data-sb-scroll', '');
-      hold(fixed ?? viewProgress(element));
-      // Under reduced motion the line is drawn whole, so there is nothing to follow.
-      if (fixed === undefined && !prefersReducedMotion()) {
-        stopFollowing = observeViewProgress(element, hold);
-      }
-    } else {
-      element.removeAttribute('data-sb-scroll');
-      if (wasScripted) {
-        for (const animation of element.getAnimations({ subtree: true })) {
-          if (animation.playState === 'paused') animation.play();
-        }
-      }
+    scripted =
+      fixed !== undefined || !supportsScrollTimeline() || typeof ViewTimeline !== 'function';
+    if (prefersReducedMotion()) {
+      drawOn(pen, 1);
+      return;
     }
-    schedule();
+    if (scripted) {
+      animation = animateDrawOn(pen, { easing: pace });
+      hold(fixed ?? viewProgress(element));
+      if (fixed === undefined) stopFollowing = observeViewProgress(element, hold);
+    } else {
+      animation = animateDrawOn(pen, {
+        timeline: new ViewTimeline({ subject: element, axis: 'block' }),
+        duration: 'auto',
+        easing: pace,
+      });
+    }
   }
 
-  const onStart = () => {
-    if (scripted && pageAnimations(element).some((animation) => animation.playState !== 'paused'))
-      hold(progress);
-  };
-  element.addEventListener('animationstart', onStart);
   // The line is laid out again when the piece changes size, its content changes, the window
-  // changes height (which changes the pace), the zoom changes or a font arrives.
+  // changes height (which changes the pace) or a font arrives.
   const stopSize = observeSize(element, schedule);
-  const stopRatio = onPixelRatioChange(schedule);
   const content = new MutationObserver(schedule);
   content.observe(element, { childList: true, subtree: true, characterData: true });
   window.addEventListener('resize', schedule, { passive: true });
   document.fonts?.addEventListener('loadingdone', schedule);
   const stopMotion = onReducedMotionChange(() => apply());
-  apply();
   // The first layout is drawn at once, so the line is there in the first frame.
-  stopFrame?.();
   layout();
+  apply();
 
   return {
     update(next) {
       const previous = options;
       options = withDefaults(defaults, next);
       if (options.side !== previous.side) schedule();
-      apply();
+      if (options.progress !== previous.progress) apply();
     },
     destroy() {
       stopFollowing?.();
       stopFrame?.();
       stopFrame = undefined;
+      animation?.cancel();
       stopMotion();
       stopSize();
-      stopRatio();
       content.disconnect();
       window.removeEventListener('resize', schedule);
       document.fonts?.removeEventListener('loadingdone', schedule);
-      element.removeEventListener('animationstart', onStart);
-      element.removeAttribute('data-sb-scroll');
-      column?.removeAttribute('data-sb-through-line-column');
-      element.style.removeProperty('--sb-through-line-pace');
-      element.style.removeProperty('--sb-through-line-finish');
       art.remove();
       releaseRoot();
     },
