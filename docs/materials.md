@@ -331,7 +331,7 @@ Contrast, computed by `npm run materials` (WCAG 2 ratio, with the APCA Lc in bra
 
 ## Glass and light
 
-Glass is invisible, so it reads through what it does to light. Reeded or fluted glass breaks the scene behind it into vertical bands: each rib is a small lens that shows a mirrored, stretched sliver of the scene, sharp inside the rib and jumping at the joints, with a bright shoulder toward the light and a dark crease where ribs meet. A reading glass magnifies, more toward its rim. Glass casts a lighter shadow than a solid object, and the shadow holds the light it has gathered: a bright spot under a lens, a net of caustic lines under rippled glass or water. Every shadow softens with distance from what casts it, because the penumbra widens in step with the gap, so the bars of a blind are sharp near the window and a soft wash far from it.
+Glass is invisible, so it reads through what it does to light. Reeded or fluted glass breaks the scene behind it into vertical bands: each rib is a small lens that shows a mirrored, stretched sliver of the scene, sharp inside the rib and jumping at the joints, with a bright shoulder toward the light and a dark crease where ribs meet. A reading glass magnifies, more toward its rim. Glass casts a lighter shadow than a solid object, and the shadow holds the light it has gathered: a bright spot under a lens, a net of caustic lines under rippled glass or water. Every shadow softens with distance from what casts it, because the penumbra widens in step with the gap, so the bars of a blind are sharp near the window and a soft wash far from it. Under water the same ripples that gather the light also bend the view of the floor, so tile grout and sand grain wobble with the lines.
 
 What we look at: reeded glass in cabinet doors and partitions; glass block in Pierre Chareau's Maison de Verre; sunlight through a glass of water on a table; the floor of a swimming pool; blinds on a wall late in the afternoon.
 
@@ -340,7 +340,8 @@ Shortcuts that do not read as glass:
 - A Gaussian blur behind a translucent panel. That is a frosted window in an interface, not glass; reeded glass keeps detail and frosted glass scatters it in fine grain.
 - A white gradient across a shape for a sheen.
 - Shadows with one blur, near or far.
-- Caustics as a noise texture. Caustic lines are where bent rays crowd together, and they move as the surface moves.
+- Caustics as a noise texture, or as blobs. Caustic lines are folds, where bent rays cross and crowd together: thin, bright and sharp on one side, joined into an irregular net with brighter knots where they cross, over a floor that is still lit between them. Water carries waves of many lengths, so some lines are bright and many are faint, and the net re-forms as the surface moves instead of sliding. Drawing the focusing at the start of each ray instead of where it lands gives closed blobs, not lines.
+- A patch of sun painted in the light color over a pale wall without darkening the wall around it. Sun is several times brighter than the shade, so the shade has to read as shade.
 
 ### Glass and light palette
 
@@ -382,6 +383,6 @@ Other tokens in the stylesheet:
 
 ### Glass and light recipes
 
-- `glass.ts`: `ribSource`, `ribShade` and `drawFluted` (reeded glass, one device column at a time, with rib shading); `lensSource` and `drawLens` (a magnifier with pincushion toward the rim); `stripeCoverage` (light through slats, exactly box filtered over the penumbra); `surfaceWaves`, `wavesUniform` and `causticField` (caustics by casting rays through a rippled surface and counting where they land).
-- `glass-glsl.ts`: `glassGlsl` (`sbRibSource`, `sbRibShade`, `sbLensSource`, `sbStripes`) and `causticGlsl` (`sbCaustic`, the inverse of the area change of the refraction map, as Evan Wallace's WebGL Water does).
+- `glass.ts`: `ribSource`, `ribShade` and `drawFluted` (reeded glass, one device column at a time, with rib shading); `lensSource` and `drawLens` (a magnifier with pincushion toward the rim); `stripeCoverage` (light through slats, exactly box filtered over the penumbra); `sunlit` (a surface in a share of direct light: in daylight the shade is the surface darkened, so a patch of sun stands out even on a pale wall, and light gathered past full strength rolls off toward white); `surfaceWaves`, `waveSlope`, `wavesUniform` and `causticField` (a spectrum of waves of equal steepness, and caustics by casting rays through the rippled surface and counting where they land, softened by the width of the sun's disc).
+- `glass-glsl.ts`: `glassGlsl` (`sbRibSource`, `sbRibShade`, `sbLensSource`, `sbStripes`, `sbSunlit`), `wavesGlsl` (`sbWaveSlope`), and `causticVertex` with `causticFragment`, which cast the same rays on the GPU: a grid of triangles over the surface, built from `gl_VertexID`, lands on the floor and each triangle spreads the light it caught over the area it lands on, added into a half-float target, as Evan Wallace's WebGL Water does. Folds become lines and crossing folds add into knots.
 - `shadow.ts`: the shadow model shared with paper, with `WINDOW_LIGHT` for glass.

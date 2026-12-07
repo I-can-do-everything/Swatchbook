@@ -1,14 +1,24 @@
+import { createGlSurface } from '../../../shared/gl/surface';
+import { createGlTarget } from '../../../shared/gl/target';
 import { scratchContext } from '../../../shared/materials/field';
 import {
   causticField,
   drawFluted,
   drawLens,
   stripeCoverage,
+  sunlit,
   surfaceWaves,
+  waveSlope,
   wavesUniform,
 } from '../../../shared/materials/glass';
-import { causticGlsl, glassGlsl } from '../../../shared/materials/glass-glsl';
+import {
+  causticFragment,
+  causticVertex,
+  glassGlsl,
+  wavesGlsl,
+} from '../../../shared/materials/glass-glsl';
 import { linkGlsl } from '../../../shared/materials/glsl';
+import { fbm, noiseSeed } from '../../../shared/materials/noise';
 import {
   castShadow,
   drawShadow,
@@ -18,7 +28,7 @@ import {
 import { glass } from '../../../shared/materials/tokens';
 import type { Rgba } from '../../../shared/runtime/color';
 import { createRandom } from '../../../shared/runtime/random';
-import { canvas2d, colors, css, type MaterialDemo, rgb3, type Stage, shader } from './kit';
+import { animate, canvas2d, colors, css, type MaterialDemo, rgb3, type Stage, shader } from './kit';
 
 const ROLES = [
   'ground',
@@ -39,22 +49,8 @@ function sceneContext(stage: Stage) {
   return context;
 }
 
-/**
- * Sunlight on a surface of color `base`: the light multiplies what the surface reflects. On a
- * dark surface little comes back, so the lamp color is added a little as well, or a lit patch
- * on dark stock would barely show.
- */
-function sunlit(base: Rgba, light: Rgba, amount: number, dark: boolean): Rgba {
-  return [0, 1, 2]
-    .map((channel) => {
-      const b = base[channel] ?? 0;
-      const l = light[channel] ?? 0;
-      const lit = dark ? b + l * 0.24 : b + (l * 1.02 - b) * 0.85;
-      const shade = dark ? b : b * 0.88;
-      return shade + (lit - shade) * amount;
-    })
-    .concat(1) as Rgba;
-}
+const LENS_TEXT =
+  'A reading glass is thicker at its center than at its rim. Light passing through it bends toward the thick part, so the eye traces each ray back to a larger letter than the one on the page. The bend is strongest near the rim, where the two faces of the glass meet at the steepest angle, which is why lines of type curve outward at the edge of a lens while the words in the middle only grow. Hold the glass close to the page and the letters shrink back toward their real size; lift it and they swell, until past the focal length they turn upside down. A lens also gathers light. Its shadow on the table is not dark at the middle but bright, because the sunlight that fell on the whole glass has been drawn together into one small spot.';
 
 /** A still life to look at through glass: a vase, a stem and a lit patch on the wall. */
 function stillLife(context: CanvasRenderingContext2D, stage: Stage, palette: Palette) {
@@ -139,20 +135,25 @@ export const glassDemo: MaterialDemo = {
         scene.fillStyle = css(palette.surface);
         scene.fillRect(0, 0, w, h);
         scene.fillStyle = css(palette.ink);
-        scene.font = '11px "Hanken Grotesk", sans-serif';
-        const words =
-          'glass bends light toward the thick part so what lies under a lens is drawn larger and the lines curve away near its rim '.split(
-            ' ',
-          );
-        const random = createRandom(stage.seed);
-        for (let line = 0; line < 22; line++) {
-          let x = 24;
-          while (x < w - 60) {
-            const word = random.pick(words);
-            scene.fillText(word, x, 22 + line * 15);
-            x += scene.measureText(word).width + 4;
+        scene.font = '600 15px "Hanken Grotesk", sans-serif';
+        scene.fillText('How a reading glass works', 24, 34);
+        scene.font = '12.5px "Hanken Grotesk", sans-serif';
+        let line = 0;
+        let text = '';
+        const set = (row: string) => {
+          scene.fillText(row, 24, 60 + line * 18.5);
+          line++;
+        };
+        for (const word of LENS_TEXT.split(' ')) {
+          const next = text ? `${text} ${word}` : word;
+          if (scene.measureText(next).width > w - 48 && text) {
+            set(text);
+            text = word;
+          } else {
+            text = next;
           }
         }
+        set(text);
         context.drawImage(scene.canvas, 0, 0, w, h);
         const cx = w * 0.5;
         const cy = h * 0.46;
@@ -238,63 +239,56 @@ export const glassDemo: MaterialDemo = {
     },
     {
       name: 'Caustics',
-      recipe: 'causticField, surfaceWaves, castShadow',
+      recipe: 'causticField, surfaceWaves, waveSlope, sunlit',
       render(stage) {
         const palette = colors(stage, 'glass', glass, ROLES) as Palette;
         const dark = palette.ground[0] < 0.3;
         const context = canvas2d(stage);
         const random = createRandom(stage.seed);
-        const waves = surfaceWaves(random, 8, 44);
+        const waves = surfaceWaves(random, 12, 96);
+        const time = stage.time ?? 0;
+        // Sun on a few inches of clear water over pale sand: the rays the ripples fold together
+        // draw the net, and the sand is seen through the same ripples, so its grain wobbles too.
         const field = causticField(stage.width, stage.height, stage.ratio, waves, {
-          depth: 30,
-          time: stage.time ?? 0,
+          depth: 88,
+          time,
         });
-        // A rippled glass dish lies in the sun: its shadow on the table is not dark but full
-        // of light it has gathered into lines.
-        const cx = stage.width * 0.5;
-        const cy = stage.height * 0.52;
-        const rx = stage.width * 0.36;
-        const ry = stage.height * 0.36;
+        const grain = noiseSeed(random.fork());
+        const sand = [0, 1, 2].map((channel) => {
+          const pale = dark ? (palette.ground[channel] ?? 0) : (palette.surface[channel] ?? 0);
+          return pale + ((palette['accent-2'][channel] ?? 0) - pale) * (dark ? 0.16 : 0.2);
+        });
         const image = context.createImageData(field.width, field.height);
         for (let py = 0; py < field.height; py++) {
           for (let px = 0; px < field.width; px++) {
             const x = (px + 0.5) / stage.ratio;
             const y = (py + 0.5) / stage.ratio;
-            const inside = Math.hypot((x - cx) / rx, (y - cy) / ry);
-            const glassShare = Math.min(1, Math.max(0, (1 - inside) * 14));
-            const index = py * field.width + px;
-            const caustic = field.data[index] ?? 0;
-            // Under the glass the light is what the ripples sent there, a little of it lost.
-            const through = Math.min(3, caustic) * 0.55;
-            const outside = sunlit(palette.ground, palette.light, 1, dark);
-            // In the shade of the dish the table takes a little of the glass's own tint.
-            const shade = sunlit(palette.ground, palette.light, 0, dark).map((value, channel) =>
-              channel === 3
-                ? 1
-                : value * 0.86 * (1 - 0.18 + 0.18 * (palette['accent-1'][channel] ?? 0) * 1.6),
-            ) as Rgba;
-            const base = [0, 1, 2].map(
-              (channel) =>
-                (outside[channel] ?? 0) * (1 - glassShare) + (shade[channel] ?? 0) * glassShare,
+            const [sx, sy] = waveSlope(waves, x, y, time);
+            const seenX = x + sx * 12;
+            const seenY = y + sy * 12;
+            // Sand ripples a hand apart, and grain at the scale of a few pixels.
+            const ripple = Math.sin(
+              (seenX * 0.35 + seenY) * 0.09 + fbm(seenX / 60, seenY / 60, grain, 2) * 7,
             );
-            const extra = glassShare * through * (dark ? 0.5 : 0.45);
+            const tone = 0.93 + 0.1 * fbm(seenX / 1.3, seenY / 1.3, grain, 2) + 0.035 * ripple;
+            const base = sand.map((value) => value * tone).concat(1) as Rgba;
+            const index = py * field.width + px;
+            const gathered = field.data[index] ?? 0;
+            const color = sunlit(
+              base,
+              palette.light,
+              dark ? 0.28 * gathered : 0.2 + 0.42 * gathered,
+              dark,
+            );
             const offset = index * 4;
-            image.data[offset] =
-              Math.min(1, (base[0] ?? 0) + extra * (palette.light[0] ?? 0)) * 255;
-            image.data[offset + 1] =
-              Math.min(1, (base[1] ?? 0) + extra * (palette.light[1] ?? 0)) * 255;
-            image.data[offset + 2] =
-              Math.min(1, (base[2] ?? 0) + extra * (palette.light[2] ?? 0)) * 255;
+            image.data[offset] = (color[0] ?? 0) * 255;
+            image.data[offset + 1] = (color[1] ?? 0) * 255;
+            image.data[offset + 2] = (color[2] ?? 0) * 255;
             image.data[offset + 3] = 255;
           }
         }
         context.putImageData(image, 0, 0);
-        // The dish's rim casts a real, soft shadow at its edge.
-        context.strokeStyle = css(palette.shadow, (palette.shadow[3] ?? 1) * 0.6);
-        context.lineWidth = 3;
-        context.beginPath();
-        context.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-        context.stroke();
+        return undefined;
       },
     },
     {
@@ -353,41 +347,79 @@ void main() {
     },
     {
       name: 'Caustics in a shader',
-      recipe: 'causticGlsl: sbCaustic, wavesUniform',
+      recipe: 'causticVertex, causticFragment, wavesGlsl, sbSunlit',
       render(stage) {
         const palette = colors(stage, 'glass', glass, ROLES) as Palette;
         const dark = palette.ground[0] < 0.3;
-        const waves = surfaceWaves(createRandom(stage.seed), 7, 70);
-        return shader(
-          stage,
-          `#define SB_WAVES 7
-uniform vec4 uWaves[SB_WAVES];
-${linkGlsl(causticGlsl)}
-uniform float uRatio, uDark;
-uniform vec3 uSurface, uLight, uTeal;
-void main() {
-  vec2 p = gl_FragCoord.xy / uRatio;
-  vec2 size = uResolution / uRatio;
-  p.y = size.y - p.y;
-  // The floor of a pool: teal tile, lit through moving water.
-  vec3 tile = mix(uSurface, uTeal, 0.45);
-  float light = sbCaustic(p, 30.0);
-  // The floor is lit by the average; the caustic lines are what is gathered above it.
-  float gathered = max(light - 1.0, 0.0);
-  vec3 lit = uDark > 0.5 ? tile * 0.5 + uLight * 0.05 * gathered : tile * 0.72 + uLight * 0.06 * gathered;
-  float grout = max(step(fract(p.x / 48.0), 0.03), step(fract(p.y / 48.0), 0.03));
-  lit *= 1.0 - grout * 0.12;
-  outColor = vec4(min(lit, vec3(1.0)), 1.0);
-}`,
-          (program, time) => {
-            program
-              .set('uWaves', wavesUniform(waves, time))
-              .set('uDark', dark ? 1 : 0)
-              .set('uSurface', rgb3(palette.surface))
-              .set('uLight', rgb3(palette.light))
-              .set('uTeal', rgb3(palette['accent-1']));
-          },
+        const waves = surfaceWaves(createRandom(stage.seed), 12, 120);
+        const surface = createGlSurface(stage.element, { releaseWhenHidden: false });
+        if (!surface) return undefined;
+        // The light gathers at half resolution, in half floats, since a line holds many times
+        // the light of calm water.
+        const light = createGlTarget(surface, { scale: 0.5, float: true });
+        const cast = surface.program(
+          causticFragment,
+          causticVertex('vec2 sbSurfaceSlope(vec2 p) { return sbWaveSlope(p); }', waves.length),
         );
+        const floor = surface.program(`#define SB_WAVES ${waves.length}
+uniform vec4 uWaves[SB_WAVES];
+${linkGlsl(wavesGlsl, glassGlsl)}
+uniform sampler2D uLight;
+uniform float uRatio, uDark;
+uniform vec3 uTile, uWater, uSun;
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) / uRatio;
+  // The tiles are seen through the same ripples that bend the light, so the grout wobbles.
+  vec2 seen = p + sbWaveSlope(p) * 16.0;
+  vec2 cell = seen / 56.0;
+  vec2 f = abs(fract(cell) - 0.5);
+  float edge = max(f.x, f.y);
+  float grout = smoothstep(0.462, 0.478, edge);
+  // Glazed tiles are never quite one color: each is a shade lighter or darker than the next.
+  float shade = fract(sin(dot(floor(cell), vec2(12.9898, 78.233))) * 43758.5453);
+  vec3 base = mix(uTile * (0.97 + 0.05 * shade), uWater, 0.5 + 0.3 * grout);
+  // The sun is a disc, not a point, so the lines are softened a little, as the depth asks.
+  vec2 texel = 1.0 / vec2(textureSize(uLight, 0));
+  float gathered = texture(uLight, vUv).r * 3.2;
+  gathered += (texture(uLight, vUv + texel * vec2(1.1, 0.4)).r + texture(uLight, vUv - texel * vec2(1.1, 0.4)).r + texture(uLight, vUv + texel * vec2(-0.4, 1.1)).r + texture(uLight, vUv - texel * vec2(-0.4, 1.1)).r) * 1.2;
+  outColor = vec4(sbSunlit(base, uSun, uDark > 0.5 ? 0.3 * gathered : 0.15 + 0.4 * gathered, uDark), 1.0);
+}`);
+        const mix3 = (a: Rgba, b: Rgba, t: number) =>
+          [0, 1, 2].map(
+            (channel) => (a[channel] ?? 0) + ((b[channel] ?? 0) - (a[channel] ?? 0)) * t,
+          );
+        const tile = dark ? mix3(palette.ground, palette['accent-1'], 0.22) : rgb3(palette.surface);
+        const water = dark
+          ? mix3(palette.ground, palette['accent-1'], 0.32)
+          : mix3(palette.surface, palette['accent-1'], 0.7);
+        const stop = animate(stage, (time) => {
+          const margin = 70;
+          const density = stage.ratio * 0.5;
+          const cell = 2.5 / density;
+          const across = Math.ceil((stage.width + margin * 2) / cell);
+          const down = Math.ceil((stage.height + margin * 2) / cell);
+          const uniforms = wavesUniform(waves, time);
+          cast
+            .set('uWaves', uniforms)
+            .set('uGrid', [across, down, cell, cell])
+            .set('uArea', [-margin, -margin, stage.width, stage.height])
+            .set('uDepth', 110)
+            .set('uDensity', density);
+          surface.draw(cast, light, across * down * 6, true);
+          floor
+            .set('uWaves', uniforms)
+            .set('uRatio', stage.ratio)
+            .set('uDark', dark ? 1 : 0)
+            .set('uTile', tile)
+            .set('uWater', water)
+            .set('uSun', rgb3(palette.light))
+            .texture('uLight', light);
+          surface.draw(floor);
+        });
+        return () => {
+          stop();
+          surface.destroy();
+        };
       },
     },
   ],

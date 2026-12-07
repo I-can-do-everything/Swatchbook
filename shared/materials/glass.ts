@@ -1,5 +1,6 @@
+import type { Rgba } from '../runtime/color';
 import type { Random } from '../runtime/random';
-import { createField, type Field, scratchContext } from './field';
+import { blurField, createField, type Field, scratchContext } from './field';
 
 /**
  * Where reeded (fluted) glass shows the scene behind it, for a point `x` in CSS pixels. Each
@@ -194,21 +195,47 @@ export interface Wave {
 }
 
 /**
- * A seeded set of waves for a rippled glass or water surface, about `wavelength` pixels long,
- * in scattered directions, so the caustics they cast form a net and not stripes.
+ * A seeded set of waves for a rippled water or glass surface. Real water carries a spectrum, not
+ * one wave: the lengths here spread from about 0.5 to 2.2 times `wavelength`, in scattered
+ * directions, and every wave has about the same steepness. A wave's curvature grows with its
+ * steepness over its length, so the short waves focus first and draw the sharp net of lines,
+ * while the long ones bend that net and add broad, soft light, which is the hierarchy of bright
+ * and faint lines a pool floor shows. Longer waves travel faster, as on deep water, where speed
+ * grows with the square root of the length.
  */
-export function surfaceWaves(random: Random, count = 6, wavelength = 70, speed = 0.6): Wave[] {
+export function surfaceWaves(random: Random, count = 12, wavelength = 120, speed = 0.5): Wave[] {
   return Array.from({ length: count }, (_, index) => {
-    const angle = random.range(0, Math.PI) + (index * Math.PI) / count;
-    const k = (Math.PI * 2) / (wavelength * random.range(0.6, 1.4));
+    // Directions are spread evenly with a seeded jitter, so no two waves run together, and
+    // stepped through out of order, so the long waves do not all run one way.
+    const angle = ((((index * 5) % count) + random.range(0.1, 0.9)) / count) * Math.PI * 2;
+    const length = wavelength * 0.5 * 4.4 ** ((index + random.next()) / count);
+    const k = (Math.PI * 2) / length;
     return {
       kx: Math.cos(angle) * k,
       ky: Math.sin(angle) * k,
-      amplitude: 1 / (k * count),
+      amplitude: random.range(0.75, 1.25) / (k * Math.sqrt(count) * 6),
       phase: random.range(0, Math.PI * 2),
-      speed: speed * random.range(0.6, 1.4) * (random.next() < 0.5 ? -1 : 1),
+      speed: speed * Math.sqrt(k * wavelength) * random.range(0.85, 1.15),
     };
   });
+}
+
+/** The slope of the surface the waves make at `x`, `y`, at `time`. */
+export function waveSlope(
+  waves: readonly Wave[],
+  x: number,
+  y: number,
+  time = 0,
+): [number, number] {
+  let gx = 0;
+  let gy = 0;
+  for (const wave of waves) {
+    const slope =
+      wave.amplitude * Math.cos(wave.kx * x + wave.ky * y + wave.phase + wave.speed * time);
+    gx += slope * wave.kx;
+    gy += slope * wave.ky;
+  }
+  return [gx, gy];
 }
 
 /** The waves as a flat list of vec4 (kx, ky, amplitude, phase + speed * time) for a uniform array. */
@@ -222,35 +249,32 @@ export function wavesUniform(waves: readonly Wave[], time = 0): number[] {
 }
 
 /**
- * Caustics on a surface under rippled glass, as a field of light intensity (1 is the light's
- * own strength), made the way light makes them: rays are cast down from a fine grid, bent by
- * the slope of the surface over a `depth` of travel, and counted where they land. Where the
- * ripples focus them the count piles into bright lines; elsewhere it thins. Use a GLSL twin for
- * animation; this is the canvas version, at device pixels.
+ * Caustics on a floor under rippled water or glass, as a field of light (1 is the light that
+ * arrives with no water in the way), made the way light makes them: rays are cast down from a
+ * fine grid, bent by the slope of the surface over a `depth` of travel, and counted where they
+ * land. Where the ripples fold the rays over each other the count piles into thin bright lines,
+ * and where two folds cross into a brighter knot; elsewhere it thins. The sun is a disc, not a
+ * point, so the lines soften with depth: `soften` is that blur in CSS pixels. This is the canvas
+ * version, at device pixels; `causticVertex` in `glass-glsl.ts` casts the same rays on the GPU.
  */
 export function causticField(
   width: number,
   height: number,
   ratio: number,
   waves: readonly Wave[],
-  options: { depth?: number; time?: number; samples?: number } = {},
+  options: { depth?: number; time?: number; samples?: number; soften?: number } = {},
 ): Field {
-  const depth = options.depth ?? 26;
+  const depth = options.depth ?? 110;
   const time = options.time ?? 0;
-  const samples = options.samples ?? 2;
+  const samples = options.samples ?? 3;
   const field = createField(width * ratio, height * ratio);
   const step = 1 / (ratio * samples);
   const weight = 1 / (samples * samples);
-  for (let y = -depth; y < height + depth; y += step) {
-    for (let x = -depth; x < width + depth; x += step) {
-      let gx = 0;
-      let gy = 0;
-      for (const wave of waves) {
-        const slope =
-          wave.amplitude * Math.cos(wave.kx * x + wave.ky * y + wave.phase + wave.speed * time);
-        gx += slope * wave.kx;
-        gy += slope * wave.ky;
-      }
+  // Rays that start beyond the edge can still land inside it.
+  const margin = depth * 0.6;
+  for (let y = -margin; y < height + margin; y += step) {
+    for (let x = -margin; x < width + margin; x += step) {
+      const [gx, gy] = waveSlope(waves, x, y, time);
       // Splat the ray where it lands, shared between the four nearest pixels.
       const fx = (x + gx * depth) * ratio - 0.5;
       const fy = (y + gy * depth) * ratio - 0.5;
@@ -269,5 +293,24 @@ export function causticField(
       add(x0 + 1, y0 + 1, tx * ty);
     }
   }
-  return field;
+  return blurField(field, (options.soften ?? 0.6) * ratio, 2);
+}
+
+/**
+ * The color of a surface of color `base` where a share `amount` of direct light of color `light`
+ * falls on it. Direct sun is several times brighter than the light that fills a room's shadows,
+ * so in daylight the shade is the surface darkened, not the surface itself, and the lit patch
+ * goes toward the light's own color: a patch of sun on a pale wall must still stand out. At night
+ * (`dark`) the ground is already the dark of the room, and the lamp's light is added to it.
+ * `amount` may pass 1 where light is gathered, as in caustics, and rolls off toward white.
+ */
+export function sunlit(base: Rgba, light: Rgba, amount: number, dark = false): Rgba {
+  return [0, 1, 2]
+    .map((channel) => {
+      const b = base[channel] ?? 0;
+      const l = light[channel] ?? 0;
+      const value = dark ? b + l * 0.42 * amount : b * 0.72 + (l - b * 0.72) * 0.9 * amount;
+      return value < 0.8 ? value : 1 - 0.2 * Math.exp((0.8 - value) / 0.2);
+    })
+    .concat(1) as Rgba;
 }
