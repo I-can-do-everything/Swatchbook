@@ -3,8 +3,10 @@ import path from 'node:path';
 import { formatText } from '../lib/format.ts';
 import {
   CATEGORIES,
+  type Category,
   type Framework,
   loadPieces,
+  MATERIALS,
   type Piece,
   type PropSpec,
   ROOT,
@@ -33,6 +35,8 @@ const GENERATED_NOTE =
 
 export const CATALOG_START = '<!-- catalog:start -->';
 export const CATALOG_END = '<!-- catalog:end -->';
+export const SUMMARY_START = '<!-- summary:start -->';
+export const SUMMARY_END = '<!-- summary:end -->';
 
 function cell(text: string): string {
   return text.replaceAll('|', '\\|').replaceAll('\n', ' ');
@@ -286,12 +290,57 @@ export function catalog(pieces: Piece[]): string {
   return sections.join('\n').trimEnd();
 }
 
+const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const count = (n: number) => NUMBERS[n] ?? String(n);
+
+const KINDS: Record<Category, [string, string]> = {
+  heroes: ['hero effect', 'hero effects'],
+  motion: ['scroll effect', 'scroll effects'],
+  components: ['interface component', 'interface components'],
+  backgrounds: ['3D background', '3D backgrounds'],
+};
+
+function list(items: string[]): string {
+  if (items.length <= 1) return items.join('');
+  return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+}
+
+/** One paragraph for the root README that says what the library holds today. */
+export function summary(pieces: Piece[]): string {
+  if (pieces.length === 0) {
+    return 'No pieces are built yet. The repository holds the contract every piece follows, the shared runtime, and the tools that create, test and screenshot pieces.';
+  }
+  const kinds = CATEGORIES.map((category) => {
+    const n = pieces.filter((piece) => piece.category === category).length;
+    const [one, many] = KINDS[category];
+    return n === 0 ? '' : `${count(n)} ${n === 1 ? one : many}`;
+  }).filter(Boolean);
+  const used = MATERIALS.filter((material) => pieces.some((piece) => piece.material === material));
+  const names = used.map((material) => material.replaceAll('-', ' '));
+  const materials =
+    used.length === MATERIALS.length
+      ? `all ${count(MATERIALS.length)} materials`
+      : `${list(names)}, ${count(used.length)} of the ${count(MATERIALS.length)} materials`;
+  const total = pieces.length === 1 ? 'one piece' : `${count(pieces.length)} pieces`;
+  return `The library holds ${total} so far: ${list(kinds)}, covering ${materials}.`;
+}
+
+/** Replaces the text between two markers, or returns the text unchanged without them. */
+function between(readme: string, startMarker: string, endMarker: string, text: string): string {
+  const start = readme.indexOf(startMarker);
+  const end = readme.indexOf(endMarker);
+  if (start === -1 || end === -1 || end < start) return readme;
+  return `${readme.slice(0, start + startMarker.length)}\n\n${text}\n\n${readme.slice(end)}`;
+}
+
 /** Replaces the text between the catalog markers, or returns the text unchanged without them. */
 export function withCatalog(readme: string, table: string): string {
-  const start = readme.indexOf(CATALOG_START);
-  const end = readme.indexOf(CATALOG_END);
-  if (start === -1 || end === -1 || end < start) return readme;
-  return `${readme.slice(0, start + CATALOG_START.length)}\n\n${table}\n\n${readme.slice(end)}`;
+  return between(readme, CATALOG_START, CATALOG_END, table);
+}
+
+/** Replaces the text between the summary markers, or returns the text unchanged without them. */
+export function withSummary(readme: string, text: string): string {
+  return between(readme, SUMMARY_START, SUMMARY_END, text);
 }
 
 export interface ReadmeResult {
@@ -311,7 +360,8 @@ export function buildReadmes(
   }
   const rootReadme = options.rootReadme ?? path.join(ROOT, 'README.md');
   if (existsSync(rootReadme)) {
-    outputs.set(rootReadme, withCatalog(readFileSync(rootReadme, 'utf8'), catalog(pieces)));
+    const text = readFileSync(rootReadme, 'utf8');
+    outputs.set(rootReadme, withSummary(withCatalog(text, catalog(pieces)), summary(pieces)));
   }
   const changed: string[] = [];
   for (const [file, raw] of outputs) {

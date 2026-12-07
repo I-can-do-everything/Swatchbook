@@ -48,7 +48,7 @@ Options: `--template effect` (a 2D canvas, the default for decorative pieces), `
 | `npm run test:contract`   | Runs the contract tests below. Needs the harness apps built.                                           |
 | `npm run screenshots`     | Writes `screenshot-light.webp` and `screenshot-dark.webp`, 1600 by 1000.                               |
 | `npm run size -- --write` | Measures the core and writes `performance.coreBytes`.                                                  |
-| `npm run readme`          | Writes the piece's README.md from piece.json, and the catalog in the root README.                      |
+| `npm run readme`          | Writes the piece's README.md from piece.json, and the summary and catalog in the root README.          |
 | `npm run registry`        | Builds `registry/`, which installers read. It is committed; `-- --check` fails when it is out of date. |
 | `npm run ssr:build`       | Builds the Next.js, Nuxt, SvelteKit and Angular server-rendering apps and checks the HTML.             |
 

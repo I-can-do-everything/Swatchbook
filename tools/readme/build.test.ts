@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { generatePiece } from '../new-piece/generate.ts';
-import { buildReadmes, CATALOG_END, CATALOG_START } from './build.ts';
+import { buildReadmes, CATALOG_END, CATALOG_START, SUMMARY_END, SUMMARY_START } from './build.ts';
 
 let root: string;
 
@@ -15,7 +15,10 @@ function setup(): { pieces: string; rootReadme: string } {
   root = mkdtempSync(path.join(tmpdir(), 'sb-readme-'));
   const pieces = path.join(root, 'pieces');
   const rootReadme = path.join(root, 'README.md');
-  writeFileSync(rootReadme, `# Library\n\n${CATALOG_START}\n\nold\n\n${CATALOG_END}\n\nAfter.\n`);
+  writeFileSync(
+    rootReadme,
+    `# Library\n\n${SUMMARY_START}\n\nstale summary\n\n${SUMMARY_END}\n\n${CATALOG_START}\n\nstale catalog\n\n${CATALOG_END}\n\nAfter.\n`,
+  );
   return { pieces, rootReadme };
 }
 
@@ -51,8 +54,11 @@ describe('buildReadmes', () => {
     const catalog = readFileSync(rootReadme, 'utf8');
     expect(catalog).toContain('### Backgrounds');
     expect(catalog).toContain('[Test toggle](pieces/components/test-toggle/)');
-    expect(catalog).not.toContain('old');
+    expect(catalog).not.toContain('stale');
     expect(catalog).toContain('After.');
+    expect(catalog).toContain(
+      'The library holds two pieces so far: one interface component and one 3D background, covering paper and print, two of the six materials.',
+    );
   });
 
   it('reports nothing to do on a second run, and check mode reports stale files', () => {
@@ -73,6 +79,8 @@ describe('buildReadmes', () => {
   it('writes the empty catalog when there are no pieces', () => {
     const { pieces, rootReadme } = setup();
     buildReadmes({ piecesDir: pieces, rootReadme });
-    expect(readFileSync(rootReadme, 'utf8')).toContain('No pieces yet.');
+    const text = readFileSync(rootReadme, 'utf8');
+    expect(text).toContain('No pieces yet.');
+    expect(text).toContain('No pieces are built yet.');
   });
 });

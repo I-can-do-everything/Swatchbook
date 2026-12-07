@@ -4,7 +4,11 @@ Swatchbook is a free library of front-end pieces (hero effects, scroll effects, 
 
 The pieces are grouped by material as well as by category: paper, clay, line, print, ink, and glass and light. Every piece works in a light and a dark theme, and every framework version takes the same props, so you copy the version for your stack and the result looks the same.
 
-The pieces are not built yet. This repository currently holds the foundations: the contract every piece follows, the shared runtime, and the tools that create, test and screenshot pieces.
+<!-- summary:start -->
+
+The library holds six pieces so far: one hero effect, two scroll effects, one interface component and two 3D backgrounds, covering all six materials.
+
+<!-- summary:end -->
 
 ## Pieces
 
