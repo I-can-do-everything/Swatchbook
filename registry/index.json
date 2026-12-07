@@ -219,16 +219,16 @@
           "js"
         ]
       },
-      "coreBytes": 10272,
+      "coreBytes": 10898,
       "mainThread": {
         "driver": "pointer",
-        "frames": 269,
-        "frameMedianMs": 6.3,
-        "frameP95Ms": 14.8,
-        "mountTaskMs": 16.5,
-        "resizeTaskMs": 17.1,
-        "mountTaskSlowCpuMs": 43.9,
-        "resizeTaskSlowCpuMs": 43.3
+        "frames": 270,
+        "frameMedianMs": 5.6,
+        "frameP95Ms": 11.3,
+        "mountTaskMs": 12.6,
+        "resizeTaskMs": 10.9,
+        "mountTaskSlowCpuMs": 30.6,
+        "resizeTaskSlowCpuMs": 33.9
       },
       "file": "pieces/diorama.json"
     },

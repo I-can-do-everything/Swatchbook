@@ -94,15 +94,20 @@ const RATIO_CAP = [1.25, 1.5, 2, 2, 2];
 interface Part {
   path: Path2D;
   color: Rgba;
+  /** The points of a torn edge, which shows a pale fringe of fiber. */
+  torn?: Array<[number, number]>;
+  /**
+   * For a piece laid over the sheet on spacers rather than glued flat, its height above the
+   * sheet in CSS pixels at a 900 px tall box, which sets the shadow it casts.
+   */
+  gap?: number;
 }
 
 interface Sheet extends Part {
   /** The top of the sheet's shape, in CSS pixels from the top of the box. */
   top: number;
-  /** Pieces of other stock glued onto the sheet. */
+  /** Pieces of other stock laid onto the sheet. */
   inlays: Part[];
-  /** The points of a torn top edge, which shows a pale fringe of fiber. */
-  torn?: Array<[number, number]>;
 }
 
 interface Hump {
@@ -174,9 +179,10 @@ const mix = (a: Rgba, b: Rgba, t: number): Rgba => [
 ];
 
 /**
- * A cliffed coast: a far headland and an island on the horizon, the sea, a chalk cliff with a
- * stack below it and one cottage on its top, a band of surf torn along its top so its pale core
- * shows as foam, and a grass bank in front. A tall box gets its own layout rather than a crop.
+ * A cliffed coast: a far headland on the horizon, the sea, a cliff built up from torn beds and
+ * buttresses with an arched stack off its face and one cottage on its top, a band of surf torn
+ * along its top so its pale core shows as foam, and a grass bank in front. A tall box gets its
+ * own layout rather than a crop.
  */
 function coast(size: Size, random: Random, colors: Palette, bottom: number): Sheet[] {
   const { width: w, height: h } = size;
@@ -221,50 +227,26 @@ function coast(size: Size, random: Random, colors: Palette, bottom: number): She
   const top = (x: number) =>
     crest(x, horizon - rise + ((w - x) / (w - edge)) * unit * 0.04, swells) -
     unit * 0.004 * Math.sin(x / 37);
-  const face: Array<[number, number]> = [
-    [edge, top(edge)],
-    [edge - unit * 0.006, top(edge) + rise * 0.22],
-    [edge - unit * 0.002, top(edge) + rise * 0.38],
-    [edge - unit * 0.022, top(edge) + rise * 0.46],
-    [edge - unit * 0.026, top(edge) + rise * 0.72],
-    [edge - unit * 0.04, horizon + h * 0.03],
-    [edge - unit * 0.05, bottom],
+  const foot = horizon + h * 0.03;
+  /** A cut face from its top corner down into the sea, stepping out at a ledge on the way. */
+  const faceFrom = (x: number, y: number): Array<[number, number]> => [
+    [x, y],
+    [x - unit * 0.005, y + (foot - y) * 0.35],
+    [x - unit * 0.001, y + (foot - y) * 0.5],
+    [x - unit * 0.014, y + (foot - y) * 0.58],
+    [x - unit * 0.02, foot],
+    [x - unit * 0.03, bottom],
   ];
+  const face = faceFrom(edge, top(edge));
   const cliffLine: Array<[number, number]> = [];
   for (let x = w + margin; x > edge; x -= Math.max(2, w / 200)) cliffLine.push([x, top(x)]);
   const cliff = shape([[w + margin, bottom], ...cliffLine, ...face]);
-  // A stack stands off the face, left behind as the cliff wore back.
-  const stackX = edge - unit * 0.1;
-  const stackTop = horizon - rise * 0.26;
-  cliff.addPath(
-    shape(
-      [
-        [-0.034, 0],
-        [-0.02, 0.62],
-        [-0.024, 0.78],
-        [-0.016, 0.96],
-        [0.008, 1],
-        [0.016, 0.86],
-        [0.02, 0.5],
-        [0.036, 0],
-      ].map(([x = 0, y = 0]): [number, number] => [
-        stackX + unit * x,
-        y ? stackTop + (1 - y) * (horizon + h * 0.1 - stackTop) : bottom,
-      ]),
-    ),
-  );
   // The face turns away from the lamp, so it is a shade darker than the top.
-  const shade = mix(colors.cliff, colors.shadow, 0.14);
+  const shaded = (color: Rgba) => mix(color, colors.shadow, 0.16);
+  const strip = (points: Array<[number, number]>, width: number): Path2D =>
+    shape([...points, ...points.map(([x, y]): [number, number] => [x + width, y]).reverse()]);
   const cliffInlays: Part[] = [
-    {
-      path: shape([
-        ...face,
-        [edge + unit * 0.05, bottom],
-        [edge + unit * 0.03, top(edge) + rise * 0.5],
-        [edge + unit * 0.012, top(edge) + rise * 0.12],
-      ]),
-      color: shade,
-    },
+    { path: strip(face, unit * 0.026), color: shaded(colors.cliff) },
     {
       path: band(
         edge + unit * 0.004,
@@ -275,24 +257,119 @@ function coast(size: Size, random: Random, colors: Palette, bottom: number): She
       color: colors.grass,
     },
   ];
-  // Two beds of harder rock run through the cliff and show as thin darker strata.
-  for (const depth of [0.36, 0.64]) {
-    const lift = random.range(-0.02, 0.02);
-    cliffInlays.push({
-      path: band(
-        edge - unit * 0.012,
-        w + margin,
-        (x) =>
-          top(edge) + rise * (depth + lift) + (x - edge) * -0.035 + unit * 0.004 * Math.sin(x / 53),
-        (x) =>
-          top(edge) +
-          rise * (depth + lift) +
-          (x - edge) * -0.035 +
-          unit * (0.004 * Math.sin(x / 53) + Math.min(0.008, ((x - edge) / unit) * 0.12)),
-      ),
-      color: shade,
-    });
+  // The lower cliff is two more sheets of rock laid over the first, each torn along its top and
+  // standing a little further out, so the face steps down in beds that shadow the bed behind.
+  const beds = [
+    { depth: 0.36, jut: 0.014, gap: 5, tone: 0.1 },
+    { depth: 0.68, jut: 0.032, gap: 9, tone: 0.05 },
+  ];
+  let lowest = (x: number) => x;
+  let lowestFrom = edge;
+  for (const [index, bed] of beds.entries()) {
+    const color = mix(colors.cliff, colors.shadow, bed.tone);
+    const y0 = top(edge) + rise * (bed.depth + random.range(-0.03, 0.03));
+    const x0 = edge - unit * bed.jut - (y0 - top(edge)) * 0.04;
+    // A gully where the bed has broken away, so the sheet behind shows through.
+    const gully = x0 + (w - x0) * random.range(0.3, 0.6);
+    const gullyWidth = unit * random.range(0.03, 0.05);
+    const line = (x: number) =>
+      y0 -
+      (x - x0) * (index === 0 ? 0.045 : 0.02) +
+      unit * 0.006 * Math.sin(x / 71 + index * 2) +
+      rise * 0.09 * Math.max(0, 1 - Math.abs(x - gully) / gullyWidth) ** 1.5;
+    const torn = roughEdge(random, [x0, 0], [w + margin, 0], {
+      amplitude: 2.6,
+      roughness: 0.6,
+      step: 3,
+    }).map(([x, y]): [number, number] => [x, line(x) + y]);
+    const side = faceFrom(x0, line(x0));
+    const path = shape([[w + margin, bottom], ...torn.slice().reverse(), ...side]);
+    cliff.addPath(path);
+    cliffInlays.push(
+      { path, color, gap: bed.gap, torn },
+      { path: strip(side, unit * 0.022), color: shaded(color) },
+    );
+    lowest = line;
+    lowestFrom = x0;
   }
+  // Buttresses stand out of the lowest bed from the water to above its top, nearest of all, so
+  // the long face reads as rock in columns as well as in beds. Each is a spur: broad at the foot,
+  // leaning back as it rises, with its broken top running down into the bed behind it.
+  for (const [index, at] of (tall ? [0.5] : [0.28, 0.66]).entries()) {
+    const span = w + margin - lowestFrom;
+    const left = lowestFrom + span * (at + random.range(-0.05, 0.05));
+    const across = unit * random.range(0.07, 0.1) * (tall ? 1.4 : 1);
+    const high = lowest(left) - rise * random.range(0.06, 0.2);
+    const crown = roughEdge(
+      random,
+      [left + across * 0.12, high],
+      [left + across * 1.25, lowest(left + across * 1.25) + rise * 0.04],
+      { amplitude: 2.6, roughness: 0.62, step: 3 },
+    );
+    const side: Array<[number, number]> = [
+      crown[0] ?? [left, high],
+      [left + across * 0.02, high + (foot - high) * 0.3],
+      [left - unit * 0.008, high + (foot - high) * 0.62],
+      [left - unit * 0.03, foot],
+      [left - unit * 0.04, bottom],
+    ];
+    const path = shape([
+      [left + across * 1.25 + unit * 0.05, bottom],
+      [left + across * 1.25 + unit * 0.03, foot],
+      ...crown.slice().reverse(),
+      ...side,
+    ]);
+    cliff.addPath(path);
+    cliffInlays.push(
+      { path, color: colors.cliff, gap: 13 + index * 2, torn: crown },
+      { path: strip(side, unit * 0.02), color: shaded(colors.cliff) },
+    );
+  }
+  // A stack stands off the face, left behind as the cliff wore back: broad at the waterline,
+  // narrowing and leaning as it rises, with a notch where a softer bed wore out, an arch the sea
+  // has cut through its foot, and a broken top.
+  const stackX = edge - unit * (tall ? 0.13 : 0.11);
+  const stackTop = horizon - rise * 0.3;
+  const water = h * (tall ? 0.73 : 0.79);
+  const standing = water - stackTop;
+  const girth = unit * (tall ? 1.5 : 1);
+  const at = (x: number, y: number): [number, number] => [
+    stackX + girth * x,
+    stackTop + standing * y,
+  ];
+  const crown = roughEdge(random, at(-0.016, 0.04), at(0.014, -0.02), {
+    amplitude: 2.2,
+    roughness: 0.62,
+    step: 2,
+  });
+  const stackPoints: Array<[number, number]> = [
+    [stackX - girth * 0.05, bottom],
+    at(-0.046, 0.9),
+    at(-0.036, 0.66),
+    at(-0.03, 0.5),
+    at(-0.018, 0.46),
+    at(-0.024, 0.4),
+    at(-0.02, 0.2),
+    ...crown,
+    at(0.02, 0.18),
+    at(0.026, 0.42),
+    at(0.034, 0.62),
+    at(0.046, 0.94),
+    [stackX + girth * 0.048, bottom],
+    // The arch: up from the water on the landward side of the foot and back down.
+    at(0.026, 1.2),
+    at(0.024, 0.92),
+    at(0.019, 0.84),
+    at(0.01, 0.79),
+    at(0, 0.8),
+    at(-0.008, 0.85),
+    at(-0.013, 0.93),
+    at(-0.016, 1.2),
+  ];
+  const stack = shape(stackPoints);
+  cliff.addPath(stack);
+  const stackSide = stackPoints.slice(1, 7);
+  cliffInlays.push({ path: strip(stackSide, girth * 0.012), color: shaded(colors.cliff) });
   // The cottage: whitewashed walls under a dark roof, with one window. At night it is lit.
   const houseX = edge + (w - edge) * (tall ? 0.42 : 0.3);
   const ground = top(houseX);
@@ -343,7 +420,7 @@ function coast(size: Size, random: Random, colors: Palette, bottom: number): She
   return [
     { path: shape(far, bottom), top: topOf(far), color: colors.far, inlays: [] },
     { path: sea, top: horizon, color: colors.sea, inlays: swell },
-    { path: cliff, top: top(w) - span, color: colors.cliff, inlays: cliffInlays },
+    { path: cliff, top: top(w) - span, color: colors.cliff, inlays: cliffInlays, torn: crown },
     { path: shape(torn, bottom), top: topOf(torn) - 8, color: colors.surf, inlays: [], torn },
     { path: shape(bank, bottom), top: topOf(bank), color: colors.front, inlays: [] },
   ];
@@ -399,13 +476,18 @@ export function mount(
     const fibers = random.fork();
     const textureKey = `${options.seed}/${ratio}/${dark}`;
     if (texture?.key !== textureKey) {
-      const canvas = yield* paperTextureSteps({
-        seed,
-        random: fibers,
-        ratio,
-        lightFibers: dark ? 0.7 : 0.35,
-        strength: dark ? 0.75 : 1,
-      });
+      // In steps of three rows: the first rows run before the noise code is optimized, and at a
+      // quarter of the CPU's speed a step of the default eight rows is too long for one task.
+      const canvas = yield* paperTextureSteps(
+        {
+          seed,
+          random: fibers,
+          ratio,
+          lightFibers: dark ? 0.7 : 0.35,
+          strength: dark ? 0.75 : 1,
+        },
+        3,
+      );
       texture = { key: textureKey, canvas };
     }
     const tile = texture.canvas;
@@ -418,6 +500,41 @@ export function mount(
     board.path.rect(0, 0, w, h);
     const all = [board, ...sheets];
     const fringe = createRandom(`${options.seed}:fringe`);
+    /** Shadows cast on `onto` from `gap` pixels above it, drawn small and scaled up. */
+    const softShadows = (
+      context: CanvasRenderingContext2D,
+      onto: Path2D,
+      casters: ReadonlyArray<readonly [Path2D, number]>,
+      box: { left: number; top: number; width: number; height: number },
+    ) => {
+      const shadow = document.createElement('canvas');
+      shadow.width = Math.ceil(box.width * SHADOW_SCALE);
+      shadow.height = Math.ceil(box.height * SHADOW_SCALE);
+      const small = shadow.getContext('2d');
+      if (!small) return;
+      small.setTransform(
+        SHADOW_SCALE,
+        0,
+        0,
+        SHADOW_SCALE,
+        -box.left * SHADOW_SCALE,
+        -box.top * SHADOW_SCALE,
+      );
+      for (const [path, gap] of casters) {
+        drawShadow(small, path, castShadow(gap, LIGHT), named.shadow);
+      }
+      context.save();
+      context.clip(onto);
+      context.drawImage(shadow, box.left, box.top, box.width, box.height);
+      context.restore();
+    };
+    const softShadow = (
+      context: CanvasRenderingContext2D,
+      onto: Path2D,
+      path: Path2D,
+      gap: number,
+      box: { left: number; top: number; width: number; height: number },
+    ) => softShadows(context, onto, [[path, gap]], box);
     // The board and the far sheet share one still canvas; each nearer sheet has its own.
     const layers = [[0, 1], [2], [3], [4], [5]];
     const made: HTMLCanvasElement[] = [];
@@ -469,7 +586,22 @@ export function mount(
         }
         yield;
         for (const [part, inlay] of sheet.inlays.entries()) {
-          drawShadow(context, inlay.path, castShadow(1.5, LIGHT), named.shadow);
+          if (inlay.gap) {
+            // A piece on spacers throws a real shadow, soft enough to draw small and scale up,
+            // and only onto the sheet under it.
+            softShadow(context, sheet.path, inlay.path, inlay.gap * Math.max(0.55, scale), {
+              left,
+              top,
+              width,
+              height,
+            });
+            yield;
+          } else {
+            drawShadow(context, inlay.path, castShadow(1.5, LIGHT), named.shadow);
+          }
+          if (inlay.torn) {
+            drawTearFringe(context, fringe, inlay.torn, tearCoreColor(inlay.color), 3);
+          }
           drawCutFace(context, inlay.path, {
             face: inlay.color,
             edge: edgeOf(inlay.color, 0.2),
@@ -479,32 +611,17 @@ export function mount(
             light: LIGHT,
             offset: [31 + part * 13, 17 + index * 7],
           });
+          if (inlay.gap) yield;
         }
         yield;
         // Each sheet in front throws its shadow here, softer and wider the further away it is.
         // Only the next two count: anything further is hidden behind them. Shadows are soft, so
         // they are drawn small on a scratch canvas and scaled up.
-        const shadow = document.createElement('canvas');
-        shadow.width = Math.ceil(width * SHADOW_SCALE);
-        shadow.height = Math.ceil(height * SHADOW_SCALE);
-        const small = shadow.getContext('2d');
-        if (!small) continue;
-        small.setTransform(
-          SHADOW_SCALE,
-          0,
-          0,
-          SHADOW_SCALE,
-          -left * SHADOW_SCALE,
-          -top * SHADOW_SCALE,
-        );
+        const casters: Array<[Path2D, number]> = [];
         for (let caster = index + 1; caster <= Math.min(all.length - 1, index + 2); caster++) {
-          const gap = (depth[caster] ?? 0) - (depth[index] ?? 0);
-          drawShadow(small, (all[caster] as Sheet).path, castShadow(gap, LIGHT), named.shadow);
+          casters.push([(all[caster] as Sheet).path, (depth[caster] ?? 0) - (depth[index] ?? 0)]);
         }
-        context.save();
-        context.clip(sheet.path);
-        context.drawImage(shadow, left, top, width, height);
-        context.restore();
+        softShadows(context, sheet.path, casters, { left, top, width, height });
         yield;
       }
     }
@@ -526,7 +643,7 @@ export function mount(
     if (key === wanted || size.width < 1 || size.height < 1) return;
     wanted = key;
     cancel?.();
-    cancel = runInSlices(build(), (made) => {
+    const finish = (made: HTMLCanvasElement[]) => {
       cancel = undefined;
       built = key;
       // The scene turns round with the text, so the cliff stays across from it. This is set here
@@ -538,7 +655,10 @@ export function mount(
       slides = made.map((_, index) => (index === 0 ? 0 : (SLIDE[index] ?? 0)));
       setLift();
       loop.invalidate();
-    });
+    };
+    // Slices of 6 ms rather than 10 leave room for the longest single step, a large sheet's cut
+    // face, on a CPU a quarter as fast.
+    cancel = runInSlices(build(), finish, 6);
   }
 
   /** A change of size waits until the resizing stops, then draws once. */
