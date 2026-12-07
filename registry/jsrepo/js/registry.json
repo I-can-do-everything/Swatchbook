@@ -128,6 +128,14 @@
 				{
 					"type": "swatchbook",
 					"role": "file",
+					"path": "runtime/slices.js",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
 					"path": "runtime/spring.js",
 					"registryDependencies": [],
 					"dependencies": [],

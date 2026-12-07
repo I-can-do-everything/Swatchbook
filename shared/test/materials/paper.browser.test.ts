@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { linkGlsl, noiseGlsl } from '../../materials/glsl';
 import { noiseSeed, valueNoise } from '../../materials/noise';
-import { drawCutFace, drawCutLayer, paperTexture } from '../../materials/paper';
+import { drawCutFace, drawCutLayer, paperTexture, paperTextureSteps } from '../../materials/paper';
 import { paperGlsl, softLightGlsl } from '../../materials/paper-glsl';
 import { createRandom } from '../../runtime/random';
 import { pixelAt, renderFragment, testContext } from './render';
@@ -57,6 +57,25 @@ void main() {
     for (let index = 0; index < a.length; index += 4) sum += a[index] ?? 0;
     expect(sum / (a.length / 4)).toBeGreaterThan(110);
     expect(sum / (a.length / 4)).toBeLessThan(146);
+  });
+
+  it('makes the same tile in steps as in one go, pausing as it works', () => {
+    const options = () => {
+      const random = createRandom(5);
+      return { seed: noiseSeed(random), random: random.fork(), ratio: 1, size: 64 };
+    };
+    const read = (canvas: HTMLCanvasElement) =>
+      canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data ??
+      new Uint8ClampedArray();
+    const steps = paperTextureSteps(options(), 8);
+    let pauses = 0;
+    let step = steps.next();
+    while (!step.done) {
+      pauses++;
+      step = steps.next();
+    }
+    expect(pauses).toBeGreaterThanOrEqual(8);
+    expect(read(step.value)).toEqual(read(paperTexture(options())));
   });
 
   it('casts a cut layer shadow away from the light and draws the face over it', () => {

@@ -33,6 +33,21 @@ export interface PaperTextureOptions {
  * other.
  */
 export function paperTexture(options: PaperTextureOptions): HTMLCanvasElement {
+  const steps = paperTextureSteps(options);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
+}
+
+/**
+ * `paperTexture` in steps, for a piece that builds its paper over several tasks so the main
+ * thread is never held for long: it pauses after every band of `rows` pixel rows and every 64
+ * fibers, and returns the tile when it is done. Run it to the end with `runInSlices`.
+ */
+export function* paperTextureSteps(
+  options: PaperTextureOptions,
+  rows = 8,
+): Generator<void, HTMLCanvasElement> {
   const size = options.size ?? 256;
   const ratio = options.ratio;
   const strength = options.strength ?? 1;
@@ -50,6 +65,7 @@ export function paperTexture(options: PaperTextureOptions): HTMLCanvasElement {
   // Formation repeats every tile; its lattice cells are 32 px, so the tile size must divide by 32.
   const cells = Math.max(1, Math.round(size / 32));
   for (let py = 0; py < pixels; py++) {
+    if (py % rows === rows - 1) yield;
     for (let px = 0; px < pixels; px++) {
       const x = (px + 0.5) / ratio;
       const y = (py + 0.5) / ratio;
@@ -75,6 +91,7 @@ export function paperTexture(options: PaperTextureOptions): HTMLCanvasElement {
   // Fibers in machine-made paper lean slightly toward the direction the web ran.
   const grain = random.range(0, Math.PI);
   for (let index = 0; index < count; index++) {
+    if (index % 64 === 63) yield;
     const x = random.range(0, size);
     const y = random.range(0, size);
     const angle = grain + random.gaussian(0, 0.9);

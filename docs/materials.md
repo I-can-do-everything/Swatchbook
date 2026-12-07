@@ -105,7 +105,7 @@ Other tokens in the stylesheet:
 
 ### Paper recipes
 
-- `paper.ts`: `paperTexture` (a seamless tile of formation, tooth and fibers lit from one side), `fillPaper`, `drawCutLayer` (shadow, edge sliver, light rim and face), `cutEdgeColor`, `roughEdge` (a deckle or a tear by midpoint displacement), `drawTearFringe`, `tearCoreColor` and `pathFromPoints`.
+- `paper.ts`: `paperTexture` (a seamless tile of formation, tooth and fibers lit from one side, and `paperTextureSteps`, the same tile made a band of rows at a time for `runInSlices`), `fillPaper`, `drawCutLayer` (shadow, edge sliver, light rim and face), `cutEdgeColor`, `roughEdge` (a deckle or a tear by midpoint displacement), `drawTearFringe`, `tearCoreColor` and `pathFromPoints`.
 - `shadow.ts`: the shadow model paper and glass share. `castShadow(gap, light)` gives an ambient, a key and a contact layer whose penumbra widens in step with the gap (`penumbraWidth`); `drawShadow` draws it on a canvas and `cssShadow` writes it as a `box-shadow`. `DESK_LIGHT`, `SHADOW_BOX_LIGHT` and `WINDOW_LIGHT` are the lights the sampler uses.
 - `paper-glsl.ts`: `paperGlsl` (`sbPaper`, the same three parts in a shader) and `softLightGlsl`.
 - `noise.ts` and `glsl.ts`: the seeded hash, value noise and fBm every material uses, with GLSL twins that draw the same pattern for the same seed.
