@@ -1,4 +1,4 @@
-import { createGlSurface } from '../../../../shared/gl/surface';
+import { createGlSurface, type GlProgram } from '../../../../shared/gl/surface';
 import { createGlTarget } from '../../../../shared/gl/target';
 import { surfaceWaves, wavesUniform } from '../../../../shared/materials/glass';
 import { causticFragment, causticVertex, wavesGlsl } from '../../../../shared/materials/glass-glsl';
@@ -16,6 +16,7 @@ import { trackPointer } from '../../../../shared/runtime/pointer';
 import { createRandom } from '../../../../shared/runtime/random';
 import { pixelRatio } from '../../../../shared/runtime/resize';
 import { onThemeChange } from '../../../../shared/runtime/theme';
+import { nextFrame } from '../../../../shared/runtime/ticker';
 
 export type PoolLightFloor = 'tile' | 'stone' | 'sand';
 
@@ -160,8 +161,15 @@ export function mount(
   });
   // The light gathers at half resolution, in half floats where the device has them.
   const target = surface && createGlTarget(surface, { scale: 0.5, float: true });
-  const cast = surface?.program(causticFragment, causticVertex(SLOPE, WAVES));
-  const composite = surface?.program(COMPOSITE);
+  /*
+   * The first frame waits three frames, under the water's CSS color, and the programs are built
+   * then. A piece that is mounted and removed at once, as React's strict mode and quick route
+   * changes do, so never compiles its shaders, which is the slowest part of starting.
+   */
+  let warmup = 3;
+  let stopWarmup: (() => void) | undefined;
+  let cast: GlProgram | undefined;
+  let composite: GlProgram | undefined;
 
   function reseed(): void {
     waves = surfaceWaves(createRandom(options.seed), WAVES, 165, 0.42);
@@ -185,7 +193,17 @@ export function mount(
       },
     },
     render(frame) {
-      if (!surface || !target || !cast || !composite) return;
+      if (!surface || !target) return;
+      if (warmup > 0) {
+        stopWarmup ??= nextFrame(() => {
+          stopWarmup = undefined;
+          warmup -= 1;
+          loop.invalidate();
+        });
+        return;
+      }
+      cast ??= surface.program(causticFragment, causticVertex(SLOPE, WAVES));
+      composite ??= surface.program(COMPOSITE);
       const seen = pointer.read();
       if (!frame.still && seen.inside) {
         // A ring falls where a finger or the pointer first lands, and then every so often along
@@ -254,6 +272,7 @@ export function mount(
       loop.set({ time: options.time, paused: options.paused, speed: options.speed });
     },
     destroy() {
+      stopWarmup?.();
       loop.destroy();
       stopTheme();
       pointer.destroy();
