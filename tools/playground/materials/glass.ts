@@ -5,6 +5,7 @@ import {
   causticField,
   drawFluted,
   drawLens,
+  rollOff,
   stripeCoverage,
   sunlit,
   surfaceWaves,
@@ -26,7 +27,7 @@ import {
   WINDOW_LIGHT,
 } from '../../../shared/materials/shadow';
 import { glass } from '../../../shared/materials/tokens';
-import type { Rgba } from '../../../shared/runtime/color';
+import { isDarkGround, type Rgba } from '../../../shared/runtime/color';
 import { createRandom } from '../../../shared/runtime/random';
 import { animate, canvas2d, colors, css, type MaterialDemo, rgb3, type Stage, shader } from './kit';
 
@@ -127,7 +128,7 @@ export const glassDemo: MaterialDemo = {
       recipe: 'drawLens, lensSource, castShadow',
       render(stage) {
         const palette = colors(stage, 'glass', glass, ROLES) as Palette;
-        const dark = palette.ground[0] < 0.3;
+        const dark = isDarkGround(palette.ground);
         const context = canvas2d(stage);
         const scene = sceneContext(stage);
         const w = stage.width;
@@ -203,7 +204,7 @@ export const glassDemo: MaterialDemo = {
       recipe: 'stripeCoverage, penumbraWidth',
       render(stage) {
         const palette = colors(stage, 'glass', glass, ROLES) as Palette;
-        const dark = palette.ground[0] < 0.3;
+        const dark = isDarkGround(palette.ground);
         const context = canvas2d(stage);
         const w = Math.ceil(stage.width * stage.ratio);
         const h = Math.ceil(stage.height * stage.ratio);
@@ -215,17 +216,20 @@ export const glassDemo: MaterialDemo = {
           for (let px = 0; px < w; px++) {
             const x = (px + 0.5) / stage.ratio;
             const y = (py + 0.5) / stage.ratio;
-            const along = x - stage.width * 0.08;
-            const gap = 20 + Math.max(0, along) * 1.6;
+            const along = x - stage.width * 0.06;
+            const gap = 16 + Math.max(0, along) * 0.9;
             const blur = penumbraWidth(gap, WINDOW_LIGHT);
-            const skewed = y - along * 0.42;
-            const top = stage.height * 0.12;
-            const bottom = stage.height * 0.62;
+            const skewed = y - along * 0.32;
+            const top = stage.height * 0.08;
+            const bottom = stage.height * 0.74;
             const frame =
               stripeCoverage(skewed - top, 1e6, (bottom - top) / 1e6, blur) *
               Math.min(1, Math.max(0, (along + blur / 2) / Math.max(blur, 0.5))) *
-              Math.min(1, Math.max(0, (stage.width * 0.86 - x) / Math.max(blur * 2, 1)));
-            const light = stripeCoverage(skewed - top, 18, 0.62, blur) * frame;
+              Math.min(1, Math.max(0, (stage.width * 0.94 - x) / Math.max(blur * 2, 1)));
+            const sun = stripeCoverage(skewed - top, 24, 0.6, blur) * frame;
+            // By day the sky lights the whole wall as well, so the shade stays pale plaster and
+            // the sun is the warm bars on it. At night the lamp is the only light.
+            const light = dark ? sun : 0.4 + 0.6 * sun;
             const [r, g, b] = sunlit(palette.ground, palette.light, light, dark);
             const offset = (py * w + px) * 4;
             image.data[offset] = r * 255;
@@ -239,10 +243,10 @@ export const glassDemo: MaterialDemo = {
     },
     {
       name: 'Caustics',
-      recipe: 'causticField, surfaceWaves, waveSlope, sunlit',
+      recipe: 'causticField, surfaceWaves, waveSlope, sunlit, rollOff',
       render(stage) {
         const palette = colors(stage, 'glass', glass, ROLES) as Palette;
-        const dark = palette.ground[0] < 0.3;
+        const dark = isDarkGround(palette.ground);
         const context = canvas2d(stage);
         const random = createRandom(stage.seed);
         const waves = surfaceWaves(random, 12, 96);
@@ -256,7 +260,8 @@ export const glassDemo: MaterialDemo = {
         const grain = noiseSeed(random.fork());
         const sand = [0, 1, 2].map((channel) => {
           const pale = dark ? (palette.ground[channel] ?? 0) : (palette.surface[channel] ?? 0);
-          return pale + ((palette['accent-2'][channel] ?? 0) - pale) * (dark ? 0.16 : 0.2);
+          const tint = palette['accent-2'][channel] ?? 0;
+          return pale + (tint - pale) * (dark ? 0.1 : 0.2);
         });
         const image = context.createImageData(field.width, field.height);
         for (let py = 0; py < field.height; py++) {
@@ -274,12 +279,17 @@ export const glassDemo: MaterialDemo = {
             const base = sand.map((value) => value * tone).concat(1) as Rgba;
             const index = py * field.width + px;
             const gathered = field.data[index] ?? 0;
-            const color = sunlit(
-              base,
-              palette.light,
-              dark ? 0.28 * gathered : 0.2 + 0.42 * gathered,
-              dark,
-            );
+            // At night the lamp's light lands on the sand: only light gathered well past calm water
+            // draws a line, and its strength rolls off below 2.1 times the light between lines
+            // before it multiplies the sand's own color, so the brightest knot is lit sand, still
+            // warm and well short of white, not gold drawn over it.
+            const strength = rollOff(1 + 2 * Math.max(0, gathered - 1.8) ** 1.4, 1.5, 2.1);
+            const color = dark
+              ? base.map(
+                  (value, channel) =>
+                    value * (1 + (strength - 1) * (0.4 + 0.6 * (palette.light[channel] ?? 0))),
+                )
+              : sunlit(base, palette.light, 0.2 + 0.42 * gathered);
             const offset = index * 4;
             image.data[offset] = (color[0] ?? 0) * 255;
             image.data[offset + 1] = (color[1] ?? 0) * 255;
@@ -303,9 +313,9 @@ uniform float uRatio, uTime;
 uniform vec3 uGround, uSurface, uInk, uLight, uTeal, uAmber;
 vec3 scene(vec2 p, vec2 size) {
   vec3 color = mix(uGround, uSurface, step(size.y * 0.7, p.y));
-  float slats = sbStripes(p.y - p.x * 0.3, 16.0, 0.6, 1.0 + p.x * 0.05);
+  float slats = sbStripes(p.y, 42.0, 0.55, 4.0 + max(p.x - size.x * 0.5, 0.0) * 0.06);
   float pane = step(size.x * 0.5, p.x) * step(p.y, size.y * 0.66) * step(size.y * 0.1, p.y);
-  color = mix(color, mix(color, uLight, 0.65), slats * pane);
+  color = mix(color, mix(color, uLight, 0.5), slats * pane);
   float ball = length(p - vec2(size.x * (0.27 + 0.03 * sin(uTime * 0.5)), size.y * 0.5)) - size.y * 0.07;
   float dots = length(mod(p, 12.0) - 6.0) - 1.6;
   color = mix(color, uInk, (1.0 - smoothstep(-0.7, 0.7, dots)) * 0.35 * step(p.x, size.x * 0.5));
@@ -350,7 +360,7 @@ void main() {
       recipe: 'causticVertex, causticFragment, wavesGlsl, sbSunlit',
       render(stage) {
         const palette = colors(stage, 'glass', glass, ROLES) as Palette;
-        const dark = palette.ground[0] < 0.3;
+        const dark = isDarkGround(palette.ground);
         const waves = surfaceWaves(createRandom(stage.seed), 12, 120);
         const surface = createGlSurface(stage.element, { releaseWhenHidden: false });
         if (!surface) return undefined;
