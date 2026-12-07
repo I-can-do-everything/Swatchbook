@@ -29,6 +29,14 @@ A component that puts a new pair of tokens together adds that pair to `tools/mat
 
 No dark palette is the light one inverted. Each is a different stock, clay, board or room, chosen for how that material looks in low light: black-dyed board whose cut core is paler than its face, clay in a dim room where shadows go deep instead of turning pastel, pale opaque inks on black paper, a room at night under a warm lamp. Shadows in the dark themes are darker and more opaque, since there is less fill light to lift them.
 
+### Light lands; it does not glow
+
+A bright line or spot on a dark ground is light falling on a surface: a caustic on the floor of a pool, a lamp's pool on a table, a pale ink line on black paper. It lights the surface where it lands and stops there. No halo or bloom spreads past it into the dark, no blur stands in for its edge, and the ground between lines keeps the color of the surface, lit or in shade, not a tint of the light. Where light really is soft, its edge widens only as far as its source and the gap say, as a penumbra does.
+
+Highlights stop short of clipping. Light gathered past full strength rolls off toward a ceiling below the white point, so the brightest knot of a caustic or the hot spot of a lamp still carries the color of what it lands on. `rollOff` in `glass.ts` and `sbRollOff` in `glass-glsl.ts` do this; on a dark ground give them a ceiling under 1. A highlight that goes flat white reads as a screen, not as light.
+
+`npm run glow` reports, for each piece's screenshots, how much of the step from the ground up to the brightest lines and spots is left 2, 4, 8 and 16 px away from them, and the share of pixels with a channel at 250 or more. Light that lands falls to a few percent within 4 px; a glow keeps a wide share at 8 and 16 px. The figures are for reading beside the picture, not a test: broad lit areas, such as the face of a form or a moon, are left out, and a share that stays flat at every distance is a lit surface under the line, such as a button face under its label, not a halo.
+
 ### Rules every recipe follows
 
 - No image, texture or font files. Textures are drawn from noise at run time.

@@ -50,6 +50,7 @@ Options: `--template effect` (a 2D canvas, the default for decorative pieces), `
 | `npm run screenshots`     | Writes `screenshot-light.webp` and `screenshot-dark.webp`, 1600 by 1000.                               |
 | `npm run size -- --write` | Measures the core and writes `performance.coreBytes`.                                                  |
 | `npm run perf -- <slug>`  | Measures the piece's main-thread cost (below); `--write` records it in `performance.mainThread`.       |
+| `npm run glow -- <slug>`  | Reports halos and clipping around the brightest lines in the screenshots; see docs/materials.md.       |
 | `npm run readme`          | Writes the piece's README.md from piece.json, and the summary and catalog in the root README.          |
 | `npm run registry`        | Builds `registry/`, which installers read. It is committed; `-- --check` fails when it is out of date. |
 | `npm run ssr:build`       | Builds the Next.js, Nuxt, SvelteKit and Angular server-rendering apps and checks the HTML.             |

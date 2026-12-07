@@ -26,6 +26,7 @@
     "screenshots": "node tools/screenshot/cli.ts",
     "size": "node tools/size/cli.ts",
     "perf": "node tools/perf/cli.ts",
+    "glow": "node tools/glow/cli.ts",
     "registry": "node tools/registry/cli.ts",
     "readme": "node tools/readme/cli.ts",
     "materials": "node --import ./tools/lib/resolve-ts.ts tools/materials/cli.ts",
