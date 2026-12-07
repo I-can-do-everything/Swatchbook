@@ -1,0 +1,107 @@
+{
+  "$schema": "../../../schema/piece.schema.json",
+  "name": "Pool light",
+  "slug": "pool-light",
+  "category": "backgrounds",
+  "material": "glass-and-light",
+  "description": "Sunlight through rippled water draws a drifting net of light on a pool floor, and the pointer drops ripples that bend it.",
+  "added": "1.0.0",
+  "animated": true,
+  "template": "shader",
+  "stage": "fill",
+  "props": [
+    {
+      "name": "seed",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 9999,
+      "step": 1,
+      "description": "Seed for every random choice. The same seed always draws the same picture."
+    },
+    {
+      "name": "time",
+      "type": "number",
+      "optional": true,
+      "min": 0,
+      "max": 60,
+      "step": 0.1,
+      "unit": "s",
+      "description": "A fixed time in seconds. When set, the piece draws that frame and does not animate."
+    },
+    {
+      "name": "paused",
+      "type": "boolean",
+      "default": false,
+      "description": "Stops the animation on the current frame."
+    },
+    {
+      "name": "speed",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.05,
+      "description": "How fast the water moves. 1 is a light breeze over a pool."
+    },
+    {
+      "name": "intensity",
+      "type": "number",
+      "default": 0.6,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "description": "How bright the lines of light are against the floor, and how strongly the pointer's ripples bend them."
+    },
+    {
+      "name": "floor",
+      "type": "enum",
+      "options": ["tile", "stone", "sand"],
+      "default": "tile",
+      "description": "What the floor under the water is made of: glazed pool tile with grout, pale stone slabs, or sand with ripple marks."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "Content shown over the water, such as a headline."
+    }
+  ],
+  "cssVars": [
+    {
+      "name": "--sb-pool-light-floor",
+      "light": "#f3f4ef",
+      "dark": "#a3a69c",
+      "description": "The floor itself: glazed tile, stone or sand, before the water tints it."
+    },
+    {
+      "name": "--sb-pool-light-water",
+      "light": "#a8d3d9",
+      "dark": "#263f45",
+      "description": "The tint the water gives the floor, and the color shown before the first frame or without WebGL2."
+    },
+    {
+      "name": "--sb-pool-light-sun",
+      "light": "#fff6e0",
+      "dark": "#f0d39c",
+      "description": "The light the ripples gather into lines: midday sun, or the low warm light of dusk."
+    }
+  ],
+  "example": {
+    "props": {},
+    "children": ""
+  },
+  "screenshot": {
+    "seed": 1,
+    "time": 3.5
+  },
+  "accessibility": {
+    "role": "decorative",
+    "notes": "The water is hidden from assistive technology and takes no focus. Content placed inside the piece stays readable and focusable. Under reduced motion it shows one still frame of the light on the floor, and the pointer drops no ripples."
+  },
+  "performance": {
+    "notes": "WebGL2. Each frame casts a grid of up to 90,000 cells of the water surface onto the floor at half resolution and adds the light where it lands, then draws the floor in one full-surface pass. The frame-cost monitor lowers the resolution, and with it the grid, when frames run long. The context is released while the piece is off screen. The frame time below was measured at 1440 by 900 in a browser drawing WebGL in software (SwiftShader), where every pixel and triangle runs on the CPU, so it overstates the cost on any real graphics chip many times over; the throttled and unthrottled figures were the same, as the main thread does almost nothing per frame.",
+    "coreBytes": 8878,
+    "frameMs": 116.7
+  }
+}

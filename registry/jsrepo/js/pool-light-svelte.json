@@ -1,0 +1,54 @@
+{
+	"name": "pool-light-svelte",
+	"title": "Pool light (svelte)",
+	"description": "Sunlight through rippled water draws a drifting net of light on a pool floor, and the pointer drops ripples that bend it.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "<script>\nimport { mount } from '../core/pool-light.js';\nimport '../core/pool-light.css';\n\nlet { seed, time, paused, speed, intensity, floor, class: className, children, ...rest } = $props();\n\nlet root;\nlet piece;\n\n$effect(() => {\n  const instance = mount(root);\n  piece = instance;\n  return () => {\n    instance.destroy();\n    piece = undefined;\n  };\n});\n\n// Declared after the mount effect, so it runs second and the first frame has these values.\n$effect(() => {\n  piece?.update({ seed, time, paused, speed, intensity, floor });\n});\n</script>\n\n<div {...rest} bind:this={root} class={['sb-pool-light', className]}>\n  {@render children?.()}\n</div>\n",
+			"path": "PoolLight.svelte",
+			"_imports_": [
+				{
+					"import": "../core/pool-light.js",
+					"item": "pool-light-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/pool-light.js"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/pool-light.css",
+					"item": "pool-light-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/pool-light.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"pool-light-core"
+	],
+	"dependencies": [
+		{
+			"ecosystem": "js",
+			"name": "svelte",
+			"version": "^5.0.0"
+		}
+	],
+	"devDependencies": [],
+	"categories": [
+		"backgrounds",
+		"glass-and-light",
+		"svelte"
+	]
+}

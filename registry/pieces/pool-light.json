@@ -1,0 +1,531 @@
+{
+  "formatVersion": 1,
+  "id": "backgrounds/pool-light",
+  "name": "Pool light",
+  "slug": "pool-light",
+  "category": "backgrounds",
+  "material": "glass-and-light",
+  "description": "Sunlight through rippled water draws a drifting net of light on a pool floor, and the pointer drops ripples that bend it.",
+  "added": "1.0.0",
+  "animated": true,
+  "template": "shader",
+  "stage": "fill",
+  "props": [
+    {
+      "name": "seed",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 9999,
+      "step": 1,
+      "description": "Seed for every random choice. The same seed always draws the same picture."
+    },
+    {
+      "name": "time",
+      "type": "number",
+      "optional": true,
+      "min": 0,
+      "max": 60,
+      "step": 0.1,
+      "unit": "s",
+      "description": "A fixed time in seconds. When set, the piece draws that frame and does not animate."
+    },
+    {
+      "name": "paused",
+      "type": "boolean",
+      "default": false,
+      "description": "Stops the animation on the current frame."
+    },
+    {
+      "name": "speed",
+      "type": "number",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "step": 0.05,
+      "description": "How fast the water moves. 1 is a light breeze over a pool."
+    },
+    {
+      "name": "intensity",
+      "type": "number",
+      "default": 0.6,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "description": "How bright the lines of light are against the floor, and how strongly the pointer's ripples bend them."
+    },
+    {
+      "name": "floor",
+      "type": "enum",
+      "options": [
+        "tile",
+        "stone",
+        "sand"
+      ],
+      "default": "tile",
+      "description": "What the floor under the water is made of: glazed pool tile with grout, pale stone slabs, or sand with ripple marks."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "description": "Content shown over the water, such as a headline."
+    }
+  ],
+  "cssVars": [
+    {
+      "name": "--sb-pool-light-floor",
+      "light": "#f3f4ef",
+      "dark": "#a3a69c",
+      "description": "The floor itself: glazed tile, stone or sand, before the water tints it."
+    },
+    {
+      "name": "--sb-pool-light-water",
+      "light": "#a8d3d9",
+      "dark": "#263f45",
+      "description": "The tint the water gives the floor, and the color shown before the first frame or without WebGL2."
+    },
+    {
+      "name": "--sb-pool-light-sun",
+      "light": "#fff6e0",
+      "dark": "#f0d39c",
+      "description": "The light the ripples gather into lines: midday sun, or the low warm light of dusk."
+    }
+  ],
+  "example": {
+    "props": {},
+    "children": ""
+  },
+  "screenshot": {
+    "seed": 1,
+    "time": 3.5
+  },
+  "accessibility": {
+    "role": "decorative",
+    "notes": "The water is hidden from assistive technology and takes no focus. Content placed inside the piece stays readable and focusable. Under reduced motion it shows one still frame of the light on the floor, and the pointer drops no ripples."
+  },
+  "performance": {
+    "notes": "WebGL2. Each frame casts a grid of up to 90,000 cells of the water surface onto the floor at half resolution and adds the light where it lands, then draws the floor in one full-surface pass. The frame-cost monitor lowers the resolution, and with it the grid, when frames run long. The context is released while the piece is off screen. The frame time below was measured at 1440 by 900 in a browser drawing WebGL in software (SwiftShader), where every pixel and triangle runs on the CPU, so it overstates the cost on any real graphics chip many times over; the throttled and unthrottled figures were the same, as the main thread does almost nothing per frame.",
+    "coreBytes": 8878,
+    "frameMs": 116.7
+  },
+  "screenshots": {
+    "light": "pieces/backgrounds/pool-light/screenshot-light.webp",
+    "dark": "pieces/backgrounds/pool-light/screenshot-dark.webp"
+  },
+  "usage": {
+    "react": "import { PoolLight } from './swatchbook/PoolLight';\n\n<PoolLight />",
+    "vue": "<script setup>\nimport PoolLight from './swatchbook/PoolLight.vue';\n</script>\n\n<template>\n  <PoolLight />\n</template>",
+    "svelte": "<script>\n  import PoolLight from './swatchbook/PoolLight.svelte';\n</script>\n\n<PoolLight />",
+    "angular": "import { Component } from '@angular/core';\nimport { PoolLightComponent } from './swatchbook/pool-light.component';\n\n@Component({\n  selector: 'app-example',\n  imports: [PoolLightComponent],\n  template: `<sb-pool-light />`,\n})\nexport class Example {}",
+    "vanilla": "<!-- A page without a build step needs the JavaScript files, from jsrepo/js. -->\n<link rel=\"stylesheet\" href=\"./swatchbook/core/pool-light.css\" />\n<script type=\"module\" src=\"./swatchbook/pool-light.element.js\"></script>\n\n<sb-pool-light></sb-pool-light>"
+  },
+  "dependencies": {
+    "react": {
+      "react": "^19.0.0"
+    },
+    "vue": {
+      "vue": "^3.5.0"
+    },
+    "svelte": {
+      "svelte": "^5.0.0"
+    },
+    "angular": {
+      "@angular/core": "^22.0.0"
+    },
+    "vanilla": {}
+  },
+  "frameworks": {
+    "react": {
+      "ts": {
+        "entry": "PoolLight.tsx",
+        "export": "PoolLight",
+        "files": [
+          "PoolLight.tsx",
+          "core/pool-light.ts",
+          "core/pool-light.css"
+        ],
+        "shared": [
+          "runtime/options.ts",
+          "gl/surface.ts",
+          "runtime/resize.ts",
+          "runtime/media.ts",
+          "runtime/visibility.ts",
+          "gl/target.ts",
+          "materials/glass.ts",
+          "runtime/color.ts",
+          "runtime/random.ts",
+          "materials/field.ts",
+          "materials/glass-glsl.ts",
+          "materials/glsl.ts",
+          "materials/noise.ts",
+          "runtime/loop.ts",
+          "runtime/quality.ts",
+          "runtime/ticker.ts",
+          "runtime/env.ts",
+          "runtime/pointer.ts",
+          "runtime/theme.ts"
+        ],
+        "examples": []
+      },
+      "js": {
+        "entry": "PoolLight.jsx",
+        "export": "PoolLight",
+        "files": [
+          "PoolLight.jsx",
+          "core/pool-light.js",
+          "core/pool-light.css"
+        ],
+        "shared": [
+          "gl/surface.js",
+          "runtime/resize.js",
+          "runtime/media.js",
+          "runtime/visibility.js",
+          "gl/target.js",
+          "materials/glass.js",
+          "materials/field.js",
+          "materials/glass-glsl.js",
+          "materials/glsl.js",
+          "materials/noise.js",
+          "runtime/color.js",
+          "runtime/loop.js",
+          "runtime/quality.js",
+          "runtime/ticker.js",
+          "runtime/env.js",
+          "runtime/options.js",
+          "runtime/pointer.js",
+          "runtime/random.js",
+          "runtime/theme.js"
+        ],
+        "examples": []
+      }
+    },
+    "vue": {
+      "ts": {
+        "entry": "PoolLight.vue",
+        "export": "PoolLight",
+        "files": [
+          "PoolLight.vue",
+          "core/pool-light.ts",
+          "core/pool-light.css"
+        ],
+        "shared": [
+          "runtime/options.ts",
+          "gl/surface.ts",
+          "runtime/resize.ts",
+          "runtime/media.ts",
+          "runtime/visibility.ts",
+          "gl/target.ts",
+          "materials/glass.ts",
+          "runtime/color.ts",
+          "runtime/random.ts",
+          "materials/field.ts",
+          "materials/glass-glsl.ts",
+          "materials/glsl.ts",
+          "materials/noise.ts",
+          "runtime/loop.ts",
+          "runtime/quality.ts",
+          "runtime/ticker.ts",
+          "runtime/env.ts",
+          "runtime/pointer.ts",
+          "runtime/theme.ts"
+        ],
+        "examples": []
+      },
+      "js": {
+        "entry": "PoolLight.vue",
+        "export": "PoolLight",
+        "files": [
+          "PoolLight.vue",
+          "core/pool-light.js",
+          "core/pool-light.css"
+        ],
+        "shared": [
+          "gl/surface.js",
+          "runtime/resize.js",
+          "runtime/media.js",
+          "runtime/visibility.js",
+          "gl/target.js",
+          "materials/glass.js",
+          "materials/field.js",
+          "materials/glass-glsl.js",
+          "materials/glsl.js",
+          "materials/noise.js",
+          "runtime/color.js",
+          "runtime/loop.js",
+          "runtime/quality.js",
+          "runtime/ticker.js",
+          "runtime/env.js",
+          "runtime/options.js",
+          "runtime/pointer.js",
+          "runtime/random.js",
+          "runtime/theme.js"
+        ],
+        "examples": []
+      }
+    },
+    "svelte": {
+      "ts": {
+        "entry": "PoolLight.svelte",
+        "export": "PoolLight",
+        "files": [
+          "PoolLight.svelte",
+          "core/pool-light.ts",
+          "core/pool-light.css"
+        ],
+        "shared": [
+          "runtime/options.ts",
+          "gl/surface.ts",
+          "runtime/resize.ts",
+          "runtime/media.ts",
+          "runtime/visibility.ts",
+          "gl/target.ts",
+          "materials/glass.ts",
+          "runtime/color.ts",
+          "runtime/random.ts",
+          "materials/field.ts",
+          "materials/glass-glsl.ts",
+          "materials/glsl.ts",
+          "materials/noise.ts",
+          "runtime/loop.ts",
+          "runtime/quality.ts",
+          "runtime/ticker.ts",
+          "runtime/env.ts",
+          "runtime/pointer.ts",
+          "runtime/theme.ts"
+        ],
+        "examples": []
+      },
+      "js": {
+        "entry": "PoolLight.svelte",
+        "export": "PoolLight",
+        "files": [
+          "PoolLight.svelte",
+          "core/pool-light.js",
+          "core/pool-light.css"
+        ],
+        "shared": [
+          "gl/surface.js",
+          "runtime/resize.js",
+          "runtime/media.js",
+          "runtime/visibility.js",
+          "gl/target.js",
+          "materials/glass.js",
+          "materials/field.js",
+          "materials/glass-glsl.js",
+          "materials/glsl.js",
+          "materials/noise.js",
+          "runtime/color.js",
+          "runtime/loop.js",
+          "runtime/quality.js",
+          "runtime/ticker.js",
+          "runtime/env.js",
+          "runtime/options.js",
+          "runtime/pointer.js",
+          "runtime/random.js",
+          "runtime/theme.js"
+        ],
+        "examples": []
+      }
+    },
+    "angular": {
+      "ts": {
+        "entry": "pool-light.component.ts",
+        "export": "PoolLightComponent",
+        "files": [
+          "pool-light.component.ts",
+          "core/pool-light.ts",
+          "core/pool-light.css"
+        ],
+        "shared": [
+          "runtime/options.ts",
+          "gl/surface.ts",
+          "runtime/resize.ts",
+          "runtime/media.ts",
+          "runtime/visibility.ts",
+          "gl/target.ts",
+          "materials/glass.ts",
+          "runtime/color.ts",
+          "runtime/random.ts",
+          "materials/field.ts",
+          "materials/glass-glsl.ts",
+          "materials/glsl.ts",
+          "materials/noise.ts",
+          "runtime/loop.ts",
+          "runtime/quality.ts",
+          "runtime/ticker.ts",
+          "runtime/env.ts",
+          "runtime/pointer.ts",
+          "runtime/theme.ts"
+        ],
+        "examples": []
+      }
+    },
+    "vanilla": {
+      "ts": {
+        "entry": "pool-light.element.ts",
+        "export": "PoolLightElement",
+        "files": [
+          "pool-light.element.ts",
+          "core/pool-light.ts",
+          "core/pool-light.css"
+        ],
+        "shared": [
+          "runtime/element.ts",
+          "runtime/env.ts",
+          "runtime/options.ts",
+          "gl/surface.ts",
+          "runtime/resize.ts",
+          "runtime/media.ts",
+          "runtime/visibility.ts",
+          "gl/target.ts",
+          "materials/glass.ts",
+          "runtime/color.ts",
+          "runtime/random.ts",
+          "materials/field.ts",
+          "materials/glass-glsl.ts",
+          "materials/glsl.ts",
+          "materials/noise.ts",
+          "runtime/loop.ts",
+          "runtime/quality.ts",
+          "runtime/ticker.ts",
+          "runtime/pointer.ts",
+          "runtime/theme.ts"
+        ],
+        "examples": [
+          "usage.html"
+        ]
+      },
+      "js": {
+        "entry": "pool-light.element.js",
+        "export": "PoolLightElement",
+        "files": [
+          "pool-light.element.js",
+          "core/pool-light.js",
+          "core/pool-light.css"
+        ],
+        "shared": [
+          "runtime/element.js",
+          "runtime/env.js",
+          "gl/surface.js",
+          "runtime/resize.js",
+          "runtime/media.js",
+          "runtime/visibility.js",
+          "gl/target.js",
+          "materials/glass.js",
+          "materials/field.js",
+          "materials/glass-glsl.js",
+          "materials/glsl.js",
+          "materials/noise.js",
+          "runtime/color.js",
+          "runtime/loop.js",
+          "runtime/quality.js",
+          "runtime/ticker.js",
+          "runtime/options.js",
+          "runtime/pointer.js",
+          "runtime/random.js",
+          "runtime/theme.js"
+        ],
+        "examples": [
+          "usage.html"
+        ]
+      }
+    }
+  },
+  "files": {
+    "ts": [
+      {
+        "path": "core/pool-light.css",
+        "source": "pieces/backgrounds/pool-light/core/pool-light.css",
+        "sha256": "82619f6a4a401364b8fabae69429154a5ec9b0d7baf4e1290370f10db8d158ca",
+        "content": "@layer swatchbook {\n  /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */\n  :root {\n    --sb-pool-light-floor: light-dark(#f3f4ef, #a3a69c);\n    --sb-pool-light-water: light-dark(#a8d3d9, #263f45);\n    --sb-pool-light-sun: light-dark(#fff6e0, #f0d39c);\n  }\n\n  .sb-pool-light {\n    position: relative;\n    display: block;\n    inline-size: 100%;\n    block-size: 100%;\n    overflow: hidden;\n    isolation: isolate;\n    /* Shown before the first frame and wherever WebGL2 is not available: the floor under water. */\n    background: var(--sb-pool-light-water);\n  }\n\n  .sb-pool-light > canvas {\n    z-index: -1;\n  }\n}\n"
+      },
+      {
+        "path": "core/pool-light.ts",
+        "source": "pieces/backgrounds/pool-light/core/pool-light.ts",
+        "sha256": "3a383b8251efa8316f65223946ff0bfe11de1af71022d9732ce3036835bb79de",
+        "content": "import { createGlSurface } from '../gl/surface';\nimport { createGlTarget } from '../gl/target';\nimport { surfaceWaves, wavesUniform } from '../materials/glass';\nimport { causticFragment, causticVertex, wavesGlsl } from '../materials/glass-glsl';\nimport { linkGlsl, noiseGlsl } from '../materials/glsl';\nimport { noiseSeed } from '../materials/noise';\nimport { type Rgba, readColors } from '../runtime/color';\nimport { createLoop } from '../runtime/loop';\nimport {\n  claimRoot,\n  type OptionsInput,\n  type PieceInstance,\n  withDefaults,\n} from '../runtime/options';\nimport { trackPointer } from '../runtime/pointer';\nimport { createRandom } from '../runtime/random';\nimport { pixelRatio } from '../runtime/resize';\nimport { onThemeChange } from '../runtime/theme';\n\nexport type PoolLightFloor = 'tile' | 'stone' | 'sand';\n\nexport interface PoolLightOptions {\n  /** Seed for every random choice: the same seed always draws the same picture. */\n  seed: number;\n  /** A fixed time in seconds. When set, the piece draws that frame and does not animate. */\n  time: number | undefined;\n  paused: boolean;\n  speed: number;\n  intensity: number;\n  /** What the floor under the water is made of. */\n  floor: PoolLightFloor;\n}\n\nexport const defaults: PoolLightOptions = {\n  seed: 1,\n  time: undefined,\n  paused: false,\n  speed: 1,\n  intensity: 0.6,\n  floor: 'tile',\n};\n\nconst COLORS = [\n  'var(--sb-pool-light-floor)',\n  'var(--sb-pool-light-water)',\n  'var(--sb-pool-light-sun)',\n];\nconst FLOORS: PoolLightFloor[] = ['tile', 'stone', 'sand'];\nconst WAVES = 12;\nconst DROPS = 8;\n// How far, in CSS pixels, the light travels from the surface to the floor per unit of slope.\nconst DEPTH = 134;\n\n/*\n * The surface: the seeded waves plus the rings the pointer drops, which travel outward as a\n * short train of waves, spread and fade. uDrops holds x, y, the time a drop fell and its strength.\n */\nconst SLOPE = `uniform vec4 uDrops[${DROPS}];\nuniform float uTime;\nvec2 sbSurfaceSlope(vec2 p) {\nvec2 s = sbWaveSlope(p);\nfor (int i = 0; i < ${DROPS}; i++) {\nvec4 d = uDrops[i];\nfloat age = uTime - d.z;\nif (d.w <= 0.0 || age < 0.0 || age > 4.0) continue;\nvec2 to = p - d.xy;\nfloat r = length(to) + 1e-3;\nfloat x = r - 150.0 * age;\ns += to / (r + 24.0) * d.w * cos(x * 0.085) * exp(-x * x / 3600.0 - age * 0.7) / sqrt(1.0 + r / 60.0);\n}\nreturn s;\n}`;\n\n/*\n * The floor seen through the water, lit by the light the cast pass gathered. The floor is read\n * where the ripples bend the view of it, so grout and grain wobble with the light. The sun's disc\n * softens the lines a little, and at their sharpest the red falls short of the blue by a fraction\n * of a pixel along the slope, which is all the dispersion water shows.\n */\nconst COMPOSITE = `#define SB_WAVES ${WAVES}\nuniform vec4 uWaves[SB_WAVES];\n${linkGlsl(noiseGlsl, wavesGlsl)}${SLOPE}\nuniform sampler2D uLight;\nuniform vec3 uFloor, uWater, uSun;\nuniform vec2 uSeed;\nuniform float uRatio, uDark, uIntensity, uKind;\nfloat joint(vec2 cell, float width) {\nvec2 f = abs(fract(cell) - 0.5);\nvec2 w = fwidth(cell);\nreturn max(smoothstep(0.5 - width - w.x, 0.5 - width, f.x), smoothstep(0.5 - width - w.y, 0.5 - width, f.y));\n}\nvec3 ground(vec2 p) {\nfloat mottle = sbFbm(p / 90.0, uSeed, 3);\nif (uKind < 0.5) {\nvec2 cell = p / 62.0;\nfloat tone = sbHash(ivec2(floor(cell)) + ivec2(uSeed));\nvec3 tile = uFloor * (0.95 + 0.06 * tone + 0.05 * mottle);\n// Grout reads by its darkness, so at night, when the whole floor is dim, it is cut deeper.\nreturn mix(tile, uFloor * (uDark > 0.5 ? 0.7 : 0.9), joint(cell, 0.02));\n}\nif (uKind < 1.5) {\nvec2 cell = p / vec2(236.0, 148.0);\ncell.x += 0.5 * step(1.0, mod(floor(cell.y), 2.0));\nfloat vein = sbFbm(p / 48.0 + sbHash(ivec2(floor(cell)) + ivec2(uSeed)) * 40.0, uSeed + 5.0, 4);\nvec3 stone = uFloor * vec3(1.0, 0.97, 0.92) * (0.84 + 0.26 * vein - 0.05 * step(0.94, sbNoise(p / 1.6, uSeed + 17.0)));\nreturn mix(stone, uFloor * (uDark > 0.5 ? 0.6 : 0.86), joint(cell, 0.005));\n}\nfloat ripple = sin(dot(p, vec2(0.035, 0.1)) + mottle * 9.0);\nreturn uFloor * vec3(1.0, 0.93, 0.8) * (0.86 + 0.16 * sbNoise(p / 1.3, uSeed) + 0.08 * ripple);\n}\nfloat gathered(vec2 uv, vec2 texel) {\nfloat sum = texture(uLight, uv).r * 0.4;\nsum += texture(uLight, uv + texel * vec2(1.4, 0.5)).r * 0.15;\nsum += texture(uLight, uv - texel * vec2(1.4, 0.5)).r * 0.15;\nsum += texture(uLight, uv + texel * vec2(-0.5, 1.4)).r * 0.15;\nsum += texture(uLight, uv - texel * vec2(-0.5, 1.4)).r * 0.15;\nreturn sum * 8.0;\n}\nvoid main() {\nvec2 size = uResolution / uRatio;\nvec2 p = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) / uRatio;\nvec2 slope = sbSurfaceSlope(p);\nvec2 centered = (vUv - 0.5) * size / max(size.x, size.y);\nfloat edge = smoothstep(0.2, 0.75, length(centered) * 1.3);\n// The water tints the floor, and a little more toward the edges, where the view runs deeper.\nvec3 base = ground(p + slope * 16.0) * pow(uWater, vec3(1.0 + 0.45 * edge));\nvec2 texel = 1.0 / vec2(textureSize(uLight, 0));\nfloat soft = gathered(vUv, texel);\nvec2 shift = vec2(slope.x, -slope.y) * ${DEPTH}.0 * 0.018 / size;\nfloat sharp = texture(uLight, vUv).r * 8.0;\nvec3 light = vec3(texture(uLight, vUv - shift).r * 8.0 - sharp, 0.0, texture(uLight, vUv + shift).r * 8.0 - sharp) * 0.5 + soft;\nlight = mix(vec3(1.0), light, uIntensity * 0.8 + 0.2);\nfloat fall = 1.0 - 0.15 * edge;\nfloat ambient = uDark > 0.5 ? 0.45 : 0.56;\nvec3 lit = (base * (ambient + (1.0 - ambient) * light) + uSun * max(light - 1.0, 0.0) * (uDark > 0.5 ? 0.17 : 0.06)) * fall;\nvec3 color = mix(lit, 1.0 - 0.22 * exp((0.78 - lit) / 0.22), step(0.78, lit));\noutColor = vec4(color, 1.0);\n}`;\n\nexport function mount(\n  element: HTMLElement,\n  input: OptionsInput<PoolLightOptions> = {},\n): PieceInstance<PoolLightOptions> {\n  let options = withDefaults(defaults, input);\n  const releaseRoot = claimRoot(element, 'sb-pool-light');\n  const pointer = trackPointer(element);\n  let colors: Rgba[] = readColors(element, COLORS);\n  let waves = surfaceWaves(createRandom(options.seed), WAVES, 165, 0.42);\n  let seed = noiseSeed(createRandom(options.seed));\n  // Ring buffer of drops: x, y, the animation time it fell, strength.\n  const drops = new Float32Array(DROPS * 4);\n  let nextDrop = 0;\n  let last: { x: number; y: number } | undefined;\n  let quality = 1;\n\n  // Without WebGL2 the piece keeps its CSS background, the floor and the water, as the fallback.\n  const surface = createGlSurface(element, {\n    onRestore: () => loop.invalidate(),\n    onResize: () => loop.invalidate(),\n  });\n  // The light gathers at half resolution, in half floats where the device has them.\n  const target = surface && createGlTarget(surface, { scale: 0.5, float: true });\n  const cast = surface?.program(causticFragment, causticVertex(SLOPE, WAVES));\n  const composite = surface?.program(COMPOSITE);\n\n  function reseed(): void {\n    waves = surfaceWaves(createRandom(options.seed), WAVES, 165, 0.42);\n    seed = noiseSeed(createRandom(options.seed));\n  }\n\n  function drop(x: number, y: number, time: number, strength: number): void {\n    drops.set([x, y, time, strength], nextDrop * 4);\n    nextDrop = (nextDrop + 1) % DROPS;\n  }\n\n  const loop = createLoop(element, {\n    time: options.time,\n    paused: options.paused,\n    speed: options.speed,\n    stillTime: 3.5,\n    quality: {\n      onChange: (next) => {\n        quality = next;\n        surface?.setScale(next);\n      },\n    },\n    render(frame) {\n      if (!surface || !target || !cast || !composite) return;\n      const seen = pointer.read();\n      if (!frame.still && seen.inside) {\n        // A ring falls where a finger or the pointer first lands, and then every so often along\n        // its path, stronger the faster it moves, as a hand trailed through water.\n        const moved = last ? Math.hypot(seen.x - last.x, seen.y - last.y) : Infinity;\n        if (moved > 70 || (seen.pressed && moved > 24)) {\n          const pace = Math.min(1, Math.hypot(seen.vx, seen.vy) / 1600);\n          drop(\n            seen.x,\n            seen.y,\n            frame.time,\n            (0.35 + 0.35 * pace + (seen.pressed ? 0.15 : 0)) * options.intensity,\n          );\n          last = { x: seen.x, y: seen.y };\n        }\n      } else if (!seen.inside) {\n        last = undefined;\n      }\n      const width = element.clientWidth;\n      const height = element.clientHeight;\n      if (width === 0 || height === 0) return;\n      // A grid of about two and a half light pixels per cell, kept under 90,000 cells so a large\n      // screen at a high pixel ratio does not ask a laptop for millions of triangles a frame.\n      const density = pixelRatio(2) * quality * 0.5;\n      const margin = 90;\n      const area = (width + margin * 2) * (height + margin * 2);\n      const cell = Math.max(2.5 / density, Math.sqrt(area / 90000));\n      const across = Math.ceil((width + margin * 2) / cell);\n      const down = Math.ceil((height + margin * 2) / cell);\n      const uniforms = wavesUniform(waves, frame.time);\n      const [floor = [0.9, 0.9, 0.9, 1], water = [0.4, 0.6, 0.6, 1], sun = [1, 1, 1, 1]] = colors;\n      const dark = water[0] + water[1] + water[2] < 0.9;\n      for (const program of [cast, composite]) {\n        program.set('uWaves', uniforms).set('uDrops', drops).set('uTime', frame.time);\n      }\n      cast\n        .set('uGrid', [across, down, cell, cell])\n        .set('uArea', [-margin, -margin, width, height])\n        .set('uDepth', DEPTH)\n        .set('uDensity', density);\n      surface.draw(cast, target, across * down * 6, true);\n      composite\n        .set('uRatio', pixelRatio(2) * quality)\n        .set('uFloor', floor.slice(0, 3))\n        .set('uWater', water.slice(0, 3))\n        .set('uSun', sun.slice(0, 3))\n        .set('uSeed', seed)\n        .set('uDark', dark ? 1 : 0)\n        .set('uIntensity', options.intensity)\n        .set('uKind', FLOORS.indexOf(options.floor))\n        .texture('uLight', target);\n      surface.draw(composite);\n    },\n  });\n\n  const stopTheme = onThemeChange(() => {\n    colors = readColors(element, COLORS);\n    loop.invalidate();\n  });\n\n  return {\n    update(next) {\n      const previous = options;\n      options = withDefaults(defaults, next);\n      if (options.seed !== previous.seed) reseed();\n      loop.set({ time: options.time, paused: options.paused, speed: options.speed });\n    },\n    destroy() {\n      loop.destroy();\n      stopTheme();\n      pointer.destroy();\n      surface?.destroy();\n      releaseRoot();\n    },\n  };\n}\n"
+      },
+      {
+        "path": "pool-light.component.ts",
+        "source": "pieces/backgrounds/pool-light/angular/pool-light.component.ts",
+        "sha256": "2c02f788397f21b7f60e43fe072f732812feeebc39041afe218ea6884a5be80f",
+        "content": "import {\n  afterNextRender,\n  booleanAttribute,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  DestroyRef,\n  ElementRef,\n  effect,\n  inject,\n  input,\n  ViewEncapsulation,\n} from '@angular/core';\nimport type { PieceInstance } from './runtime/options';\nimport { mount, type PoolLightFloor, type PoolLightOptions } from './core/pool-light';\n\n@Component({\n  selector: 'sb-pool-light',\n  template: '<ng-content />',\n  styleUrl: './core/pool-light.css',\n  // The stylesheet is already scoped by its sb- class prefix and cascade layer.\n  encapsulation: ViewEncapsulation.None,\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: { class: 'sb-pool-light' },\n})\nexport class PoolLightComponent {\n  readonly seed = input<number>();\n  readonly time = input<number>();\n  readonly paused = input(false, { transform: booleanAttribute });\n  readonly speed = input<number>();\n  readonly intensity = input<number>();\n  readonly floor = input<PoolLightFloor>();\n\n  private readonly options = computed(() => ({\n    seed: this.seed(),\n    time: this.time(),\n    paused: this.paused(),\n    speed: this.speed(),\n    intensity: this.intensity(),\n    floor: this.floor(),\n  }));\n\n  constructor() {\n    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;\n    let piece: PieceInstance<PoolLightOptions> | undefined;\n    // afterNextRender never runs during server rendering, so the piece only mounts in a browser.\n    afterNextRender(() => {\n      piece = mount(host, this.options());\n    });\n    effect(() => {\n      const options = this.options();\n      piece?.update(options);\n    });\n    inject(DestroyRef).onDestroy(() => {\n      piece?.destroy();\n      piece = undefined;\n    });\n  }\n}\n"
+      },
+      {
+        "path": "pool-light.element.ts",
+        "source": "pieces/backgrounds/pool-light/vanilla/pool-light.element.ts",
+        "sha256": "8381e7cd604327dcff00f60af0be7b25cd72f66354ff1daaf7950aeb25c81215",
+        "content": "import {\n  type AttributeType,\n  observedAttributes,\n  parseAttribute,\n  propName,\n} from './runtime/element';\nimport { defineElement, ElementBase } from './runtime/env';\nimport type { OptionsInput, PieceInstance } from './runtime/options';\nimport { mount, type PoolLightFloor, type PoolLightOptions } from './core/pool-light';\n\nconst types = {\n  seed: 'number',\n  time: 'number',\n  paused: 'boolean',\n  speed: 'number',\n  intensity: 'number',\n  floor: 'string',\n} satisfies Record<keyof PoolLightOptions, AttributeType>;\n\ntype Key = keyof PoolLightOptions;\n\n/** `<sb-pool-light>`: the plain HTML version. Set options as attributes or as properties. */\nexport class PoolLightElement extends ElementBase {\n  static readonly observedAttributes = observedAttributes(types);\n\n  #options: OptionsInput<PoolLightOptions> = {};\n  #piece: PieceInstance<PoolLightOptions> | undefined;\n\n  connectedCallback(): void {\n    // A property set before the element was defined hides the setter; move it through the setter.\n    for (const key of Object.keys(types) as Key[]) {\n      if (!Object.hasOwn(this, key)) continue;\n      const value = this[key];\n      Reflect.deleteProperty(this, key);\n      this.#set(key, value);\n    }\n    this.#piece ??= mount(this, this.#options);\n  }\n\n  disconnectedCallback(): void {\n    this.#piece?.destroy();\n    this.#piece = undefined;\n  }\n\n  attributeChangedCallback(name: string, _previous: string | null, value: string | null): void {\n    const key = propName(name) as Key;\n    this.#set(key, parseAttribute(types[key], value));\n  }\n\n  #set(key: Key, value: unknown): void {\n    this.#options = { ...this.#options, [key]: value };\n    this.#piece?.update(this.#options);\n  }\n\n  get seed(): number | undefined {\n    return this.#options.seed;\n  }\n  set seed(value: number | undefined) {\n    this.#set('seed', value);\n  }\n\n  get time(): number | undefined {\n    return this.#options.time;\n  }\n  set time(value: number | undefined) {\n    this.#set('time', value);\n  }\n\n  get paused(): boolean | undefined {\n    return this.#options.paused;\n  }\n  set paused(value: boolean | undefined) {\n    this.#set('paused', value);\n  }\n\n  get speed(): number | undefined {\n    return this.#options.speed;\n  }\n  set speed(value: number | undefined) {\n    this.#set('speed', value);\n  }\n\n  get intensity(): number | undefined {\n    return this.#options.intensity;\n  }\n  set intensity(value: number | undefined) {\n    this.#set('intensity', value);\n  }\n\n  get floor(): PoolLightFloor | undefined {\n    return this.#options.floor;\n  }\n  set floor(value: PoolLightFloor | undefined) {\n    this.#set('floor', value);\n  }\n}\n\ndefineElement('sb-pool-light', PoolLightElement);\n\ndeclare global {\n  interface HTMLElementTagNameMap {\n    'sb-pool-light': PoolLightElement;\n  }\n}\n"
+      },
+      {
+        "path": "PoolLight.svelte",
+        "source": "pieces/backgrounds/pool-light/svelte/PoolLight.svelte",
+        "sha256": "22484f11f3276d6a12e60a4d505a657b4d1f0664c924ec99261fc00d9c0bd1c2",
+        "content": "<script lang=\"ts\">\nimport type { HTMLAttributes } from 'svelte/elements';\nimport type { PieceInstance } from './runtime/options';\nimport { mount, type PoolLightFloor, type PoolLightOptions } from './core/pool-light';\nimport './core/pool-light.css';\n\ninterface Props extends HTMLAttributes<HTMLDivElement> {\n  seed?: number;\n  time?: number;\n  paused?: boolean;\n  speed?: number;\n  intensity?: number;\n  floor?: PoolLightFloor;\n}\n\nlet {\n  seed,\n  time,\n  paused,\n  speed,\n  intensity,\n  floor,\n  class: className,\n  children,\n  ...rest\n}: Props = $props();\n\nlet root: HTMLDivElement;\nlet piece: PieceInstance<PoolLightOptions> | undefined;\n\n$effect(() => {\n  const instance = mount(root);\n  piece = instance;\n  return () => {\n    instance.destroy();\n    piece = undefined;\n  };\n});\n\n// Declared after the mount effect, so it runs second and the first frame has these values.\n$effect(() => {\n  piece?.update({ seed, time, paused, speed, intensity, floor });\n});\n</script>\n\n<div {...rest} bind:this={root} class={['sb-pool-light', className]}>\n  {@render children?.()}\n</div>\n"
+      },
+      {
+        "path": "PoolLight.tsx",
+        "source": "pieces/backgrounds/pool-light/react/PoolLight.tsx",
+        "sha256": "a00a55c66b836c296ae429d31e5850b55d7cc03d32cf574e9839f2fb4616a481",
+        "content": "'use client';\n\nimport { type HTMLAttributes, useEffect, useRef } from 'react';\nimport type { PieceInstance } from './runtime/options';\nimport { mount, type PoolLightOptions } from './core/pool-light';\nimport './core/pool-light.css';\n\nexport interface PoolLightProps\n  extends Partial<PoolLightOptions>,\n    Omit<HTMLAttributes<HTMLDivElement>, keyof PoolLightOptions> {}\n\nexport function PoolLight({\n  seed,\n  time,\n  paused,\n  speed,\n  intensity,\n  floor,\n  className,\n  children,\n  ...rest\n}: PoolLightProps) {\n  const root = useRef<HTMLDivElement>(null);\n  const piece = useRef<PieceInstance<PoolLightOptions> | null>(null);\n\n  useEffect(() => {\n    if (!root.current) return;\n    const instance = mount(root.current);\n    piece.current = instance;\n    return () => {\n      instance.destroy();\n      piece.current = null;\n    };\n  }, []);\n\n  // Runs after the mount effect in the same commit, so the first frame already has these values.\n  useEffect(() => {\n    piece.current?.update({ seed, time, paused, speed, intensity, floor });\n  }, [seed, time, paused, speed, intensity, floor]);\n\n  return (\n    <div\n      {...rest}\n      ref={root}\n      className={className ? `sb-pool-light ${className}` : 'sb-pool-light'}\n    >\n      {children}\n    </div>\n  );\n}\n"
+      },
+      {
+        "path": "PoolLight.vue",
+        "source": "pieces/backgrounds/pool-light/vue/PoolLight.vue",
+        "sha256": "b80afb8a64510bd80a8d58e4ef7075a307e423a4bbaec6c3ca58a151a79e43b3",
+        "content": "<script setup lang=\"ts\">\nimport { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';\nimport type { PieceInstance } from './runtime/options';\nimport { mount, type PoolLightFloor, type PoolLightOptions } from './core/pool-light';\nimport './core/pool-light.css';\n\nconst props = defineProps<{\n  seed?: number;\n  time?: number;\n  paused?: boolean;\n  speed?: number;\n  intensity?: number;\n  floor?: PoolLightFloor;\n}>();\n\nconst root = useTemplateRef<HTMLDivElement>('root');\nlet piece: PieceInstance<PoolLightOptions> | undefined;\n\nonMounted(() => {\n  if (root.value) piece = mount(root.value, { ...props });\n});\n\nwatch(\n  () => ({ ...props }),\n  (options) => piece?.update(options),\n);\n\nonBeforeUnmount(() => {\n  piece?.destroy();\n  piece = undefined;\n});\n</script>\n\n<template>\n  <div ref=\"root\" class=\"sb-pool-light\"><slot /></div>\n</template>\n"
+      },
+      {
+        "path": "usage.html",
+        "source": "pieces/backgrounds/pool-light/vanilla/usage.html",
+        "sha256": "8ef87755518cbff2e9325b25c7bd98ce3f6aa3451cbbcbb123a638bcd899a6a8",
+        "content": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>Pool light</title>\n    <link rel=\"stylesheet\" href=\"./core/pool-light.css\" />\n    <script type=\"module\" src=\"./pool-light.element.js\"></script>\n    <style>\n      html {\n        color-scheme: light dark;\n      }\n      body {\n        margin: 0;\n      }\n      sb-pool-light {\n        display: block;\n        height: 100vh;\n      }\n    </style>\n  </head>\n  <body>\n    <sb-pool-light seed=\"1\"></sb-pool-light>\n  </body>\n</html>\n"
+      }
+    ],
+    "js": [
+      {
+        "path": "core/pool-light.css",
+        "source": "pieces/backgrounds/pool-light/core/pool-light.css",
+        "sha256": "82619f6a4a401364b8fabae69429154a5ec9b0d7baf4e1290370f10db8d158ca",
+        "content": "@layer swatchbook {\n  /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */\n  :root {\n    --sb-pool-light-floor: light-dark(#f3f4ef, #a3a69c);\n    --sb-pool-light-water: light-dark(#a8d3d9, #263f45);\n    --sb-pool-light-sun: light-dark(#fff6e0, #f0d39c);\n  }\n\n  .sb-pool-light {\n    position: relative;\n    display: block;\n    inline-size: 100%;\n    block-size: 100%;\n    overflow: hidden;\n    isolation: isolate;\n    /* Shown before the first frame and wherever WebGL2 is not available: the floor under water. */\n    background: var(--sb-pool-light-water);\n  }\n\n  .sb-pool-light > canvas {\n    z-index: -1;\n  }\n}\n"
+      },
+      {
+        "path": "core/pool-light.js",
+        "source": "pieces/backgrounds/pool-light/core/pool-light.js",
+        "sha256": "95b82da2c07b2a19f06be16ac49a82336898a7f877a2ca3648864cdac9c68da1",
+        "content": "import { createGlSurface } from '../gl/surface.js';\nimport { createGlTarget } from '../gl/target.js';\nimport { surfaceWaves, wavesUniform } from '../materials/glass.js';\nimport {\n  causticFragment,\n  causticVertex,\n  wavesGlsl,\n} from '../materials/glass-glsl.js';\nimport { linkGlsl, noiseGlsl } from '../materials/glsl.js';\nimport { noiseSeed } from '../materials/noise.js';\nimport { readColors } from '../runtime/color.js';\nimport { createLoop } from '../runtime/loop.js';\nimport { claimRoot, withDefaults } from '../runtime/options.js';\nimport { trackPointer } from '../runtime/pointer.js';\nimport { createRandom } from '../runtime/random.js';\nimport { pixelRatio } from '../runtime/resize.js';\nimport { onThemeChange } from '../runtime/theme.js';\n\nexport const defaults = {\n  seed: 1,\n  time: undefined,\n  paused: false,\n  speed: 1,\n  intensity: 0.6,\n  floor: 'tile',\n};\n\nconst COLORS = [\n  'var(--sb-pool-light-floor)',\n  'var(--sb-pool-light-water)',\n  'var(--sb-pool-light-sun)',\n];\nconst FLOORS = ['tile', 'stone', 'sand'];\nconst WAVES = 12;\nconst DROPS = 8;\n// How far, in CSS pixels, the light travels from the surface to the floor per unit of slope.\nconst DEPTH = 134;\n\n/*\n * The surface: the seeded waves plus the rings the pointer drops, which travel outward as a\n * short train of waves, spread and fade. uDrops holds x, y, the time a drop fell and its strength.\n */\nconst SLOPE = `uniform vec4 uDrops[${DROPS}];\nuniform float uTime;\nvec2 sbSurfaceSlope(vec2 p) {\nvec2 s = sbWaveSlope(p);\nfor (int i = 0; i < ${DROPS}; i++) {\nvec4 d = uDrops[i];\nfloat age = uTime - d.z;\nif (d.w <= 0.0 || age < 0.0 || age > 4.0) continue;\nvec2 to = p - d.xy;\nfloat r = length(to) + 1e-3;\nfloat x = r - 150.0 * age;\ns += to / (r + 24.0) * d.w * cos(x * 0.085) * exp(-x * x / 3600.0 - age * 0.7) / sqrt(1.0 + r / 60.0);\n}\nreturn s;\n}`;\n\n/*\n * The floor seen through the water, lit by the light the cast pass gathered. The floor is read\n * where the ripples bend the view of it, so grout and grain wobble with the light. The sun's disc\n * softens the lines a little, and at their sharpest the red falls short of the blue by a fraction\n * of a pixel along the slope, which is all the dispersion water shows.\n */\nconst COMPOSITE = `#define SB_WAVES ${WAVES}\nuniform vec4 uWaves[SB_WAVES];\n${linkGlsl(noiseGlsl, wavesGlsl)}${SLOPE}\nuniform sampler2D uLight;\nuniform vec3 uFloor, uWater, uSun;\nuniform vec2 uSeed;\nuniform float uRatio, uDark, uIntensity, uKind;\nfloat joint(vec2 cell, float width) {\nvec2 f = abs(fract(cell) - 0.5);\nvec2 w = fwidth(cell);\nreturn max(smoothstep(0.5 - width - w.x, 0.5 - width, f.x), smoothstep(0.5 - width - w.y, 0.5 - width, f.y));\n}\nvec3 ground(vec2 p) {\nfloat mottle = sbFbm(p / 90.0, uSeed, 3);\nif (uKind < 0.5) {\nvec2 cell = p / 62.0;\nfloat tone = sbHash(ivec2(floor(cell)) + ivec2(uSeed));\nvec3 tile = uFloor * (0.95 + 0.06 * tone + 0.05 * mottle);\n// Grout reads by its darkness, so at night, when the whole floor is dim, it is cut deeper.\nreturn mix(tile, uFloor * (uDark > 0.5 ? 0.7 : 0.9), joint(cell, 0.02));\n}\nif (uKind < 1.5) {\nvec2 cell = p / vec2(236.0, 148.0);\ncell.x += 0.5 * step(1.0, mod(floor(cell.y), 2.0));\nfloat vein = sbFbm(p / 48.0 + sbHash(ivec2(floor(cell)) + ivec2(uSeed)) * 40.0, uSeed + 5.0, 4);\nvec3 stone = uFloor * vec3(1.0, 0.97, 0.92) * (0.84 + 0.26 * vein - 0.05 * step(0.94, sbNoise(p / 1.6, uSeed + 17.0)));\nreturn mix(stone, uFloor * (uDark > 0.5 ? 0.6 : 0.86), joint(cell, 0.005));\n}\nfloat ripple = sin(dot(p, vec2(0.035, 0.1)) + mottle * 9.0);\nreturn uFloor * vec3(1.0, 0.93, 0.8) * (0.86 + 0.16 * sbNoise(p / 1.3, uSeed) + 0.08 * ripple);\n}\nfloat gathered(vec2 uv, vec2 texel) {\nfloat sum = texture(uLight, uv).r * 0.4;\nsum += texture(uLight, uv + texel * vec2(1.4, 0.5)).r * 0.15;\nsum += texture(uLight, uv - texel * vec2(1.4, 0.5)).r * 0.15;\nsum += texture(uLight, uv + texel * vec2(-0.5, 1.4)).r * 0.15;\nsum += texture(uLight, uv - texel * vec2(-0.5, 1.4)).r * 0.15;\nreturn sum * 8.0;\n}\nvoid main() {\nvec2 size = uResolution / uRatio;\nvec2 p = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) / uRatio;\nvec2 slope = sbSurfaceSlope(p);\nvec2 centered = (vUv - 0.5) * size / max(size.x, size.y);\nfloat edge = smoothstep(0.2, 0.75, length(centered) * 1.3);\n// The water tints the floor, and a little more toward the edges, where the view runs deeper.\nvec3 base = ground(p + slope * 16.0) * pow(uWater, vec3(1.0 + 0.45 * edge));\nvec2 texel = 1.0 / vec2(textureSize(uLight, 0));\nfloat soft = gathered(vUv, texel);\nvec2 shift = vec2(slope.x, -slope.y) * ${DEPTH}.0 * 0.018 / size;\nfloat sharp = texture(uLight, vUv).r * 8.0;\nvec3 light = vec3(texture(uLight, vUv - shift).r * 8.0 - sharp, 0.0, texture(uLight, vUv + shift).r * 8.0 - sharp) * 0.5 + soft;\nlight = mix(vec3(1.0), light, uIntensity * 0.8 + 0.2);\nfloat fall = 1.0 - 0.15 * edge;\nfloat ambient = uDark > 0.5 ? 0.45 : 0.56;\nvec3 lit = (base * (ambient + (1.0 - ambient) * light) + uSun * max(light - 1.0, 0.0) * (uDark > 0.5 ? 0.17 : 0.06)) * fall;\nvec3 color = mix(lit, 1.0 - 0.22 * exp((0.78 - lit) / 0.22), step(0.78, lit));\noutColor = vec4(color, 1.0);\n}`;\n\nexport function mount(element, input = {}) {\n  let options = withDefaults(defaults, input);\n  const releaseRoot = claimRoot(element, 'sb-pool-light');\n  const pointer = trackPointer(element);\n  let colors = readColors(element, COLORS);\n  let waves = surfaceWaves(createRandom(options.seed), WAVES, 165, 0.42);\n  let seed = noiseSeed(createRandom(options.seed));\n  // Ring buffer of drops: x, y, the animation time it fell, strength.\n  const drops = new Float32Array(DROPS * 4);\n  let nextDrop = 0;\n  let last;\n  let quality = 1;\n\n  // Without WebGL2 the piece keeps its CSS background, the floor and the water, as the fallback.\n  const surface = createGlSurface(element, {\n    onRestore: () => loop.invalidate(),\n    onResize: () => loop.invalidate(),\n  });\n  // The light gathers at half resolution, in half floats where the device has them.\n  const target = surface && createGlTarget(surface, { scale: 0.5, float: true });\n  const cast = surface?.program(causticFragment, causticVertex(SLOPE, WAVES));\n  const composite = surface?.program(COMPOSITE);\n\n  function reseed() {\n    waves = surfaceWaves(createRandom(options.seed), WAVES, 165, 0.42);\n    seed = noiseSeed(createRandom(options.seed));\n  }\n\n  function drop(x, y, time, strength) {\n    drops.set([x, y, time, strength], nextDrop * 4);\n    nextDrop = (nextDrop + 1) % DROPS;\n  }\n\n  const loop = createLoop(element, {\n    time: options.time,\n    paused: options.paused,\n    speed: options.speed,\n    stillTime: 3.5,\n    quality: {\n      onChange: (next) => {\n        quality = next;\n        surface?.setScale(next);\n      },\n    },\n    render(frame) {\n      if (!surface || !target || !cast || !composite) return;\n      const seen = pointer.read();\n      if (!frame.still && seen.inside) {\n        // A ring falls where a finger or the pointer first lands, and then every so often along\n        // its path, stronger the faster it moves, as a hand trailed through water.\n        const moved = last ? Math.hypot(seen.x - last.x, seen.y - last.y) : Infinity;\n        if (moved > 70 || (seen.pressed && moved > 24)) {\n          const pace = Math.min(1, Math.hypot(seen.vx, seen.vy) / 1600);\n          drop(\n            seen.x,\n            seen.y,\n            frame.time,\n            (0.35 + 0.35 * pace + (seen.pressed ? 0.15 : 0)) * options.intensity,\n          );\n          last = { x: seen.x, y: seen.y };\n        }\n      } else if (!seen.inside) {\n        last = undefined;\n      }\n      const width = element.clientWidth;\n      const height = element.clientHeight;\n      if (width === 0 || height === 0) return;\n      // A grid of about two and a half light pixels per cell, kept under 90,000 cells so a large\n      // screen at a high pixel ratio does not ask a laptop for millions of triangles a frame.\n      const density = pixelRatio(2) * quality * 0.5;\n      const margin = 90;\n      const area = (width + margin * 2) * (height + margin * 2);\n      const cell = Math.max(2.5 / density, Math.sqrt(area / 90000));\n      const across = Math.ceil((width + margin * 2) / cell);\n      const down = Math.ceil((height + margin * 2) / cell);\n      const uniforms = wavesUniform(waves, frame.time);\n      const [floor = [0.9, 0.9, 0.9, 1], water = [0.4, 0.6, 0.6, 1], sun = [1, 1, 1, 1]] = colors;\n      const dark = water[0] + water[1] + water[2] < 0.9;\n      for (const program of [cast, composite]) {\n        program.set('uWaves', uniforms).set('uDrops', drops).set('uTime', frame.time);\n      }\n      cast\n        .set('uGrid', [across, down, cell, cell])\n        .set('uArea', [-margin, -margin, width, height])\n        .set('uDepth', DEPTH)\n        .set('uDensity', density);\n      surface.draw(cast, target, across * down * 6, true);\n      composite\n        .set('uRatio', pixelRatio(2) * quality)\n        .set('uFloor', floor.slice(0, 3))\n        .set('uWater', water.slice(0, 3))\n        .set('uSun', sun.slice(0, 3))\n        .set('uSeed', seed)\n        .set('uDark', dark ? 1 : 0)\n        .set('uIntensity', options.intensity)\n        .set('uKind', FLOORS.indexOf(options.floor))\n        .texture('uLight', target);\n      surface.draw(composite);\n    },\n  });\n\n  const stopTheme = onThemeChange(() => {\n    colors = readColors(element, COLORS);\n    loop.invalidate();\n  });\n\n  return {\n    update(next) {\n      const previous = options;\n      options = withDefaults(defaults, next);\n      if (options.seed !== previous.seed) reseed();\n      loop.set({ time: options.time, paused: options.paused, speed: options.speed });\n    },\n    destroy() {\n      loop.destroy();\n      stopTheme();\n      pointer.destroy();\n      surface?.destroy();\n      releaseRoot();\n    },\n  };\n}\n"
+      },
+      {
+        "path": "pool-light.element.js",
+        "source": "pieces/backgrounds/pool-light/vanilla/pool-light.element.js",
+        "sha256": "5451b929b3884c3aed79bd89119345c8285ca9ecc6343390f25549db83332aa7",
+        "content": "import {\n  observedAttributes,\n  parseAttribute,\n  propName,\n} from './runtime/element.js';\nimport { defineElement, ElementBase } from './runtime/env.js';\nimport { mount } from './core/pool-light.js';\n\nconst types = {\n  seed: 'number',\n  time: 'number',\n  paused: 'boolean',\n  speed: 'number',\n  intensity: 'number',\n  floor: 'string',\n};\n\n/** `<sb-pool-light>`: the plain HTML version. Set options as attributes or as properties. */\nexport class PoolLightElement extends ElementBase {\n  static observedAttributes = observedAttributes(types);\n\n  #options = {};\n  #piece;\n\n  connectedCallback() {\n    // A property set before the element was defined hides the setter; move it through the setter.\n    for (const key of Object.keys(types)) {\n      if (!Object.hasOwn(this, key)) continue;\n      const value = this[key];\n      Reflect.deleteProperty(this, key);\n      this.#set(key, value);\n    }\n    this.#piece ??= mount(this, this.#options);\n  }\n\n  disconnectedCallback() {\n    this.#piece?.destroy();\n    this.#piece = undefined;\n  }\n\n  attributeChangedCallback(name, _previous, value) {\n    const key = propName(name);\n    this.#set(key, parseAttribute(types[key], value));\n  }\n\n  #set(key, value) {\n    this.#options = { ...this.#options, [key]: value };\n    this.#piece?.update(this.#options);\n  }\n\n  get seed() {\n    return this.#options.seed;\n  }\n  set seed(value) {\n    this.#set('seed', value);\n  }\n\n  get time() {\n    return this.#options.time;\n  }\n  set time(value) {\n    this.#set('time', value);\n  }\n\n  get paused() {\n    return this.#options.paused;\n  }\n  set paused(value) {\n    this.#set('paused', value);\n  }\n\n  get speed() {\n    return this.#options.speed;\n  }\n  set speed(value) {\n    this.#set('speed', value);\n  }\n\n  get intensity() {\n    return this.#options.intensity;\n  }\n  set intensity(value) {\n    this.#set('intensity', value);\n  }\n\n  get floor() {\n    return this.#options.floor;\n  }\n  set floor(value) {\n    this.#set('floor', value);\n  }\n}\n\ndefineElement('sb-pool-light', PoolLightElement);\n"
+      },
+      {
+        "path": "PoolLight.jsx",
+        "source": "pieces/backgrounds/pool-light/react/PoolLight.jsx",
+        "sha256": "34f5cb0cfd0b314cbaa61297c484538fb1107b23b684a2e7c5ffd0ca9e1aa06b",
+        "content": "'use client';\n\nimport { useEffect, useRef } from 'react';\nimport { mount } from './core/pool-light.js';\nimport './core/pool-light.css';\n\nexport function PoolLight({\n  seed,\n  time,\n  paused,\n  speed,\n  intensity,\n  floor,\n  className,\n  children,\n  ...rest\n}) {\n  const root = useRef(null);\n  const piece = useRef(null);\n\n  useEffect(() => {\n    if (!root.current) return;\n    const instance = mount(root.current);\n    piece.current = instance;\n    return () => {\n      instance.destroy();\n      piece.current = null;\n    };\n  }, []);\n\n  // Runs after the mount effect in the same commit, so the first frame already has these values.\n  useEffect(() => {\n    piece.current?.update({ seed, time, paused, speed, intensity, floor });\n  }, [seed, time, paused, speed, intensity, floor]);\n\n  return (\n    <div\n      {...rest}\n      ref={root}\n      className={className ? `sb-pool-light ${className}` : 'sb-pool-light'}\n    >\n      {children}\n    </div>\n  );\n}\n"
+      },
+      {
+        "path": "PoolLight.svelte",
+        "source": "pieces/backgrounds/pool-light/svelte/PoolLight.svelte",
+        "sha256": "8ac334cb50cae8ad76c485f64fa8f2a53597ffab6fdbea83f00ef4cf869bc452",
+        "content": "<script>\nimport { mount } from './core/pool-light.js';\nimport './core/pool-light.css';\n\nlet { seed, time, paused, speed, intensity, floor, class: className, children, ...rest } = $props();\n\nlet root;\nlet piece;\n\n$effect(() => {\n  const instance = mount(root);\n  piece = instance;\n  return () => {\n    instance.destroy();\n    piece = undefined;\n  };\n});\n\n// Declared after the mount effect, so it runs second and the first frame has these values.\n$effect(() => {\n  piece?.update({ seed, time, paused, speed, intensity, floor });\n});\n</script>\n\n<div {...rest} bind:this={root} class={['sb-pool-light', className]}>\n  {@render children?.()}\n</div>\n"
+      },
+      {
+        "path": "PoolLight.vue",
+        "source": "pieces/backgrounds/pool-light/vue/PoolLight.vue",
+        "sha256": "04dac54c2a32f85643d75a5e9dee08ca7dd50f1c24fecd248d9bbac74735465e",
+        "content": "<script setup>\nimport { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';\nimport { mount } from './core/pool-light.js';\nimport './core/pool-light.css';\n\nconst props = defineProps({\n  seed: Number,\n  time: Number,\n  paused: Boolean,\n  speed: Number,\n  intensity: Number,\n  floor: String,\n});\n\nconst root = useTemplateRef('root');\nlet piece;\n\nonMounted(() => {\n  if (root.value) piece = mount(root.value, { ...props });\n});\n\nwatch(\n  () => ({ ...props }),\n  (options) => piece?.update(options),\n);\n\nonBeforeUnmount(() => {\n  piece?.destroy();\n  piece = undefined;\n});\n</script>\n\n<template>\n  <div ref=\"root\" class=\"sb-pool-light\"><slot /></div>\n</template>\n"
+      },
+      {
+        "path": "usage.html",
+        "source": "pieces/backgrounds/pool-light/vanilla/usage.html",
+        "sha256": "8ef87755518cbff2e9325b25c7bd98ce3f6aa3451cbbcbb123a638bcd899a6a8",
+        "content": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>Pool light</title>\n    <link rel=\"stylesheet\" href=\"./core/pool-light.css\" />\n    <script type=\"module\" src=\"./pool-light.element.js\"></script>\n    <style>\n      html {\n        color-scheme: light dark;\n      }\n      body {\n        margin: 0;\n      }\n      sb-pool-light {\n        display: block;\n        height: 100vh;\n      }\n    </style>\n  </head>\n  <body>\n    <sb-pool-light seed=\"1\"></sb-pool-light>\n  </body>\n</html>\n"
+      }
+    ]
+  }
+}

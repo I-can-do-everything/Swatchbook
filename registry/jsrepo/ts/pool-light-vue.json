@@ -1,0 +1,64 @@
+{
+	"name": "pool-light-vue",
+	"title": "Pool light (vue)",
+	"description": "Sunlight through rippled water draws a drifting net of light on a pool floor, and the pointer drops ripples that bend it.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "<script setup lang=\"ts\">\nimport { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';\nimport type { PieceInstance } from '../../../../shared/runtime/options';\nimport { mount, type PoolLightFloor, type PoolLightOptions } from '../core/pool-light';\nimport '../core/pool-light.css';\n\nconst props = defineProps<{\n  seed?: number;\n  time?: number;\n  paused?: boolean;\n  speed?: number;\n  intensity?: number;\n  floor?: PoolLightFloor;\n}>();\n\nconst root = useTemplateRef<HTMLDivElement>('root');\nlet piece: PieceInstance<PoolLightOptions> | undefined;\n\nonMounted(() => {\n  if (root.value) piece = mount(root.value, { ...props });\n});\n\nwatch(\n  () => ({ ...props }),\n  (options) => piece?.update(options),\n);\n\nonBeforeUnmount(() => {\n  piece?.destroy();\n  piece = undefined;\n});\n</script>\n\n<template>\n  <div ref=\"root\" class=\"sb-pool-light\"><slot /></div>\n</template>\n",
+			"path": "PoolLight.vue",
+			"_imports_": [
+				{
+					"import": "../../../../shared/runtime/options",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/options.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/pool-light",
+					"item": "pool-light-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/pool-light.css"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/pool-light.css",
+					"item": "pool-light-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/pool-light.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"runtime",
+		"pool-light-core"
+	],
+	"dependencies": [
+		{
+			"ecosystem": "js",
+			"name": "vue",
+			"version": "^3.5.0"
+		}
+	],
+	"devDependencies": [],
+	"categories": [
+		"backgrounds",
+		"glass-and-light",
+		"vue"
+	]
+}

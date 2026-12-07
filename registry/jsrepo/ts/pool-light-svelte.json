@@ -1,0 +1,64 @@
+{
+	"name": "pool-light-svelte",
+	"title": "Pool light (svelte)",
+	"description": "Sunlight through rippled water draws a drifting net of light on a pool floor, and the pointer drops ripples that bend it.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "<script lang=\"ts\">\nimport type { HTMLAttributes } from 'svelte/elements';\nimport type { PieceInstance } from '../../../../shared/runtime/options';\nimport { mount, type PoolLightFloor, type PoolLightOptions } from '../core/pool-light';\nimport '../core/pool-light.css';\n\ninterface Props extends HTMLAttributes<HTMLDivElement> {\n  seed?: number;\n  time?: number;\n  paused?: boolean;\n  speed?: number;\n  intensity?: number;\n  floor?: PoolLightFloor;\n}\n\nlet {\n  seed,\n  time,\n  paused,\n  speed,\n  intensity,\n  floor,\n  class: className,\n  children,\n  ...rest\n}: Props = $props();\n\nlet root: HTMLDivElement;\nlet piece: PieceInstance<PoolLightOptions> | undefined;\n\n$effect(() => {\n  const instance = mount(root);\n  piece = instance;\n  return () => {\n    instance.destroy();\n    piece = undefined;\n  };\n});\n\n// Declared after the mount effect, so it runs second and the first frame has these values.\n$effect(() => {\n  piece?.update({ seed, time, paused, speed, intensity, floor });\n});\n</script>\n\n<div {...rest} bind:this={root} class={['sb-pool-light', className]}>\n  {@render children?.()}\n</div>\n",
+			"path": "PoolLight.svelte",
+			"_imports_": [
+				{
+					"import": "../../../../shared/runtime/options",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/options.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/pool-light",
+					"item": "pool-light-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/pool-light.css"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/pool-light.css",
+					"item": "pool-light-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/pool-light.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"runtime",
+		"pool-light-core"
+	],
+	"dependencies": [
+		{
+			"ecosystem": "js",
+			"name": "svelte",
+			"version": "^5.0.0"
+		}
+	],
+	"devDependencies": [],
+	"categories": [
+		"backgrounds",
+		"glass-and-light",
+		"svelte"
+	]
+}

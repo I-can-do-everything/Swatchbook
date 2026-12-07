@@ -73,6 +73,46 @@
       "file": "pieces/clay-field.json"
     },
     {
+      "id": "backgrounds/pool-light",
+      "slug": "pool-light",
+      "name": "Pool light",
+      "category": "backgrounds",
+      "material": "glass-and-light",
+      "description": "Sunlight through rippled water draws a drifting net of light on a pool floor, and the pointer drops ripples that bend it.",
+      "added": "1.0.0",
+      "animated": true,
+      "template": "shader",
+      "role": "decorative",
+      "peerDependencies": {},
+      "screenshots": {
+        "light": "pieces/backgrounds/pool-light/screenshot-light.webp",
+        "dark": "pieces/backgrounds/pool-light/screenshot-dark.webp"
+      },
+      "frameworks": {
+        "react": [
+          "ts",
+          "js"
+        ],
+        "vue": [
+          "ts",
+          "js"
+        ],
+        "svelte": [
+          "ts",
+          "js"
+        ],
+        "angular": [
+          "ts"
+        ],
+        "vanilla": [
+          "ts",
+          "js"
+        ]
+      },
+      "coreBytes": 8878,
+      "file": "pieces/pool-light.json"
+    },
+    {
       "id": "components/stamp",
       "slug": "stamp",
       "name": "Stamp",

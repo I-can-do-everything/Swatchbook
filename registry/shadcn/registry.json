@@ -131,6 +131,133 @@
       ]
     },
     {
+      "name": "pool-light",
+      "type": "registry:component",
+      "title": "Pool light",
+      "description": "Sunlight through rippled water draws a drifting net of light on a pool floor, and the pointer drops ripples that bend it.",
+      "dependencies": [],
+      "categories": [
+        "backgrounds",
+        "glass-and-light"
+      ],
+      "meta": {
+        "swatchbook": "backgrounds/pool-light",
+        "version": "0.0.0"
+      },
+      "files": [
+        {
+          "path": "swatchbook/PoolLight.tsx",
+          "type": "registry:component",
+          "target": "components/swatchbook/PoolLight.tsx"
+        },
+        {
+          "path": "swatchbook/core/pool-light.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/core/pool-light.ts"
+        },
+        {
+          "path": "swatchbook/core/pool-light.css",
+          "type": "registry:lib",
+          "target": "components/swatchbook/core/pool-light.css"
+        },
+        {
+          "path": "swatchbook/runtime/options.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/options.ts"
+        },
+        {
+          "path": "swatchbook/gl/surface.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/gl/surface.ts"
+        },
+        {
+          "path": "swatchbook/runtime/resize.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/resize.ts"
+        },
+        {
+          "path": "swatchbook/runtime/media.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/media.ts"
+        },
+        {
+          "path": "swatchbook/runtime/visibility.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/visibility.ts"
+        },
+        {
+          "path": "swatchbook/gl/target.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/gl/target.ts"
+        },
+        {
+          "path": "swatchbook/materials/glass.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/materials/glass.ts"
+        },
+        {
+          "path": "swatchbook/runtime/color.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/color.ts"
+        },
+        {
+          "path": "swatchbook/runtime/random.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/random.ts"
+        },
+        {
+          "path": "swatchbook/materials/field.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/materials/field.ts"
+        },
+        {
+          "path": "swatchbook/materials/glass-glsl.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/materials/glass-glsl.ts"
+        },
+        {
+          "path": "swatchbook/materials/glsl.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/materials/glsl.ts"
+        },
+        {
+          "path": "swatchbook/materials/noise.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/materials/noise.ts"
+        },
+        {
+          "path": "swatchbook/runtime/loop.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/loop.ts"
+        },
+        {
+          "path": "swatchbook/runtime/quality.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/quality.ts"
+        },
+        {
+          "path": "swatchbook/runtime/ticker.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/ticker.ts"
+        },
+        {
+          "path": "swatchbook/runtime/env.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/env.ts"
+        },
+        {
+          "path": "swatchbook/runtime/pointer.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/pointer.ts"
+        },
+        {
+          "path": "swatchbook/runtime/theme.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/runtime/theme.ts"
+        }
+      ]
+    },
+    {
       "name": "stamp",
       "type": "registry:component",
       "title": "Stamp",

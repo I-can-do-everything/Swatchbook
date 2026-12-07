@@ -537,6 +537,175 @@
 			]
 		},
 		{
+			"name": "pool-light-core",
+			"title": "Pool light core",
+			"description": "The framework-free core of Pool light, used by every framework version.",
+			"type": "swatchbook",
+			"add": "when-needed",
+			"registryDependencies": [
+				"gl",
+				"materials",
+				"runtime"
+			],
+			"dependencies": [],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "core/pool-light.css",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "core/pool-light.js",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			]
+		},
+		{
+			"name": "pool-light-react",
+			"title": "Pool light (react)",
+			"description": "Sunlight through rippled water draws a drifting net of light on a pool floor, and the pointer drops ripples that bend it.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"pool-light-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "react",
+					"version": "^19.0.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "PoolLight.jsx",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"backgrounds",
+				"glass-and-light",
+				"react"
+			]
+		},
+		{
+			"name": "pool-light-vue",
+			"title": "Pool light (vue)",
+			"description": "Sunlight through rippled water draws a drifting net of light on a pool floor, and the pointer drops ripples that bend it.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"pool-light-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "vue",
+					"version": "^3.5.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "PoolLight.vue",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"backgrounds",
+				"glass-and-light",
+				"vue"
+			]
+		},
+		{
+			"name": "pool-light-svelte",
+			"title": "Pool light (svelte)",
+			"description": "Sunlight through rippled water draws a drifting net of light on a pool floor, and the pointer drops ripples that bend it.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"pool-light-core"
+			],
+			"dependencies": [
+				{
+					"ecosystem": "js",
+					"name": "svelte",
+					"version": "^5.0.0"
+				}
+			],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "PoolLight.svelte",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"backgrounds",
+				"glass-and-light",
+				"svelte"
+			]
+		},
+		{
+			"name": "pool-light-vanilla",
+			"title": "Pool light (vanilla)",
+			"description": "Sunlight through rippled water draws a drifting net of light on a pool floor, and the pointer drops ripples that bend it.",
+			"type": "swatchbook",
+			"add": "when-added",
+			"registryDependencies": [
+				"runtime",
+				"pool-light-core"
+			],
+			"dependencies": [],
+			"devDependencies": [],
+			"files": [
+				{
+					"type": "swatchbook",
+					"role": "file",
+					"path": "pool-light.element.js",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "example",
+					"path": "usage.html",
+					"registryDependencies": [
+						"pool-light-core"
+					],
+					"dependencies": [],
+					"devDependencies": []
+				}
+			],
+			"categories": [
+				"backgrounds",
+				"glass-and-light",
+				"vanilla"
+			]
+		},
+		{
 			"name": "stamp-core",
 			"title": "Stamp core",
 			"description": "The framework-free core of Stamp, used by every framework version.",

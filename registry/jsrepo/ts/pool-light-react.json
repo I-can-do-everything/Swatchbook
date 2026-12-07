@@ -1,0 +1,64 @@
+{
+	"name": "pool-light-react",
+	"title": "Pool light (react)",
+	"description": "Sunlight through rippled water draws a drifting net of light on a pool floor, and the pointer drops ripples that bend it.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "'use client';\n\nimport { type HTMLAttributes, useEffect, useRef } from 'react';\nimport type { PieceInstance } from '../../../../shared/runtime/options';\nimport { mount, type PoolLightOptions } from '../core/pool-light';\nimport '../core/pool-light.css';\n\nexport interface PoolLightProps\n  extends Partial<PoolLightOptions>,\n    Omit<HTMLAttributes<HTMLDivElement>, keyof PoolLightOptions> {}\n\nexport function PoolLight({\n  seed,\n  time,\n  paused,\n  speed,\n  intensity,\n  floor,\n  className,\n  children,\n  ...rest\n}: PoolLightProps) {\n  const root = useRef<HTMLDivElement>(null);\n  const piece = useRef<PieceInstance<PoolLightOptions> | null>(null);\n\n  useEffect(() => {\n    if (!root.current) return;\n    const instance = mount(root.current);\n    piece.current = instance;\n    return () => {\n      instance.destroy();\n      piece.current = null;\n    };\n  }, []);\n\n  // Runs after the mount effect in the same commit, so the first frame already has these values.\n  useEffect(() => {\n    piece.current?.update({ seed, time, paused, speed, intensity, floor });\n  }, [seed, time, paused, speed, intensity, floor]);\n\n  return (\n    <div\n      {...rest}\n      ref={root}\n      className={className ? `sb-pool-light ${className}` : 'sb-pool-light'}\n    >\n      {children}\n    </div>\n  );\n}\n",
+			"path": "PoolLight.tsx",
+			"_imports_": [
+				{
+					"import": "../../../../shared/runtime/options",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/options.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/pool-light",
+					"item": "pool-light-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/pool-light.css"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/pool-light.css",
+					"item": "pool-light-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/pool-light.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"runtime",
+		"pool-light-core"
+	],
+	"dependencies": [
+		{
+			"ecosystem": "js",
+			"name": "react",
+			"version": "^19.0.0"
+		}
+	],
+	"devDependencies": [],
+	"categories": [
+		"backgrounds",
+		"glass-and-light",
+		"react"
+	]
+}

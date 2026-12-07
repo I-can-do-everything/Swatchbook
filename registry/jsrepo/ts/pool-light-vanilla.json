@@ -1,0 +1,89 @@
+{
+	"name": "pool-light-vanilla",
+	"title": "Pool light (vanilla)",
+	"description": "Sunlight through rippled water draws a drifting net of light on a pool floor, and the pointer drops ripples that bend it.",
+	"type": "swatchbook",
+	"add": "when-added",
+	"files": [
+		{
+			"type": "swatchbook",
+			"role": "file",
+			"content": "import {\n  type AttributeType,\n  observedAttributes,\n  parseAttribute,\n  propName,\n} from '../../../../shared/runtime/element';\nimport { defineElement, ElementBase } from '../../../../shared/runtime/env';\nimport type { OptionsInput, PieceInstance } from '../../../../shared/runtime/options';\nimport { mount, type PoolLightFloor, type PoolLightOptions } from '../core/pool-light';\n\nconst types = {\n  seed: 'number',\n  time: 'number',\n  paused: 'boolean',\n  speed: 'number',\n  intensity: 'number',\n  floor: 'string',\n} satisfies Record<keyof PoolLightOptions, AttributeType>;\n\ntype Key = keyof PoolLightOptions;\n\n/** `<sb-pool-light>`: the plain HTML version. Set options as attributes or as properties. */\nexport class PoolLightElement extends ElementBase {\n  static readonly observedAttributes = observedAttributes(types);\n\n  #options: OptionsInput<PoolLightOptions> = {};\n  #piece: PieceInstance<PoolLightOptions> | undefined;\n\n  connectedCallback(): void {\n    // A property set before the element was defined hides the setter; move it through the setter.\n    for (const key of Object.keys(types) as Key[]) {\n      if (!Object.hasOwn(this, key)) continue;\n      const value = this[key];\n      Reflect.deleteProperty(this, key);\n      this.#set(key, value);\n    }\n    this.#piece ??= mount(this, this.#options);\n  }\n\n  disconnectedCallback(): void {\n    this.#piece?.destroy();\n    this.#piece = undefined;\n  }\n\n  attributeChangedCallback(name: string, _previous: string | null, value: string | null): void {\n    const key = propName(name) as Key;\n    this.#set(key, parseAttribute(types[key], value));\n  }\n\n  #set(key: Key, value: unknown): void {\n    this.#options = { ...this.#options, [key]: value };\n    this.#piece?.update(this.#options);\n  }\n\n  get seed(): number | undefined {\n    return this.#options.seed;\n  }\n  set seed(value: number | undefined) {\n    this.#set('seed', value);\n  }\n\n  get time(): number | undefined {\n    return this.#options.time;\n  }\n  set time(value: number | undefined) {\n    this.#set('time', value);\n  }\n\n  get paused(): boolean | undefined {\n    return this.#options.paused;\n  }\n  set paused(value: boolean | undefined) {\n    this.#set('paused', value);\n  }\n\n  get speed(): number | undefined {\n    return this.#options.speed;\n  }\n  set speed(value: number | undefined) {\n    this.#set('speed', value);\n  }\n\n  get intensity(): number | undefined {\n    return this.#options.intensity;\n  }\n  set intensity(value: number | undefined) {\n    this.#set('intensity', value);\n  }\n\n  get floor(): PoolLightFloor | undefined {\n    return this.#options.floor;\n  }\n  set floor(value: PoolLightFloor | undefined) {\n    this.#set('floor', value);\n  }\n}\n\ndefineElement('sb-pool-light', PoolLightElement);\n\ndeclare global {\n  interface HTMLElementTagNameMap {\n    'sb-pool-light': PoolLightElement;\n  }\n}\n",
+			"path": "pool-light.element.ts",
+			"_imports_": [
+				{
+					"import": "../../../../shared/runtime/element",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/element.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/env",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/env.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../../../../shared/runtime/options",
+					"item": "runtime",
+					"file": {
+						"type": "swatchbook",
+						"path": "runtime/options.ts"
+					},
+					"meta": {}
+				},
+				{
+					"import": "../core/pool-light",
+					"item": "pool-light-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/pool-light.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [],
+			"dependencies": [],
+			"devDependencies": []
+		},
+		{
+			"type": "swatchbook",
+			"role": "example",
+			"content": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    <title>Pool light</title>\n    <link rel=\"stylesheet\" href=\"../core/pool-light.css\" />\n    <script type=\"module\" src=\"./pool-light.element.js\"></script>\n    <style>\n      html {\n        color-scheme: light dark;\n      }\n      body {\n        margin: 0;\n      }\n      sb-pool-light {\n        display: block;\n        height: 100vh;\n      }\n    </style>\n  </head>\n  <body>\n    <sb-pool-light seed=\"1\"></sb-pool-light>\n  </body>\n</html>\n",
+			"path": "usage.html",
+			"_imports_": [
+				{
+					"import": "../core/pool-light.css",
+					"item": "pool-light-core",
+					"file": {
+						"type": "swatchbook",
+						"path": "core/pool-light.css"
+					},
+					"meta": {}
+				}
+			],
+			"registryDependencies": [
+				"pool-light-core"
+			],
+			"dependencies": [],
+			"devDependencies": []
+		}
+	],
+	"registryDependencies": [
+		"runtime",
+		"pool-light-core"
+	],
+	"dependencies": [],
+	"devDependencies": [],
+	"categories": [
+		"backgrounds",
+		"glass-and-light",
+		"vanilla"
+	]
+}

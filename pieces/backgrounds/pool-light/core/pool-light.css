@@ -1,0 +1,23 @@
+@layer swatchbook {
+  /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */
+  :root {
+    --sb-pool-light-floor: light-dark(#f3f4ef, #a3a69c);
+    --sb-pool-light-water: light-dark(#a8d3d9, #263f45);
+    --sb-pool-light-sun: light-dark(#fff6e0, #f0d39c);
+  }
+
+  .sb-pool-light {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: hidden;
+    isolation: isolate;
+    /* Shown before the first frame and wherever WebGL2 is not available: the floor under water. */
+    background: var(--sb-pool-light-water);
+  }
+
+  .sb-pool-light > canvas {
+    z-index: -1;
+  }
+}
