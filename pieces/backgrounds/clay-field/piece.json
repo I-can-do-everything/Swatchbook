@@ -112,7 +112,7 @@
   },
   "performance": {
     "notes": "One full-surface WebGL2 shader; the physics of up to 26 forms runs on the main thread in fixed steps of 1/120 s. Nothing is drawn while the table is at rest, the context is released off screen, and the resolution drops when frames run long.",
-    "coreBytes": 10411,
+    "coreBytes": 10483,
     "frameMs": 3.9
   }
 }

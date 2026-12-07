@@ -63,8 +63,13 @@ export interface GlSurface {
   program(fragment: string, vertex?: string): GlProgram;
   /** Fits `item` to the surface from now on. `createGlTarget` calls this. */
   attach(item: GlAttachment): void;
-  /** Runs `program` over the whole surface, or over `target` when one is given. */
-  draw(program: GlProgram, target?: GlTarget): void;
+  /**
+   * Runs `program` over the whole surface, or over `target` when one is given. A program whose
+   * vertex shader builds its own triangles from `gl_VertexID` passes how many `vertices` to run;
+   * with `add`, the output is cleared first and every triangle adds its color to what is there,
+   * which is how light from many rays gathers into one picture.
+   */
+  draw(program: GlProgram, target?: GlTarget, vertices?: number, add?: boolean): void;
   setScale(scale: number): void;
   destroy(): void;
 }
@@ -290,7 +295,7 @@ export function createGlSurface(
       attached.push(item);
       sizeDirty = true;
     },
-    draw(program, target) {
+    draw(program, target, vertices = 3, add = false) {
       applySize();
       const record = program as ProgramRecord;
       if (!ready || gl.isContextLost() || !record.handle) return;
@@ -312,7 +317,14 @@ export function createGlSurface(
         upload(record, name, unit);
         unit++;
       }
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (add) {
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE);
+      }
+      gl.drawArrays(gl.TRIANGLES, 0, vertices);
+      if (add) gl.disable(gl.BLEND);
       target?.drawn();
     },
     setScale(next) {

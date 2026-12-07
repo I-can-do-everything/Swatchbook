@@ -84,6 +84,35 @@ describe('createGlSurface', () => {
     expect([g, b, a]).toEqual([255, 255, 255]);
   });
 
+  it('draws triangles a vertex shader builds and adds them up when asked', async () => {
+    const surface = make(container('position: relative; width: 8px; height: 8px;'), {
+      maxPixelRatio: 1,
+    });
+    // Two full-surface triangles per copy, from gl_VertexID alone; each copy adds a quarter.
+    const program = surface.program(
+      `#version 300 es
+precision highp float;
+out vec4 outColor;
+void main() { outColor = vec4(0.25); }
+`,
+      `#version 300 es
+void main() {
+int corner = gl_VertexID % 6;
+vec2 c = vec2(corner == 1 || corner > 3 ? 1.0 : 0.0, corner == 2 || corner == 3 || corner == 5 ? 1.0 : 0.0);
+gl_Position = vec4(c * 2.0 - 1.0, 0.0, 1.0);
+}
+`,
+    );
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    surface.draw(program, undefined, 12, true);
+    expect(pixel(surface, 4, 4)[0]).toBeGreaterThanOrEqual(127);
+    expect(pixel(surface, 4, 4)[0]).toBeLessThanOrEqual(128);
+    // Drawn again, the output starts from nothing, so it is the same, not twice as bright.
+    surface.draw(program, undefined, 12, true);
+    expect(pixel(surface, 4, 4)[0]).toBeLessThanOrEqual(128);
+    expect(surface.gl.isEnabled(surface.gl.BLEND)).toBe(false);
+  });
+
   it('ping-pongs a double target so a pass can read its own output', async () => {
     const surface = make(container());
     const target = createGlTarget(surface, { double: true });

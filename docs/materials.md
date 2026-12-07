@@ -37,7 +37,7 @@ No dark palette is the light one inverted. Each is a different stock, clay, boar
 - Recipes that work per pixel (paper texture, clay forms, print plates, ink washes, caustics) render once into a canvas, which the piece then draws each frame.
 - Sizes are in CSS pixels, and recipes that render pixels take the device pixel ratio.
 - Each technique is written here and names its source in a comment. None of the code is copied.
-- The modules are small and import nothing they do not use. A core built on the paper, print and ink recipes with their shaders, the runtime and a canvas and WebGL surface measures 12,115 bytes gzipped, 173 bytes under the 12 kB (12,288-byte) budget, which leaves that much for the piece's own code. A piece should draw on two or three materials, not all six; `tools/materials/size.test.ts` keeps that combination in budget.
+- The modules are small and import nothing they do not use. A core built on the paper, print and ink recipes with their shaders, the runtime and a canvas and WebGL surface measures 12,191 bytes gzipped, 97 bytes under the 12 kB (12,288-byte) budget, which leaves that much for the piece's own code. A piece should draw on two or three materials, not all six; `tools/materials/size.test.ts` keeps that combination in budget.
 - Shader source ships exactly as written, because no JavaScript minifier touches the GLSL inside a template string. GLSL chunks hold one statement per line with no indentation and no comments; what a chunk does and why is written in the JavaScript comment above it.
 
 ## Paper

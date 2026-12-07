@@ -136,4 +136,4 @@ Only the ink is decorative: the text inside is ordinary DOM text, in place, sele
 
 The wash and the arrival map are drawn once, in one WebGL2 pass each, when the piece is mounted, resized or restyled; nothing is drawn while scrolling. The reveal is a CSS filter on a scroll-driven animation where the browser has them, which runs off the main thread; elsewhere a passive scroll listener, attached only while the piece is on screen, moves the same animation at most once a frame. The context is released off screen.
 
-The core is 8.3 kB compressed, including the shared code it uses. A frame takes 0.4 ms with the CPU slowed four times.
+The core is 8.4 kB compressed, including the shared code it uses. A frame takes 0.4 ms with the CPU slowed four times.
