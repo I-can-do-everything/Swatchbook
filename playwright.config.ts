@@ -3,7 +3,10 @@ import { defineConfig } from '@playwright/test';
 // CI uses the browser that Playwright installs. A machine with its own Chromium build can point
 // PW_CHROMIUM_PATH at it instead.
 const executablePath = process.env.PW_CHROMIUM_PATH;
-const port = 4600;
+// Outside CI a run reuses a server already on its port, so two checkouts tested at once need
+// different ports, or one would silently test the other's build.
+const port = Number(process.env.SB_TEST_PORT || 4600);
+if (!Number.isInteger(port) || port <= 0) throw new Error('SB_TEST_PORT must be a port number.');
 
 export default defineConfig({
   testDir: 'tools',

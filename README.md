@@ -65,6 +65,8 @@ npm run new -- --name "Paper sea" --category backgrounds --material paper
 
 `npm run playground -- --built` serves the built harness apps instead of starting five dev servers, which is faster on a slow machine.
 
+The browser contract tests serve the built harness apps on port 4600, and outside CI they reuse a server that is already running there. When you test two checkouts at once, give each its own port, for example `SB_TEST_PORT=4610 npm run test:contract`, or one run will test the other checkout's build.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
