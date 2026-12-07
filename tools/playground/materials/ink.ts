@@ -239,8 +239,6 @@ float disc(vec2 p) {
 float band(vec2 p) {
   return max(abs(p.y - size.y * 0.62) - size.y * 0.12, abs(p.x - size.x * 0.64) - size.x * 0.26);
 }
-// The outward normal, by central differences.
-#define NORMAL(f, p) normalize(vec2(f(p + vec2(1, 0)) - f(p - vec2(1, 0)), f(p + vec2(0, 1)) - f(p - vec2(0, 1))) + 1e-6)
 void main() {
   vec2 p = gl_FragCoord.xy / uRatio;
   size = uResolution / uRatio;
@@ -249,8 +247,8 @@ void main() {
   vec2 seed = vec2(23.0, 7.0);
   vec3 color = sbSoftLight(uPaper, sbPaper(p, seed, vec2(-0.6, -0.8), uDark > 0.5 ? 0.7 : 0.35));
   // The disc was laid on damp paper and feathers; the band went down on dry paper.
-  float blue = sbInkWash(disc(p), NORMAL(disc, p), p, seed, 0.1, 14.0, 0.6, 0.6, 0.6, aa);
-  float brown = sbInkWash(band(p), NORMAL(band, p), p, seed + 17.0, 0.1, 3.0, 0.7, 0.3, 0.5, aa);
+  float blue = sbInkWash(disc(p), p, seed, 0.1, 14.0, 0.6, 0.6, 0.6, aa);
+  float brown = sbInkWash(band(p), p, seed + 17.0, 0.1, 3.0, 0.7, 0.3, 0.5, aa);
   color = sbInkOver(color, uBrown, brown, uDark);
   color = sbInkOver(color, uBlue, blue, uDark);
   outColor = vec4(color, 1.0);

@@ -91,9 +91,7 @@ outColor = vec4(vec3(0.5 / (2.0 - 1.5 * t) + dither), 1.0);
 return;
 }
 float sd = wet(p, b);
-vec2 n = vec2(box(p + vec2(1.0, 0.0)) - box(p - vec2(1.0, 0.0)), box(p + vec2(0.0, 1.0)) - box(p - vec2(0.0, 1.0)));
-n /= max(length(n), 0.0001);
-float density = sbInkWash(sd, n, p, uSeed, uFiber, 9.0, 0.85, mix(0.45, 0.25, uDark), uLoad, aa);
+float density = sbInkWash(sd, p, uSeed, uFiber, 9.0, 0.85, mix(0.45, 0.25, uDark), uLoad, aa);
 density *= 1.0 - 0.45 * smoothstep(0.0, 0.5, t1 - uDrop[i1].z);
 float g = t2 - t1;
 float w = max(fwidth(g), 0.00001) * ratio;

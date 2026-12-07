@@ -1,7 +1,7 @@
 // A stand-in for a heavy piece: paper, print and ink recipes on a canvas, their shaders, the
 // shared shadow model and the runtime, so the size test can check that a piece built on several
-// recipes stays in budget. Pieces combine two or three materials, not all six. When the WebGL
-// surface last changed it measured 12,191 bytes gzipped, 97 under the budget; the test prints
+// recipes stays in budget. Pieces combine two or three materials, not all six. When the ink
+// recipe last changed it measured 12,237 bytes gzipped, 51 under the budget; the test prints
 // the current size.
 import { createGlSurface } from '../../../../shared/gl/surface';
 import { linkGlsl } from '../../../../shared/materials/glsl';

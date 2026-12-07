@@ -45,7 +45,7 @@ Highlights stop short of clipping. Light gathered past full strength rolls off t
 - Recipes that work per pixel (paper texture, clay forms, print plates, ink washes, caustics) render once into a canvas, which the piece then draws each frame.
 - Sizes are in CSS pixels, and recipes that render pixels take the device pixel ratio.
 - Each technique is written here and names its source in a comment. None of the code is copied.
-- The modules are small and import nothing they do not use. A core built on the paper, print and ink recipes with their shaders, the runtime and a canvas and WebGL surface measures 12,191 bytes gzipped, 97 bytes under the 12 kB (12,288-byte) budget, which leaves that much for the piece's own code. A piece should draw on two or three materials, not all six; `tools/materials/size.test.ts` keeps that combination in budget.
+- The modules are small and import nothing they do not use. A core built on the paper, print and ink recipes with their shaders, the runtime and a canvas and WebGL surface measures 12,237 bytes gzipped, 51 bytes under the 12 kB (12,288-byte) budget, which leaves that much for the piece's own code. A piece should draw on two or three materials, not all six; `tools/materials/size.test.ts` keeps that combination in budget.
 - Shader source ships exactly as written, because no JavaScript minifier touches the GLSL inside a template string. GLSL chunks hold one statement per line with no indentation and no comments; what a chunk does and why is written in the JavaScript comment above it.
 
 ## Paper
@@ -288,14 +288,14 @@ Contrast, computed by `npm run materials` (WCAG 2 ratio, with the APCA Lc in bra
 
 ## Ink
 
-Ink reads as ink when it shows pigment moving in water. A wash creeps a little past where the brush put it and stops. On dry paper it stops at a crisp edge that is smooth, rough only at the scale of the paper's tooth, never a saw-tooth. As it dries, the edge dries first and water flows out to it, carrying pigment, so the wash dries with a narrow, distinctly darker rim and a lighter, even body. On damp paper the edge stays open: it goes soft, the rim is weaker, and water wicks out along the fibers in feathers that start at the edge, bend and divide as they go, and fade toward their tips inside a pale halo. The body of a wash is a little uneven, pooled where the brush paused. Heavy pigments such as ultramarine and burnt sienna granulate: they settle into the hollows of the sheet in clumps, which shows most in a pale wash. Transparent washes laid over each other glaze, each darkening what is under it. A sumi brush lands, holds and lifts to a point, and on a fast stroke its hairs run dry one by one and leave white streaks, the flying white of Chinese and Japanese brushwork.
+Ink reads as ink when it shows pigment moving in water. A wash creeps a little past where the brush put it and stops. On dry paper it stops at a crisp edge that is smooth, rough only at the scale of the paper's tooth, never a saw-tooth. As it dries, the edge dries first and water flows out to it, carrying pigment, so the wash dries with a narrow, distinctly darker rim and a lighter, even body. On damp paper the edge stays open: it goes soft, the rim is weaker, and water runs on past it carrying a little pigment, in a pale bloom whose lobes follow the fibers and whose scalloped edge dries to a soft, darker tide line. Where fresh water runs back into a drying wash it leaves the same pale bloom with a dark edge inside it, the backrun or cauliflower. The body of a wash is a little uneven, pooled where the brush paused. Heavy pigments such as ultramarine and burnt sienna granulate: they settle into the hollows of the sheet in clumps, which shows most in a pale wash. Transparent washes laid over each other glaze, each darkening what is under it. A sumi brush lands, holds and lifts to a point, and on a fast stroke its hairs run dry one by one and leave white streaks, the flying white of Chinese and Japanese brushwork.
 
 What we look at: sumi-e and ink painting, from Sesshu to the enso of Zen calligraphers; the watercolors of John Singer Sargent and Winslow Homer; pigment granulation charts; "Computer-Generated Watercolor" by Curtis and others (SIGGRAPH 1997), whose description of edge darkening and granulation the recipes follow.
 
 Shortcuts that do not read as ink:
 
 - A Gaussian blur on the edge of a shape. A wash has a sharp, darker edge, not a soft one.
-- A noisy threshold for a bleeding edge. It tears the edge into a saw-tooth; feathers grow out from the edge and fade.
+- A noisy threshold for a bleeding edge. It tears the edge into a saw-tooth. Radial hairs combed out from the edge are no better: they read as a fuzzy ball. Water on damp paper spreads in lobes that follow the fibers and leaves a tide line where it stops.
 - A thin, translucent pale ink on dark paper. It reads as a grey film. White ink and gouache are opaque and cover.
 - A noise overlay on a flat fill. Granulation clumps and follows the paper.
 - Alpha blending for layered washes. Watercolor filters light, channel by channel.
@@ -334,8 +334,10 @@ Contrast, computed by `npm run materials` (WCAG 2 ratio, with the APCA Lc in bra
 
 ### Ink recipes
 
-- `ink.ts`: `inkWash` (a density field from the shape's signed distance: a crisp, smooth dry edge, a dark rim with a lighter body, feathers and a halo past the edge on damp paper, pooling and granulation), `drawWash`, `washImage`, `inkTransmit` and `inkStyle` (Beer-Lambert filtering on light stock, opaque coverage on dark), and `drawBristles` with `pressAndLift` (a dry-brush stroke drawn hair by hair, after Strassmann's "Hairy Brushes", SIGGRAPH 1986).
-- `ink-glsl.ts`: `inkGlsl` (`sbInkWash`, `sbInkOver`), the same wash from a signed distance and its outward normal.
+- `ink.ts`: `inkWash` (a density field from the shape's signed distance: a crisp, smooth dry edge; a dark band a few pixels wide along the edge with a lighter body, by `wetEdge`; on damp paper, by `bleed`, a pale bloom past the edge in lobes that run with the fibers and dry to a soft tide line, the backrun or cauliflower of wet-into-wet; pooling; and granulation, fine grains that gather in clumps and along the hollows between fibers, most in pale and pooled passages), `drawWash`, `washImage`, `inkTransmit` and `inkStyle` (Beer-Lambert filtering on light stock, opaque coverage on dark), and `drawBristles` with `pressAndLift` (a dry-brush stroke drawn hair by hair, after Strassmann's "Hairy Brushes", SIGGRAPH 1986).
+- `ink-glsl.ts`: `inkGlsl` (`sbInkWash`, `sbInkOver`), the same wash from a signed distance.
+
+The tests in `shared/test/materials/ink.browser.test.ts` hold the recipe to this: the band stays dark 1 to 5 pixels in from the edge, a bloom is darker just inside where it stopped than halfway out, pigment around a bloom changes slowly from one degree to the next (hairs would flicker), grains correlate over 4 pixels and more along the fibers than across, and pooled passages granulate more than thin ones.
 
 ## Glass and light
 

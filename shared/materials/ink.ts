@@ -8,17 +8,17 @@ export interface WashOptions {
   /** Device pixels per CSS pixel. */
   ratio: number;
   seed?: NoiseSeed;
-  /** The direction of the paper's fibers, in radians. Feathers run further along them. */
+  /** The direction of the paper's fibers, in radians. Blooms and grains run along them. */
   fiber?: number;
   /**
-   * How wet the paper was, as how far feathers of water and pigment run past the brushed
-   * shape, in CSS pixels. Under about 4 the wash dries with a crisp, smooth edge; at 20 and
-   * more the edge goes soft and branches out in feathers.
+   * How wet the paper was, as how far water and pigment run past the brushed shape, in CSS
+   * pixels. Under about 4 the wash dries with a crisp, smooth edge; from about 8 it blooms past
+   * the edge in pale lobes that dry to a soft tide line.
    */
   bleed?: number;
-  /** 0 to 1: the dark rim pigment leaves where the wash dried last. */
+  /** 0 to 1: the dark band pigment leaves along the edge, where the wash dried last. */
   wetEdge?: number;
-  /** 0 to 1: pigment settling into the paper's hollows, strongest in pale washes. */
+  /** 0 to 1: pigment settling into the paper's hollows, most in pale and pooled washes. */
   granulation?: number;
   /** 0 to 1: how unevenly the wash was laid, pooled in places and thin in others. */
   flow?: number;
@@ -46,23 +46,24 @@ const smooth = (edge0: number, edge1: number, x: number) => {
 
 /**
  * Pigment density at `x`, `y` (CSS pixels) of a wash whose brushed shape has signed distance
- * `sd` there (negative inside) and outward normal `nx`, `ny`. `sbInkWash` in `ink-glsl.ts` is
- * the same math, line for line.
+ * `sd` there (negative inside). `sbInkWash` in `ink-glsl.ts` is the same math, line for line.
  *
  * - The wash stops at a front a little past the brush, along a line that wanders slowly and is
  *   rough only at the scale of the paper's tooth, so a dry edge is crisp but smooth.
- * - As the edge dries first, water flows out to it and carries pigment, which is left as a
- *   narrow dark rim, and the body it came from dries lighter and even (Curtis and others call
- *   this edge darkening). A wetter sheet keeps the edge open longer and the rim is weaker.
- * - On damp paper water wicks out along the fibers past the front: a soft, pale halo, and
- *   feathers whose reach varies along the edge, so they narrow and fade to their tips and
- *   branch instead of tearing.
- * - Heavy pigment granulates, settling into the hollows of the sheet in clumps.
+ * - As the edge dries first, water flows out to it and carries pigment, which is left as a dark
+ *   band a few pixels wide along the edge, wider in places, and the body it came from dries
+ *   lighter and even (Curtis and others call this edge darkening). A wetter sheet keeps the
+ *   edge open longer and the band is weaker.
+ * - On damp paper the water runs on past the front and carries some pigment with it: a pale
+ *   bloom in lobes about as wide as it reaches, longer along the fibers, whose outer edge is
+ *   scalloped, feathered along the fibers, and dries to a soft tide line where the pigment it
+ *   carried was left. This is the backrun, or cauliflower, of a wet-into-wet wash.
+ * - Heavy pigment granulates: grains settle into the hollows of the sheet, which run with its
+ *   fibers, and gather in clumps, so about a quarter of the paper holds most of them. They
+ *   show most in a pale wash and where the wash pooled, because the water stood longest there.
  */
 function washAt(
   sd: number,
-  nx: number,
-  ny: number,
   x: number,
   y: number,
   seed: NoiseSeed,
@@ -75,43 +76,47 @@ function washAt(
   load: number,
   aa: number,
 ): number {
-  const s = (dx: number, dy: number): NoiseSeed => [seed[0] + dx, seed[1] + dy];
+  const s = (k: number): NoiseSeed => [seed[0] + k, seed[1] + k];
+  const u = x * cos + y * sin;
+  const v = y * cos - x * sin;
   const e =
     sd -
     bleed * 0.3 +
     (fbm(x / 28, y / 28, seed, 2) - 0.5) * (2 + bleed * 0.5) +
-    (fbm(x / 2.5, y / 2.5, s(5, 5), 2) - 0.5) * 0.8;
-  const soft = aa + bleed * 0.05;
+    (fbm(x / 2.5, y / 2.5, s(5), 2) - 0.5) * 0.8;
+  const soft = aa + bleed * 0.3;
   const body = 1 - smooth(-soft, soft, e);
   const out = Math.max(e, 0);
-  // Feathers grow out from the edge: how far each one reaches is set at the point of the edge it
-  // starts from, longer where it runs along the fibers. They wander sideways as they go, so they
-  // bend and divide, and they fade toward their tips inside a soft halo of water.
-  const bend = (fbm(x / 9, y / 9, s(3, 9), 2) - 0.5) * out * 1.2;
-  const ex = x - nx * out - ny * bend;
-  const ey = y - ny * out + nx * bend;
   const reach =
     bleed *
-      fbm((ex * cos + ey * sin) / 3.5, (ey * cos - ex * sin) / 2, s(31, 31), 3) ** 3 *
-      (1.4 + Math.abs(nx * cos + ny * sin)) +
-    1e-3;
-  const along = out / reach;
+    (0.35 +
+      fbm(u / (bleed * 1.2 + 1), v / (bleed * 0.8 + 1), s(31), 2) +
+      0.3 * (fbm(x / (bleed * 0.4 + 1), y / (bleed * 0.4 + 1), s(37), 2) - 0.5));
+  const w = 0.8 + bleed * 0.05;
+  const tide = Math.exp(-(((reach - w - out) / (1.2 + bleed * 0.06)) ** 2));
   const fringe =
-    smooth(3, 16, bleed) *
-    (0.3 * Math.exp(-out / (bleed * 0.22 + 1e-3)) +
-      0.45 *
-        Math.max(0, 1 - along) ** 2 *
-        smooth(along * 0.5, along * 0.5 + 0.3, fbm(x / 2.2, y / 2.2, s(7, 3), 2)));
-  const rim = (wetEdge / (1 + bleed * 0.08)) * Math.exp(-Math.max(-e, 0) / (1.6 + bleed * 0.05));
-  const pooled = 1 + flow * (fbm(x / 60 + 9, y / 60 + 4, seed, 3) - 0.5) * 2;
-  const base = load * Math.max(0.1, pooled) * (1 - 0.3 * wetEdge);
-  // Grains clump as they settle into the hollows: a medium clump and a fine grain, most
-  // visible in a thin wash, where clumps sit apart. A flat noise would read as a filter.
-  const grain =
-    0.65 * (fbm(x / 3.5 + 51, y / 3.5 + 23, seed, 3) - 0.5) +
-    0.35 * (fbm(x / 1.2 + 13, y / 1.2 + 71, seed, 2) - 0.5);
-  const settled = 1 + granulation * grain * 4 * (1.2 - Math.min(1, base));
-  return (body * (base + load * rim * 2) + (1 - body) * load * fringe) * Math.max(0, settled);
+    smooth(5, 14, bleed) *
+    (1 - smooth(reach - w, reach + w, out)) *
+    (0.6 - 0.45 * Math.min(1, out / (reach + 1e-3)) + 0.5 * tide);
+  const inside = Math.max(-e, 0);
+  const band = (1.5 + 3 * wetEdge) * (0.6 + 0.8 * fbm(x / 14, y / 14, s(3), 1)) + bleed * 0.1;
+  const rim =
+    (wetEdge / (1 + bleed * 0.06)) *
+    (1 - smooth(band * 0.3, band * 1.3, inside)) *
+    (0.6 + 0.6 * Math.exp(-inside / (band * 0.25)));
+  const pooled = Math.max(0.1, 1 - flow + 2 * flow * fbm(x / 60 + 9, y / 60 + 4, seed, 3));
+  const base = load * pooled * (1 - 0.35 * wetEdge);
+  // A fine grain whose threshold drops in clumps and along the hollows between fibers, so grains
+  // gather there; on average they hold 30% of the paper, which `- 0.475` balances.
+  const settle = 1.1 - 0.65 * fbm(x / 16, y / 16, s(23), 2) - 0.3 * fbm(u / 12, v / 2.4, s(51), 2);
+  // The grain's lattice is turned off the pixel grid, so value noise does not show its squares.
+  const grains = smooth(
+    settle - 0.22,
+    settle + 0.22,
+    fbm((x * 0.8 - y * 0.6) / 2.2, (x * 0.6 + y * 0.8) / 2.2, s(71), 2),
+  );
+  const settled = 1 + granulation * pooled * (1.4 - Math.min(1, base)) * (grains * 1.6 - 0.475);
+  return (body * (base + load * rim * 1.6) + (1 - body) * load * fringe) * Math.max(0, settled);
 }
 
 /**
@@ -134,7 +139,7 @@ export function inkWash(
   const bleed = options.bleed ?? 6;
   const load = options.load ?? 0.55;
   const loadAt = typeof load === 'function' ? load : () => load;
-  const pad = Math.ceil(bleed * 1.4 + 6);
+  const pad = Math.ceil(bleed * 1.6 + 6);
   const width = bounds.width + pad * 2;
   const height = bounds.height + pad * 2;
   const moved = new Path2D();
@@ -143,23 +148,14 @@ export function inkWash(
   const inside = insideDistance(mask);
   const outside = insideDistance({ ...mask, data: mask.data.map((value) => 1 - value) }, 0.5, true);
   const density = createField(mask.width, mask.height);
-  const far = bleed * 1.3 + 4;
-  const w = mask.width;
-  const sd = inside.data.map((value, index) => ((outside.data[index] ?? 0) - value) / ratio);
-  const at = (index: number) => sd[Math.min(Math.max(index, 0), sd.length - 1)] ?? 0;
-  for (let index = 0; index < sd.length; index++) {
-    const here = sd[index] ?? 0;
-    if (here > far) continue;
-    // The outward normal, from the slope of the distance.
-    const gx = at(index + 1) - at(index - 1);
-    const gy = at(index + w) - at(index - w);
-    const length = Math.hypot(gx, gy) || 1;
-    const x = (index % w) / ratio;
-    const y = Math.floor(index / w) / ratio;
+  const far = bleed * 1.5 + 4;
+  for (let index = 0; index < density.data.length; index++) {
+    const sd = ((outside.data[index] ?? 0) - (inside.data[index] ?? 0)) / ratio;
+    if (sd > far) continue;
+    const x = (index % mask.width) / ratio;
+    const y = Math.floor(index / mask.width) / ratio;
     density.data[index] = washAt(
-      here,
-      gx / length,
-      gy / length,
+      sd,
       x,
       y,
       seed,
@@ -192,7 +188,7 @@ export function inkStyle(dark: boolean): GlobalCompositeOperation {
  * a normal load covers most of the paper and a wash reads as paint, not as a grey film; the rim,
  * with more pigment, covers fully and reads paler than the body.
  */
-const OPACITY = 2.6;
+const OPACITY = 3.2;
 
 /** The color a density of `ink` gives: transmittance on light stock, coverage on dark. */
 export function inkTransmit(ink: Rgba, density: number, dark: boolean): Rgba {
@@ -206,12 +202,10 @@ export function washImage(wash: Wash, ink: Rgba, dark: boolean): HTMLCanvasEleme
   const context = scratchContext(density.width, density.height);
   const image = context.createImageData(density.width, density.height);
   for (let index = 0; index < density.data.length; index++) {
-    const [r, g, b, a] = inkTransmit(ink, density.data[index] ?? 0, dark);
-    const offset = index * 4;
-    image.data[offset] = r * 255;
-    image.data[offset + 1] = g * 255;
-    image.data[offset + 2] = b * 255;
-    image.data[offset + 3] = a * 255;
+    image.data.set(
+      inkTransmit(ink, density.data[index] ?? 0, dark).map((value) => value * 255),
+      index * 4,
+    );
   }
   context.putImageData(image, 0, 0);
   return context.canvas;
@@ -322,10 +316,7 @@ export function drawBristles(
     for (const line of runs) {
       if (line.length < 2) continue;
       context.beginPath();
-      line.forEach(([x, y], at) => {
-        if (at === 0) context.moveTo(x, y);
-        else context.lineTo(x, y);
-      });
+      for (const [x, y] of line) context.lineTo(x, y);
       context.stroke();
     }
   }

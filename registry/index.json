@@ -269,7 +269,7 @@
           "js"
         ]
       },
-      "coreBytes": 8586,
+      "coreBytes": 8595,
       "mainThread": {
         "driver": "scroll",
         "frames": 175,
