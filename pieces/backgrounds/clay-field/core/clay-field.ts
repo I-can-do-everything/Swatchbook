@@ -1,3 +1,4 @@
+import { paceGpu } from '../../../../shared/gl/pace';
 import { createGlSurface, type GlProgram } from '../../../../shared/gl/surface';
 import { type Rgba, readColors } from '../../../../shared/runtime/color';
 import { createLoop, type Frame } from '../../../../shared/runtime/loop';
@@ -91,6 +92,7 @@ export function mount(
     },
     onResize: () => loop.invalidate(),
   });
+  const gpu = surface && paceGpu(surface.gl);
   // Built at the first frame, so a field mounted off screen does not build its shader yet.
   let program: GlProgram | undefined;
   // Every uniform has its own array, filled in place each frame.
@@ -235,6 +237,7 @@ export function mount(
       .set('uShadow', shadow)
       .set('uClay', clay);
     surface.draw(program);
+    gpu?.drawn();
     drawn = true;
   }
 
@@ -245,6 +248,7 @@ export function mount(
     // Under reduced motion the forms rest where they were laid out.
     stillTime: 0,
     quality: { onChange: (quality) => surface?.setScale(quality) },
+    busy: () => gpu?.busy() ?? false,
     render: draw,
   });
 

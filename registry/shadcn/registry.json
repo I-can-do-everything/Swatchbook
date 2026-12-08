@@ -49,6 +49,11 @@
           "target": "components/swatchbook/runtime/options.ts"
         },
         {
+          "path": "swatchbook/gl/pace.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/gl/pace.ts"
+        },
+        {
           "path": "swatchbook/gl/surface.ts",
           "type": "registry:lib",
           "target": "components/swatchbook/gl/surface.ts"
@@ -164,6 +169,11 @@
           "path": "swatchbook/runtime/options.ts",
           "type": "registry:lib",
           "target": "components/swatchbook/runtime/options.ts"
+        },
+        {
+          "path": "swatchbook/gl/pace.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/gl/pace.ts"
         },
         {
           "path": "swatchbook/gl/surface.ts",

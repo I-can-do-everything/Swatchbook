@@ -69,7 +69,7 @@
           "js"
         ]
       },
-      "coreBytes": 11723,
+      "coreBytes": 11917,
       "mainThread": {
         "driver": "pointer",
         "frames": 34,
@@ -119,7 +119,7 @@
           "js"
         ]
       },
-      "coreBytes": 9075,
+      "coreBytes": 9249,
       "mainThread": {
         "driver": "pointer",
         "frames": 39,
@@ -219,7 +219,7 @@
           "js"
         ]
       },
-      "coreBytes": 10856,
+      "coreBytes": 10893,
       "mainThread": {
         "driver": "pointer",
         "frames": 270,

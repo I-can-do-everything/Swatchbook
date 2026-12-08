@@ -180,6 +180,14 @@
 				{
 					"type": "swatchbook",
 					"role": "file",
+					"path": "gl/pace.js",
+					"registryDependencies": [],
+					"dependencies": [],
+					"devDependencies": []
+				},
+				{
+					"type": "swatchbook",
+					"role": "file",
 					"path": "gl/surface.js",
 					"registryDependencies": [],
 					"dependencies": [],

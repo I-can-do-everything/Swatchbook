@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { paceGpu } from '../gl/pace.ts';
 import { createGlSurface, type GlSurface } from '../gl/surface.ts';
 import { createGlTarget } from '../gl/target.ts';
 
@@ -211,5 +212,39 @@ gl_Position = vec4(c * 2.0 - 1.0, 0.0, 1.0);
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     expect(createGlSurface(element)).toBeNull();
     expect(element.childElementCount).toBe(0);
+  });
+});
+
+describe('paceGpu', () => {
+  const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+  it('is busy from a drawn frame until the GPU has finished it, without waiting for it', async () => {
+    const surface = make(container());
+    const gpu = paceGpu(surface.gl);
+    const program = surface.program(SOLID).set('uColor', [0, 1, 0]);
+    expect(gpu.busy()).toBe(false);
+    surface.draw(program);
+    gpu.drawn();
+    // WebGL never reports a fence as signaled before the page's task returns.
+    expect(gpu.busy()).toBe(true);
+    for (let count = 0; count < 600 && gpu.busy(); count++) await frame();
+    expect(gpu.busy()).toBe(false);
+  });
+
+  it('is not busy after the context is lost and restored, so the piece draws again', async () => {
+    const onRestore = vi.fn();
+    const surface = make(container(), { onRestore });
+    const gpu = paceGpu(surface.gl);
+    surface.draw(surface.program(SOLID));
+    gpu.drawn();
+    const lose = surface.gl.getExtension('WEBGL_lose_context');
+    lose?.loseContext();
+    await nextEvent(surface.canvas, 'webglcontextlost');
+    expect(gpu.busy()).toBe(false);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    lose?.restoreContext();
+    await vi.waitFor(() => expect(onRestore).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    expect(gpu.busy()).toBe(false);
+    expect(() => gpu.drawn()).not.toThrow();
   });
 });

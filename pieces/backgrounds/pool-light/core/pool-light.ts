@@ -1,3 +1,4 @@
+import { paceGpu } from '../../../../shared/gl/pace';
 import { createGlSurface, type GlProgram } from '../../../../shared/gl/surface';
 import { createGlTarget } from '../../../../shared/gl/target';
 import { surfaceWaves, type Wave } from '../../../../shared/materials/glass';
@@ -234,6 +235,9 @@ export function mount(
   const lightScale = pixelRatio(2) < 1.5 ? 1 : 0.5;
   const target = surface && createGlTarget(surface, { scale: lightScale, float: true });
   const slopes = surface && createGlTarget(surface, { scale: 0.25, float: true });
+  // Each frame is three passes over the whole surface, slower than a display refresh on a
+  // software or small GPU; the loop waits for the last frame instead of queuing more.
+  const gpu = surface && paceGpu(surface.gl);
   /*
    * The first frame waits three frames, under the water's CSS color, and the programs are built
    * then. A piece that is mounted and removed at once, as React's strict mode and quick route
@@ -256,6 +260,7 @@ export function mount(
         surface?.setScale(next);
       },
     },
+    busy: () => gpu?.busy() ?? false,
     render(frame) {
       if (!surface || !target || !slopes) return;
       if (warmup > 0) {
@@ -347,6 +352,7 @@ export function mount(
         .texture('uLight', target)
         .texture('uSlope', slopes);
       surface.draw(composite);
+      gpu?.drawn();
     },
   });
 

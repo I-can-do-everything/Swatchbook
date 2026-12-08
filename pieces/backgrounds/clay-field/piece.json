@@ -122,7 +122,7 @@
   },
   "performance": {
     "notes": "One full-surface WebGL2 shader. The surface is cut into at most 192 tiles, and each pixel only looks at the forms whose outline or shadow reaches its tile. The physics of up to 26 forms runs on the main thread in fixed steps of 1/120 s and writes the shader's inputs into arrays made once at mount. Nothing is drawn while the table is at rest, the context is released off screen, and the resolution drops when frames run long.",
-    "coreBytes": 11723,
+    "coreBytes": 11917,
     "mainThread": {
       "method": "npm run perf: a Chromium trace of the plain HTML version at 1440 by 900 and a pixel ratio of 2. Frame figures are the main thread's own work per frame while the piece is driven, with the CPU slowed 4 times. Mount and resize figures are the own work of the longest single task, at the machine's own speed and slowed 4 times. Own work leaves out time blocked in the compositor commit and in synchronous waits on the GPU process, such as shader compile and link and readbacks.",
       "environment": "Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.30GHz with 4 threads",

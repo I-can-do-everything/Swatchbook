@@ -168,6 +168,31 @@ describe('createLoop', () => {
     loop.destroy();
   });
 
+  it('skips frames while the GPU is busy, keeps asking for frames, and counts the wait', () => {
+    const onChange = vi.fn();
+    const seen: Frame[] = [];
+    const gpu = { busy: false };
+    const loop = createLoop(element, {
+      render: costly(seen, { ms: 1 }),
+      busy: () => gpu.busy,
+      quality: { window: 5, onChange },
+    });
+    io.set(element, true);
+    frames.step(16);
+    for (let drawn = 0; drawn < 5; drawn++) {
+      // The GPU takes 20 display frames to finish each frame the piece draws.
+      gpu.busy = true;
+      for (let index = 0; index < 19; index++) frames.step(16);
+      expect(frames.pending).toBe(1);
+      gpu.busy = false;
+      frames.step(16);
+    }
+    expect(seen).toHaveLength(6);
+    expect(seen.at(-1)?.delta).toBeCloseTo(0.1);
+    expect(onChange).toHaveBeenCalledWith(0.75);
+    loop.destroy();
+  });
+
   it('removes every subscription when destroyed', () => {
     const { loop } = setup();
     io.set(element, true);

@@ -36,6 +36,12 @@ export interface LoopOptions extends LoopSettings {
   stillTime?: number;
   /** Frame-time monitor settings, or false for pieces too cheap to need one. */
   quality?: QualityOptions | false;
+  /**
+   * True while the GPU has not finished the last frame, such as `busy` from `paceGpu` in
+   * `gl/pace`. The loop then skips the frame rather than queue another behind it, and counts the
+   * wait as the cost of the frame it does draw.
+   */
+  busy?: () => boolean;
 }
 
 export interface Loop {
@@ -63,6 +69,8 @@ export function createLoop(element: Element, options: LoopOptions): Loop {
   let reduce = prefersReducedMotion();
   let elapsed = 0;
   let last = -1;
+  // Whether a frame was skipped for the GPU since the last one drawn.
+  let waited = false;
   let dirty = true;
   let stop: (() => void) | undefined;
   let destroyed = false;
@@ -95,7 +103,12 @@ export function createLoop(element: Element, options: LoopOptions): Loop {
       update();
       return;
     }
-    if (shouldRun()) {
+    const run = shouldRun();
+    if ((run || dirty) && options.busy?.()) {
+      waited = true;
+      return;
+    }
+    if (run) {
       const ms = last < 0 ? 0 : now - last;
       last = now;
       const delta = Math.min(ms / 1000, 0.1);
@@ -105,7 +118,12 @@ export function createLoop(element: Element, options: LoopOptions): Loop {
       // The monitor judges the piece by its own drawing time, not by the display's refresh rate.
       const started = performance.now();
       options.render({ time: elapsed, delta, quality, still: false, reducedMotion: false });
-      monitor?.sample(performance.now() - started, ms > 0 ? ms : undefined);
+      // A frame the loop had to wait for the GPU to allow is charged with the whole wait.
+      monitor?.sample(
+        Math.max(performance.now() - started, waited ? ms : 0),
+        ms > 0 ? ms : undefined,
+      );
+      waited = false;
       return;
     }
     stop?.();

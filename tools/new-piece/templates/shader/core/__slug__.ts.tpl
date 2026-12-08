@@ -1,3 +1,4 @@
+import { paceGpu } from '../../../../shared/gl/pace';
 import { createGlSurface } from '../../../../shared/gl/surface';
 import { type Rgba, readColors } from '../../../../shared/runtime/color';
 import { createLoop } from '../../../../shared/runtime/loop';
@@ -68,6 +69,8 @@ export function mount(
     onResize: () => loop.invalidate(),
   });
   const program = surface?.program(FRAGMENT);
+  // Software and slow GPUs draw a frame in longer than a display refresh; this waits for them.
+  const gpu = surface && paceGpu(surface.gl);
 
   function seed(): void {
     const random = createRandom(options.seed);
@@ -81,6 +84,7 @@ export function mount(
     speed: options.speed,
     stillTime: 2,
     quality: { onChange: (quality) => surface?.setScale(quality) },
+    busy: () => gpu?.busy() ?? false,
     render(frame) {
       if (!surface || !program) return;
       const seen = pointer.read();
@@ -102,6 +106,7 @@ export function mount(
         .set('uGround', ground.slice(0, 3))
         .set('uInk', ink.slice(0, 3));
       surface.draw(program);
+      gpu?.drawn();
     },
   });
 
