@@ -11,6 +11,7 @@ import {
 import { trackPointer } from '../../../../shared/runtime/pointer';
 import { observeSize } from '../../../../shared/runtime/resize';
 import { onThemeChange } from '../../../../shared/runtime/theme';
+import { nextFrame } from '../../../../shared/runtime/ticker';
 import {
   type Body,
   createField,
@@ -93,8 +94,15 @@ export function mount(
     onResize: () => loop.invalidate(),
   });
   const gpu = surface && paceGpu(surface.gl);
-  // Built at the first frame, so a field mounted off screen does not build its shader yet.
+  /*
+   * Built three frames after the first, so a field mounted off screen does not build its shader
+   * yet, and one mounted and removed at once, as React's strict mode and quick route changes do,
+   * never builds it. Building it and drawing the first frame is the slowest part of starting, and
+   * removing a field the GPU is still drawing waits for the GPU to finish.
+   */
   let program: GlProgram | undefined;
+  let warmup = 3;
+  let stopWarmup: (() => void) | undefined;
   // Every uniform has its own array, filled in place each frame.
   const a = new Float32Array(MAX_FORMS * 4);
   const b = new Float32Array(MAX_FORMS * 4);
@@ -172,6 +180,14 @@ export function mount(
   }
 
   function draw(frame: Frame): void {
+    if (surface && warmup > 0) {
+      stopWarmup ??= nextFrame(() => {
+        stopWarmup = undefined;
+        warmup -= 1;
+        loop.invalidate();
+      });
+      return;
+    }
     if (frame.still) {
       // A fixed time and the reduced-motion frame are replayed; a pause keeps the table as it is.
       if (options.time !== undefined || frame.reducedMotion) replay(frame.time);
@@ -287,6 +303,7 @@ export function mount(
       loop.set({ time: options.time, paused: options.paused, speed: options.speed });
     },
     destroy() {
+      stopWarmup?.();
       loop.destroy();
       for (const stop of stops) stop();
       pointer.destroy();
