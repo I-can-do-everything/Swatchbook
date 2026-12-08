@@ -4,7 +4,7 @@
   "slug": "ink-bleed",
   "category": "motion",
   "material": "ink",
-  "description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+  "description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a wash behind the words.",
   "added": "1.0.0",
   "animated": false,
   "template": "scroll",
@@ -35,7 +35,7 @@
       "min": 0,
       "max": 1,
       "step": 0.05,
-      "description": "How much pigment the water carries, from a faint tint to a full wash. Text stays at 4.8 to 1 or better against it."
+      "description": "How much pigment the water carries, from a faint tint to a full wash. Text stays at 4.5 to 1 or better against it."
     }
   ],
   "slots": [
@@ -48,26 +48,26 @@
     {
       "name": "--sb-ink-bleed-paper",
       "light": "#f1ede4",
-      "dark": "#181a21",
-      "description": "The sheet: cold-press watercolor paper, or indigo-dyed paper."
+      "dark": "#17181d",
+      "description": "The sheet: cold-press watercolor paper, or a blue-black sheet."
     },
     {
       "name": "--sb-ink-bleed-text",
       "light": "#1d1d22",
       "dark": "#e8e2d3",
-      "description": "The text, which the wash keeps at 4.8 to 1 or better."
+      "description": "The text, which the wash keeps at 4.5 to 1 or better."
     },
     {
       "name": "--sb-ink-bleed-wash",
       "light": "#3c4e8f",
-      "dark": "#93a6cb",
-      "description": "The main pigment: ultramarine, or a pale blue gouache on indigo."
+      "dark": "#4a5c9c",
+      "description": "The main pigment: ultramarine, or a deep ultramarine on the dark sheet."
     },
     {
       "name": "--sb-ink-bleed-accent",
       "light": "#9b5a3b",
-      "dark": "#cf9470",
-      "description": "The second pigment some drops carry: burnt sienna, or its pale gouache."
+      "dark": "#8a4f35",
+      "description": "The second pigment some drops carry: burnt sienna, or a deep sienna on the dark sheet."
     }
   ],
   "example": {
@@ -76,29 +76,29 @@
   },
   "screenshot": {
     "props": {
-      "progress": 0.3
+      "progress": 0.6
     }
   },
   "accessibility": {
     "role": "decorative",
-    "notes": "Only the ink is decorative: the text inside is ordinary DOM text, in place, selectable and readable by assistive technology at every point of the scroll, and the wash under it keeps it at 4.8 to 1 or better. The drawn layers are hidden from assistive technology and take no pointer events. With reduced motion the text sits fully shown on the dried wash."
+    "notes": "Only the ink is decorative: the text inside is ordinary DOM text, in place, selectable and readable by assistive technology at every point of the scroll, and every pixel of the wash under it keeps it at 4.5 to 1 or better. A test renders the piece with the text hidden at 21 scroll positions, in both themes, at 1440 and 390 pixels wide, at the default and the highest intensity and with reduced motion, and reads the pixels inside the box of each line of text. The drawn layers are hidden from assistive technology and take no pointer events. With reduced motion the text sits fully shown on the dried wash."
   },
   "performance": {
-    "notes": "The wash and the arrival map are drawn once, in one WebGL2 pass each, when the piece is mounted, resized or restyled; nothing is drawn while scrolling. The reveal is a CSS filter on a scroll-driven animation where the browser has them, which runs off the main thread; elsewhere a passive scroll listener, attached only while the piece is on screen, moves the same animation at most once a frame. The context is released off screen.",
-    "coreBytes": 8595,
+    "notes": "The wash is drawn once, in one WebGL2 pass, when the piece is mounted, resized or restyled. The arrival map is worked out on the CPU at about 40,000 points, in tasks of at most 12 ms each, then drawn up to the page in a 2D canvas before the wash is drawn; nothing is read back from the GPU, and nothing is drawn while scrolling. The reveal is a CSS filter on a scroll-driven animation where the browser has them, which runs off the main thread; elsewhere a passive scroll listener, attached only while the piece is on screen, moves the same animation at most once a frame. The context is released off screen.",
+    "coreBytes": 10742,
     "mainThread": {
       "method": "npm run perf: a Chromium trace of the plain HTML version at 1440 by 900 and a pixel ratio of 2. Frame figures are the main thread's own work per frame while the piece is driven, with the CPU slowed 4 times. Mount and resize figures are the own work of the longest single task, at the machine's own speed and slowed 4 times. Own work leaves out time blocked in the compositor commit and in synchronous waits on the GPU process, such as shader compile and link and readbacks.",
       "environment": "Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.10GHz with 4 threads",
-      "measured": "2026-12-07",
+      "measured": "2026-12-08",
       "values": {
         "driver": "scroll",
-        "frames": 175,
-        "frameMedianMs": 3.3,
-        "frameP95Ms": 5.4,
-        "mountTaskMs": 49.5,
-        "resizeTaskMs": 27.4,
-        "mountTaskSlowCpuMs": 198.5,
-        "resizeTaskSlowCpuMs": 91.3
+        "frames": 603,
+        "frameMedianMs": 1,
+        "frameP95Ms": 3.9,
+        "mountTaskMs": 12.2,
+        "resizeTaskMs": 12.3,
+        "mountTaskSlowCpuMs": 27.8,
+        "resizeTaskSlowCpuMs": 18.8
       }
     }
   }

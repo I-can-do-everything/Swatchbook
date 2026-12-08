@@ -1,13 +1,14 @@
 @layer swatchbook {
   /* Defaults sit on :root so that setting them on the piece, a parent or :root all work. */
   :root {
-    --sb-ink-bleed-paper: light-dark(#f1ede4, #181a21);
+    --sb-ink-bleed-paper: light-dark(#f1ede4, #17181d);
     --sb-ink-bleed-text: light-dark(#1d1d22, #e8e2d3);
-    --sb-ink-bleed-wash: light-dark(#3c4e8f, #93a6cb);
-    --sb-ink-bleed-accent: light-dark(#9b5a3b, #cf9470);
+    --sb-ink-bleed-wash: light-dark(#3c4e8f, #4a5c9c);
+    --sb-ink-bleed-accent: light-dark(#9b5a3b, #8a4f35);
   }
 
   .sb-ink-bleed {
+    box-sizing: border-box;
     position: relative;
     isolation: isolate;
     display: grid;
@@ -60,6 +61,7 @@
     filter: invert(1);
   }
 
+  .sb-ink-bleed__front,
   .sb-ink-bleed__map,
   .sb-ink-bleed__cover {
     position: absolute;
@@ -76,13 +78,15 @@
    * The duration is nominal: the scroll timeline, or the script where there is none, maps scroll
    * progress onto it, so 0 to 1 of the way through the viewport is 0 to 1 second.
    */
-  .sb-ink-bleed__map {
+  .sb-ink-bleed__front {
     animation: sb-ink-bleed-reveal 1s linear both;
   }
 
   @supports (animation-timeline: view()) {
-    .sb-ink-bleed:not([data-sb-scroll]) .sb-ink-bleed__map {
+    .sb-ink-bleed:not([data-sb-scroll]) .sb-ink-bleed__front {
       animation-timeline: --sb-ink-bleed-view;
+      animation-range: cover calc(var(--sb-ink-bleed-from, 0) * 100%) cover
+        calc(var(--sb-ink-bleed-to, 1) * 100%);
     }
   }
 
@@ -92,24 +96,50 @@
       display: none;
     }
 
-    .sb-ink-bleed__map {
+    .sb-ink-bleed__front {
       animation: none;
     }
   }
 
   /*
-   * The map holds 0.5 / (2 - 1.5 t) for an arrival time t, so as brightness falls in a straight
-   * line from 2 to 0.5 the edge between paper and ink moves through t in a straight line too.
-   * Nothing shows before 12% of the way through the viewport, and everything by 55%.
+   * The map holds, for each point, 0.5 over the brightness at which the ink reaches it, and the
+   * contrast turns whatever is above half into paper and below it into ink. The brightness runs
+   * from 10 down to 0.5 along 0.5 over a straight line, so each level of the map is the same share
+   * of the reveal; the script sets where in the scroll the reveal starts and ends.
    */
   @keyframes sb-ink-bleed-reveal {
-    0%,
-    12% {
-      filter: brightness(2) contrast(20);
+    0% {
+      filter: brightness(10) contrast(400);
     }
-    55%,
+    10% {
+      filter: brightness(3.448) contrast(400);
+    }
+    20% {
+      filter: brightness(2.083) contrast(400);
+    }
+    30% {
+      filter: brightness(1.493) contrast(400);
+    }
+    40% {
+      filter: brightness(1.163) contrast(400);
+    }
+    50% {
+      filter: brightness(0.952) contrast(400);
+    }
+    60% {
+      filter: brightness(0.806) contrast(400);
+    }
+    70% {
+      filter: brightness(0.699) contrast(400);
+    }
+    80% {
+      filter: brightness(0.617) contrast(400);
+    }
+    90% {
+      filter: brightness(0.552) contrast(400);
+    }
     100% {
-      filter: brightness(0.5) contrast(20);
+      filter: brightness(0.5) contrast(400);
     }
   }
 }

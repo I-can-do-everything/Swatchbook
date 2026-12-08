@@ -10,7 +10,7 @@ if (!Number.isInteger(port) || port <= 0) throw new Error('SB_TEST_PORT must be 
 
 export default defineConfig({
   testDir: 'tools',
-  testMatch: ['contract/*.spec.ts'],
+  testMatch: ['contract/*.spec.ts', 'pieces/*.spec.ts'],
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [['list'], ['github']] : 'list',

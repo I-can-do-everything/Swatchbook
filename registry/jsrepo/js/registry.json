@@ -1100,7 +1100,7 @@
 		{
 			"name": "ink-bleed-react",
 			"title": "Ink bleed (react)",
-			"description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+			"description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a wash behind the words.",
 			"type": "swatchbook",
 			"add": "when-added",
 			"registryDependencies": [
@@ -1133,7 +1133,7 @@
 		{
 			"name": "ink-bleed-vue",
 			"title": "Ink bleed (vue)",
-			"description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+			"description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a wash behind the words.",
 			"type": "swatchbook",
 			"add": "when-added",
 			"registryDependencies": [
@@ -1166,7 +1166,7 @@
 		{
 			"name": "ink-bleed-svelte",
 			"title": "Ink bleed (svelte)",
-			"description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+			"description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a wash behind the words.",
 			"type": "swatchbook",
 			"add": "when-added",
 			"registryDependencies": [
@@ -1199,7 +1199,7 @@
 		{
 			"name": "ink-bleed-vanilla",
 			"title": "Ink bleed (vanilla)",
-			"description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+			"description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a wash behind the words.",
 			"type": "swatchbook",
 			"add": "when-added",
 			"registryDependencies": [

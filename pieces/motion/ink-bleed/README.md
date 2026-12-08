@@ -2,7 +2,7 @@
 
 # Ink bleed
 
-A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.
+A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a wash behind the words.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./screenshot-dark.webp" />
@@ -28,11 +28,11 @@ npx shadcn add https://raw.githubusercontent.com/I-can-do-everything/Swatchbook/
 
 By hand: copy this folder and the repository's `shared` folder, keeping their paths from the repository root so the relative imports still work. Each version needs these files:
 
-- React: `react/InkBleed.tsx`, `core/ink-bleed.ts`, `core/layout.ts`, `core/shader.ts`, `core/ink-bleed.css`, `shared/runtime/options.ts`, `shared/gl/surface.ts`, `shared/runtime/resize.ts`, `shared/runtime/media.ts`, `shared/runtime/visibility.ts`, `shared/runtime/animation.ts`, `shared/runtime/color.ts`, `shared/runtime/scroll.ts`, `shared/runtime/ticker.ts`, `shared/runtime/env.ts`, `shared/runtime/theme.ts`, `shared/runtime/random.ts`, `shared/materials/glsl.ts`, `shared/materials/ink-glsl.ts`.
-- Vue: `vue/InkBleed.vue`, `core/ink-bleed.ts`, `core/layout.ts`, `core/shader.ts`, `core/ink-bleed.css`, `shared/runtime/options.ts`, `shared/gl/surface.ts`, `shared/runtime/resize.ts`, `shared/runtime/media.ts`, `shared/runtime/visibility.ts`, `shared/runtime/animation.ts`, `shared/runtime/color.ts`, `shared/runtime/scroll.ts`, `shared/runtime/ticker.ts`, `shared/runtime/env.ts`, `shared/runtime/theme.ts`, `shared/runtime/random.ts`, `shared/materials/glsl.ts`, `shared/materials/ink-glsl.ts`.
-- Svelte: `svelte/InkBleed.svelte`, `core/ink-bleed.ts`, `core/layout.ts`, `core/shader.ts`, `core/ink-bleed.css`, `shared/runtime/options.ts`, `shared/gl/surface.ts`, `shared/runtime/resize.ts`, `shared/runtime/media.ts`, `shared/runtime/visibility.ts`, `shared/runtime/animation.ts`, `shared/runtime/color.ts`, `shared/runtime/scroll.ts`, `shared/runtime/ticker.ts`, `shared/runtime/env.ts`, `shared/runtime/theme.ts`, `shared/runtime/random.ts`, `shared/materials/glsl.ts`, `shared/materials/ink-glsl.ts`.
-- Angular: `angular/ink-bleed.component.ts`, `core/ink-bleed.ts`, `core/layout.ts`, `core/shader.ts`, `core/ink-bleed.css`, `shared/runtime/options.ts`, `shared/gl/surface.ts`, `shared/runtime/resize.ts`, `shared/runtime/media.ts`, `shared/runtime/visibility.ts`, `shared/runtime/animation.ts`, `shared/runtime/color.ts`, `shared/runtime/scroll.ts`, `shared/runtime/ticker.ts`, `shared/runtime/env.ts`, `shared/runtime/theme.ts`, `shared/runtime/random.ts`, `shared/materials/glsl.ts`, `shared/materials/ink-glsl.ts`.
-- Plain HTML: `vanilla/ink-bleed.element.ts`, `core/ink-bleed.ts`, `core/layout.ts`, `core/shader.ts`, `core/ink-bleed.css`, `shared/runtime/element.ts`, `shared/runtime/env.ts`, `shared/runtime/options.ts`, `shared/gl/surface.ts`, `shared/runtime/resize.ts`, `shared/runtime/media.ts`, `shared/runtime/visibility.ts`, `shared/runtime/animation.ts`, `shared/runtime/color.ts`, `shared/runtime/scroll.ts`, `shared/runtime/ticker.ts`, `shared/runtime/theme.ts`, `shared/runtime/random.ts`, `shared/materials/glsl.ts`, `shared/materials/ink-glsl.ts`.
+- React: `react/InkBleed.tsx`, `core/ink-bleed.ts`, `core/layout.ts`, `core/shader.ts`, `core/ink-bleed.css`, `shared/runtime/options.ts`, `shared/gl/surface.ts`, `shared/runtime/resize.ts`, `shared/runtime/media.ts`, `shared/runtime/visibility.ts`, `shared/runtime/animation.ts`, `shared/runtime/color.ts`, `shared/runtime/scroll.ts`, `shared/runtime/ticker.ts`, `shared/runtime/env.ts`, `shared/runtime/theme.ts`, `shared/materials/noise.ts`, `shared/runtime/random.ts`, `shared/materials/glsl.ts`, `shared/materials/ink-glsl.ts`.
+- Vue: `vue/InkBleed.vue`, `core/ink-bleed.ts`, `core/layout.ts`, `core/shader.ts`, `core/ink-bleed.css`, `shared/runtime/options.ts`, `shared/gl/surface.ts`, `shared/runtime/resize.ts`, `shared/runtime/media.ts`, `shared/runtime/visibility.ts`, `shared/runtime/animation.ts`, `shared/runtime/color.ts`, `shared/runtime/scroll.ts`, `shared/runtime/ticker.ts`, `shared/runtime/env.ts`, `shared/runtime/theme.ts`, `shared/materials/noise.ts`, `shared/runtime/random.ts`, `shared/materials/glsl.ts`, `shared/materials/ink-glsl.ts`.
+- Svelte: `svelte/InkBleed.svelte`, `core/ink-bleed.ts`, `core/layout.ts`, `core/shader.ts`, `core/ink-bleed.css`, `shared/runtime/options.ts`, `shared/gl/surface.ts`, `shared/runtime/resize.ts`, `shared/runtime/media.ts`, `shared/runtime/visibility.ts`, `shared/runtime/animation.ts`, `shared/runtime/color.ts`, `shared/runtime/scroll.ts`, `shared/runtime/ticker.ts`, `shared/runtime/env.ts`, `shared/runtime/theme.ts`, `shared/materials/noise.ts`, `shared/runtime/random.ts`, `shared/materials/glsl.ts`, `shared/materials/ink-glsl.ts`.
+- Angular: `angular/ink-bleed.component.ts`, `core/ink-bleed.ts`, `core/layout.ts`, `core/shader.ts`, `core/ink-bleed.css`, `shared/runtime/options.ts`, `shared/gl/surface.ts`, `shared/runtime/resize.ts`, `shared/runtime/media.ts`, `shared/runtime/visibility.ts`, `shared/runtime/animation.ts`, `shared/runtime/color.ts`, `shared/runtime/scroll.ts`, `shared/runtime/ticker.ts`, `shared/runtime/env.ts`, `shared/runtime/theme.ts`, `shared/materials/noise.ts`, `shared/runtime/random.ts`, `shared/materials/glsl.ts`, `shared/materials/ink-glsl.ts`.
+- Plain HTML: `vanilla/ink-bleed.element.ts`, `core/ink-bleed.ts`, `core/layout.ts`, `core/shader.ts`, `core/ink-bleed.css`, `shared/runtime/element.ts`, `shared/runtime/env.ts`, `shared/runtime/options.ts`, `shared/gl/surface.ts`, `shared/runtime/resize.ts`, `shared/runtime/media.ts`, `shared/runtime/visibility.ts`, `shared/runtime/animation.ts`, `shared/runtime/color.ts`, `shared/runtime/scroll.ts`, `shared/runtime/ticker.ts`, `shared/runtime/theme.ts`, `shared/materials/noise.ts`, `shared/runtime/random.ts`, `shared/materials/glsl.ts`, `shared/materials/ink-glsl.ts`.
 
 ## Usage
 
@@ -109,7 +109,7 @@ export class Example {}
 | ----------- | --------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `seed`      | number from 0 to 9999 | `1`     | Seed for where the drops land and how the paper takes them. The same seed always draws the same blooms.                                                                      |
 | `progress`  | number from 0 to 1    | not set | Holds the effect at this point of the scroll, from 0 as the piece enters at the bottom of the viewport to 1 as it leaves at the top. Left unset, the piece follows the page. |
-| `intensity` | number from 0 to 1    | `0.6`   | How much pigment the water carries, from a faint tint to a full wash. Text stays at 4.8 to 1 or better against it.                                                           |
+| `intensity` | number from 0 to 1    | `0.6`   | How much pigment the water carries, from a faint tint to a full wash. Text stays at 4.5 to 1 or better against it.                                                           |
 
 Every framework takes the same props. The plain HTML element takes them as attributes in kebab case, or as properties.
 
@@ -121,19 +121,19 @@ Every framework takes the same props. The plain HTML element takes them as attri
 
 Set these on the piece or any parent to change its colors. Each has a light and a dark value, chosen by the page's `color-scheme`.
 
-| Property                | Light     | Dark      | Description                                                             |
-| ----------------------- | --------- | --------- | ----------------------------------------------------------------------- |
-| `--sb-ink-bleed-paper`  | `#f1ede4` | `#181a21` | The sheet: cold-press watercolor paper, or indigo-dyed paper.           |
-| `--sb-ink-bleed-text`   | `#1d1d22` | `#e8e2d3` | The text, which the wash keeps at 4.8 to 1 or better.                   |
-| `--sb-ink-bleed-wash`   | `#3c4e8f` | `#93a6cb` | The main pigment: ultramarine, or a pale blue gouache on indigo.        |
-| `--sb-ink-bleed-accent` | `#9b5a3b` | `#cf9470` | The second pigment some drops carry: burnt sienna, or its pale gouache. |
+| Property                | Light     | Dark      | Description                                                                            |
+| ----------------------- | --------- | --------- | -------------------------------------------------------------------------------------- |
+| `--sb-ink-bleed-paper`  | `#f1ede4` | `#17181d` | The sheet: cold-press watercolor paper, or a blue-black sheet.                         |
+| `--sb-ink-bleed-text`   | `#1d1d22` | `#e8e2d3` | The text, which the wash keeps at 4.5 to 1 or better.                                  |
+| `--sb-ink-bleed-wash`   | `#3c4e8f` | `#4a5c9c` | The main pigment: ultramarine, or a deep ultramarine on the dark sheet.                |
+| `--sb-ink-bleed-accent` | `#9b5a3b` | `#8a4f35` | The second pigment some drops carry: burnt sienna, or a deep sienna on the dark sheet. |
 
 ## Accessibility
 
-Only the ink is decorative: the text inside is ordinary DOM text, in place, selectable and readable by assistive technology at every point of the scroll, and the wash under it keeps it at 4.8 to 1 or better. The drawn layers are hidden from assistive technology and take no pointer events. With reduced motion the text sits fully shown on the dried wash.
+Only the ink is decorative: the text inside is ordinary DOM text, in place, selectable and readable by assistive technology at every point of the scroll, and every pixel of the wash under it keeps it at 4.5 to 1 or better. A test renders the piece with the text hidden at 21 scroll positions, in both themes, at 1440 and 390 pixels wide, at the default and the highest intensity and with reduced motion, and reads the pixels inside the box of each line of text. The drawn layers are hidden from assistive technology and take no pointer events. With reduced motion the text sits fully shown on the dried wash.
 
 ## Performance
 
-The wash and the arrival map are drawn once, in one WebGL2 pass each, when the piece is mounted, resized or restyled; nothing is drawn while scrolling. The reveal is a CSS filter on a scroll-driven animation where the browser has them, which runs off the main thread; elsewhere a passive scroll listener, attached only while the piece is on screen, moves the same animation at most once a frame. The context is released off screen.
+The wash is drawn once, in one WebGL2 pass, when the piece is mounted, resized or restyled. The arrival map is worked out on the CPU at about 40,000 points, in tasks of at most 12 ms each, then drawn up to the page in a 2D canvas before the wash is drawn; nothing is read back from the GPU, and nothing is drawn while scrolling. The reveal is a CSS filter on a scroll-driven animation where the browser has them, which runs off the main thread; elsewhere a passive scroll listener, attached only while the piece is on screen, moves the same animation at most once a frame. The context is released off screen.
 
-The core is 8.4 kB compressed, including the shared code it uses. Measured with `npm run perf` on 2026-12-07 (Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.10GHz with 4 threads): while it is scrolled through with the CPU slowed four times, the main thread spends a median of 3.3 ms of its own work on it per frame, and 5.4 ms at the 95th percentile, over 175 frames. Its longest single task holds 49.5 ms of its own work at mount and 27.4 ms at a resize, or 198.5 ms and 91.3 ms with the CPU slowed four times. These figures leave out time the main thread spends waiting for the compositor and the GPU process, which software WebGL makes far longer than a real GPU does.
+The core is 10.5 kB compressed, including the shared code it uses. Measured with `npm run perf` on 2026-12-08 (Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.10GHz with 4 threads): while it is scrolled through with the CPU slowed four times, the main thread spends a median of 1 ms of its own work on it per frame, and 3.9 ms at the 95th percentile, over 603 frames. Its longest single task holds 12.2 ms of its own work at mount and 12.3 ms at a resize, or 27.8 ms and 18.8 ms with the CPU slowed four times. These figures leave out time the main thread spends waiting for the compositor and the GPU process, which software WebGL makes far longer than a real GPU does.

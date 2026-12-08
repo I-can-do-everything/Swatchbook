@@ -475,7 +475,7 @@
       "name": "ink-bleed",
       "type": "registry:component",
       "title": "Ink bleed",
-      "description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+      "description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a wash behind the words.",
       "dependencies": [],
       "categories": [
         "motion",
@@ -565,6 +565,11 @@
           "path": "swatchbook/runtime/theme.ts",
           "type": "registry:lib",
           "target": "components/swatchbook/runtime/theme.ts"
+        },
+        {
+          "path": "swatchbook/materials/noise.ts",
+          "type": "registry:lib",
+          "target": "components/swatchbook/materials/noise.ts"
         },
         {
           "path": "swatchbook/runtime/random.ts",

@@ -1,115 +1,111 @@
 import { ditherGlsl, linkGlsl, noiseGlsl } from '../../../../shared/materials/glsl';
 import { inkGlsl } from '../../../../shared/materials/ink-glsl';
-import { MAX_DROPS, SPREAD } from './layout';
+import { ALONG, MAX_DROPS, SPREAD, WARP } from './layout';
 
 /*
- * One shader, drawn twice. Coordinates are CSS pixels with y up (GLSL's way).
+ * The dried wash, drawn once. Coordinates are CSS pixels from the piece's top left, y down, the
+ * same as the layout's, so the shader and the veil's arrival map agree on every point.
  *
- * `spread` is when the ink from drop `i` reaches a point: its start plus the distance to the drop
- * to a power, so the front slows as it goes. The distance is stretched along the paper's fibers
- * and bent by a slow unevenness of the sheet. The front the veil shows is also frayed by streaks
- * that run with the fibers, so it fingers out; the blooms are not, so the first and second
- * arrivals give each point a bloom and, where the two are close, one seam where two blooms met and
- * pushed pigment into a line, wandering a little off the meeting line as a real one does.
+ * Every drop is a bloom: a disc of its own radius on paper the unevenness has pushed about (the
+ * warp `arrivals` uses), and the wash is their union, joined smoothly, so its outline is a loose
+ * run of lobes rather than a box. The ink recipe washes it: a band where it dried at the edge, a
+ * soft feathered bloom past it and grains settled in clumps along the fibers.
  *
- * With uMode 0 it writes the first arrival as a grey level for the veil above the text: 0.5 over
- * (2 - 1.5 t), so a brightness filter that falls in a straight line from 2 to 0.5 moves the
- * threshold through t in a straight line too. With uMode 1 it draws the dried wash: the wet area
- * is the text's box grown by a margin and worn by a slow unevenness, washed with the ink recipe
- * (crisp edge, dark dried rim, feathers on damp paper, granulation), thinner far from each drop,
- * with the seams and the two pigments mixing across them. Points too far past the wet area for
- * its feathers to reach are plain paper, and never wet in the map. Last, where the wash would leave the
- * text under 4.8 to 1, it is mixed back toward the paper until the text reaches it.
+ * Each point belongs to the bloom that reached it first. Where two met, the time between the
+ * first and the second arrival, over how fast that gap grows, is the distance to the line where
+ * they met. On the side of the drier bloom, the one that landed first, the later water ran in
+ * and left a frilled dark edge a few pixels off the line, a backrun; on the other side its
+ * pigment was pushed away, and it dries paler. One side only, so there is one line, never two.
+ * The two pigments run into each other a little across it.
+ *
+ * Text sits on this, so the darkest a wash may get is set by contrast. `uLimit` is the density at
+ * which each pigment reaches `uNeed`, the luminance that keeps the text at its ratio; density
+ * eases into it, and anything left past it is mixed back toward the paper in linear light until
+ * it reaches `uNeed` exactly (WCAG relative luminance, the exact sRGB curve).
  */
 export const FRAGMENT = `${linkGlsl(noiseGlsl, ditherGlsl, inkGlsl)}
 uniform vec2 uSize;
-uniform vec4 uBox;
-uniform float uMargin;
 uniform int uCount;
 uniform vec4 uDrop[${MAX_DROPS}];
+uniform vec3 uKind[${MAX_DROPS}];
 uniform float uPace;
-uniform float uSpan;
+uniform float uReach;
 uniform float uFiber;
 uniform vec2 uSeed;
 uniform vec3 uPaper;
 uniform vec3 uWash;
 uniform vec3 uAccent;
-uniform vec3 uLetters;
 uniform float uDark;
 uniform float uLoad;
-uniform int uMode;
-vec2 spread(vec2 p, int i) {
-vec2 dir = vec2(cos(uFiber), sin(uFiber));
-vec2 side = vec2(-dir.y, dir.x);
-vec2 v = p - uDrop[i].xy;
-float d = length(vec2(dot(v, dir) / 1.25, dot(v, side)));
-float s = float(i) * 17.0;
-d *= 1.0 + 0.5 * (sbFbm(p / 140.0 + s, uSeed, 3) - 0.5);
-float frayed = d * (1.0 + 0.16 * (sbFbm(vec2(dot(p, dir) / 30.0, dot(p, side) / 9.0) + s, uSeed + 3.0, 3) - 0.5));
-return uDrop[i].z + uPace * pow(vec2(d, frayed) / uSpan, vec2(${SPREAD.toFixed(2)}));
+uniform float uGrain;
+uniform vec2 uLimit;
+uniform float uNeed;
+vec3 toLinear(vec3 c) {
+return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
 }
-float box(vec2 p) {
-vec2 c = (uBox.xy + uBox.zw) * 0.5;
-vec2 h = (uBox.zw - uBox.xy) * 0.5 + uMargin;
-float r = min(uMargin * 1.6, min(h.x, h.y));
-vec2 q = abs(p - c) - h + r;
-return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+vec3 toSrgb(vec3 c) {
+return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
 }
-float wet(vec2 p, float b) {
-return b + (sbFbm(p / 130.0, uSeed + 11.0, 3) - 0.5) * uMargin * 1.5 + (sbFbm(p / 23.0, uSeed + 19.0, 2) - 0.5) * 5.0;
-}
-vec3 linear(vec3 c) {
-return pow(max(c, 0.0), vec3(2.2));
-}
-float luminance(vec3 c) {
-return dot(linear(c), vec3(0.2126, 0.7152, 0.0722));
+float lum(vec3 c) {
+return dot(toLinear(c), vec3(0.2126, 0.7152, 0.0722));
 }
 void main() {
 float ratio = uResolution.x / uSize.x;
-vec2 p = gl_FragCoord.xy / ratio;
+vec2 p = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) / ratio;
 float aa = 0.75 / ratio;
-float dither = sbDither(gl_FragCoord.xy);
-float b = box(p);
-if (b > uMargin * 0.75 + 40.0) {
-outColor = vec4(uMode == 0 ? vec3(1.0) : uPaper + dither, 1.0);
-return;
-}
-float front = 9.0;
-float t1 = 9.0;
-float t2 = 9.0;
-int i1 = 0;
-int i2 = 0;
+vec2 w = p + ${WARP.toFixed(1)} * (vec2(sbFbm(p / 150.0, uSeed + 3.0, 3), sbFbm(p / 150.0 + vec2(7.3, 0.0), uSeed + 5.0, 3)) - 0.5);
+float c = cos(uFiber), s = sin(uFiber);
+float soft = uReach * 0.35;
+float sd = 1e5;
+float mixed = 0.0, weights = 1e-6;
+float t1 = 1e5, t2 = 1e5;
+int i1 = 0, i2 = 0;
+vec2 g1 = vec2(0.0), g2 = vec2(0.0);
 for (int i = 0; i < ${MAX_DROPS}; i++) {
 if (i >= uCount) break;
-vec2 t = spread(p, i);
-front = min(front, t.y);
-if (t.x < t1) { t2 = t1; i2 = i1; t1 = t.x; i1 = i; } else if (t.x < t2) { t2 = t.x; i2 = i; }
+vec2 d = w - uDrop[i].xy;
+float e = length(d) - uDrop[i].w;
+float weight = exp(-dot(d, d) / (0.5 * uReach * uReach));
+mixed += weight * uKind[i].x;
+weights += weight;
+float h = max(soft - abs(sd - e), 0.0) / soft;
+sd = min(sd, e) - h * h * soft * 0.25;
+vec2 a = vec2((d.x * c + d.y * s) / ${ALONG.toFixed(2)}, d.y * c - d.x * s);
+float len = max(length(a), 1e-3);
+float t = uDrop[i].z + uPace * pow(len / uReach, ${SPREAD.toFixed(2)});
+vec2 grad = uPace * ${SPREAD.toFixed(2)} * pow(len / uReach, ${(SPREAD - 1).toFixed(2)}) / (uReach * len) * vec2(c * a.x / ${ALONG.toFixed(2)} - s * a.y, s * a.x / ${ALONG.toFixed(2)} + c * a.y);
+if (t < t1) { t2 = t1; i2 = i1; g2 = g1; t1 = t; i1 = i; g1 = grad; }
+else if (t < t2) { t2 = t; i2 = i; g2 = grad; }
 }
-if (uMode == 0) {
-float t = 0.08 + 0.84 * clamp(front, 0.0, 1.0);
-outColor = vec4(vec3(0.5 / (2.0 - 1.5 * t) + dither), 1.0);
+float dither = sbDither(gl_FragCoord.xy);
+if (sd > 40.0) {
+outColor = vec4(uPaper + dither, 1.0);
 return;
 }
-float sd = wet(p, b);
-float density = sbInkWash(sd, p, uSeed, uFiber, 9.0, 0.85, mix(0.45, 0.25, uDark), uLoad, aa);
-density *= 1.0 - 0.45 * smoothstep(0.0, 0.5, t1 - uDrop[i1].z);
-float g = t2 - t1;
-float w = max(fwidth(g), 0.00001) * ratio;
-float inside = 1.0 - smoothstep(-2.0, 2.0, sd);
-float wander = max(0.0, sbFbm(p / 7.0, uSeed + 41.0, 2) - 0.4) * 6.0 * w;
-float seam = uCount > 1 ? (1.0 - smoothstep(0.0, 1.6 * w, abs(g - wander))) * inside : 0.0;
-density += uLoad * 1.1 * seam;
-vec3 c1 = uDrop[i1].w > 0.5 ? uAccent : uWash;
-vec3 c2 = uDrop[i2].w > 0.5 ? uAccent : uWash;
-vec3 pigment = mix(c1, c2, 0.5 * (1.0 - smoothstep(0.0, 8.0 * w, g)));
+float dist = (t2 - t1) / max(length(g2 - g1), 1e-7);
+float near = uCount > 1 ? 1.0 - smoothstep(-2.0, 2.0, sd) : 0.0;
+float across = 0.5 * exp(-dist / 8.0) * near;
+float load = uLoad * mix(uKind[i1].y, uKind[i2].y, across);
+float density = sbInkWash(sd, p, uSeed, uFiber, 6.0, 0.55, uGrain, load, aa);
+float grown = mix((t1 - uDrop[i1].z) / uPace, (t2 - uDrop[i2].z) / uPace, across);
+density *= 0.88 + 0.24 * smoothstep(0.2, 1.0, grown);
+bool later = uDrop[i1].z >= uDrop[i2].z;
+float x = later ? dist : -dist;
+float wet = (later ? uKind[i1].z : uKind[i2].z) * near;
+float frill = 3.0 + 10.0 * sbFbm(p / 18.0, uSeed + 41.0, 3);
+float tide = smoothstep(0.3, 0.7, sbFbm(p / 70.0, uSeed + 43.0, 2));
+float edge = x + frill;
+density *= 1.0 - 0.3 * wet * smoothstep(-1.0, 1.0, edge) * exp(-max(edge, 0.0) / 22.0);
+density += load * (0.35 + 0.45 * tide) * exp(-pow(edge / (1.2 + 1.2 * tide), 2.0)) * wet;
+float k = smoothstep(0.32, 0.58, mixed / weights + 0.5 * (sbFbm(p / 70.0, uSeed + 47.0, 3) - 0.5));
+vec3 pigment = mix(uWash, uAccent, k);
+float limit = mix(uLimit.x, uLimit.y, k);
+float knee = 0.7 * limit;
+if (density > knee) density = knee + (limit - knee) * (1.0 - exp(-(density - knee) / (limit - knee)));
 vec3 color = sbInkOver(uPaper, pigment, density, uDark);
-float lt = luminance(uLetters);
-float lc = luminance(color);
-float lp = luminance(uPaper);
-bool light = lt > lp;
-float need = light ? (lt + 0.05) / 4.8 - 0.05 : 4.8 * (lt + 0.05) - 0.05;
-float lack = light ? lc - need : need - lc;
-if (lack > 0.0) color = pow(mix(linear(color), linear(uPaper), clamp(lack / max(abs(lp - lc), 0.0001), 0.0, 1.0)), vec3(1.0 / 2.2));
+float lc = lum(color);
+float off = uDark > 0.5 ? lc - uNeed : uNeed - lc;
+if (off > 0.0) color = toSrgb(mix(toLinear(color), toLinear(uPaper), clamp(off / max(abs(lum(uPaper) - lc), 1e-4), 0.0, 1.0)));
 outColor = vec4(color + dither, 1.0);
 }
 `;

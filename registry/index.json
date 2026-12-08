@@ -238,7 +238,7 @@
       "name": "Ink bleed",
       "category": "motion",
       "material": "ink",
-      "description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a pale wash behind the words.",
+      "description": "A passage of text appears as ink blooms through damp paper while it scrolls into view, and dries to a wash behind the words.",
       "added": "1.0.0",
       "animated": false,
       "template": "scroll",
@@ -269,16 +269,16 @@
           "js"
         ]
       },
-      "coreBytes": 8595,
+      "coreBytes": 10742,
       "mainThread": {
         "driver": "scroll",
-        "frames": 175,
-        "frameMedianMs": 3.3,
-        "frameP95Ms": 5.4,
-        "mountTaskMs": 49.5,
-        "resizeTaskMs": 27.4,
-        "mountTaskSlowCpuMs": 198.5,
-        "resizeTaskSlowCpuMs": 91.3
+        "frames": 603,
+        "frameMedianMs": 1,
+        "frameP95Ms": 3.9,
+        "mountTaskMs": 12.2,
+        "resizeTaskMs": 12.3,
+        "mountTaskSlowCpuMs": 27.8,
+        "resizeTaskSlowCpuMs": 18.8
       },
       "file": "pieces/ink-bleed.json"
     },
