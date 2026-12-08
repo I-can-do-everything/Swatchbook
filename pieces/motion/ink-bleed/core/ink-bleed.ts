@@ -22,7 +22,7 @@ import {
 import { onThemeChange } from '../../../../shared/runtime/theme';
 import { nextFrame } from '../../../../shared/runtime/ticker';
 import { observeVisibility } from '../../../../shared/runtime/visibility';
-import { arrivals, type Bloom, type Box, layOut, MAX_DROPS, WARP } from './layout';
+import { arrivals, type Bloom, type Box, layOut, MAX_DROPS, MAX_STAINS, WARP } from './layout';
 import { FRAGMENT } from './shader';
 
 export interface InkBleedOptions {
@@ -184,7 +184,8 @@ export function mount(
   let surface: GlSurface | null | undefined;
   let program: GlProgram | undefined;
   const drops = new Float32Array(MAX_DROPS * 4);
-  const kinds = new Float32Array(MAX_DROPS * 3);
+  const kinds = new Float32Array(MAX_DROPS * 2);
+  const stains = new Float32Array(MAX_STAINS * 3);
 
   /** The box the text takes up, from the piece's own children, in CSS pixels. */
   function textBox(): Box {
@@ -385,15 +386,21 @@ export function mount(
     if (!surface || !program) return;
     drops.fill(0);
     kinds.fill(0);
+    stains.fill(0);
+    for (const [index, stain] of bloom.stains.slice(0, MAX_STAINS).entries()) {
+      stains.set([stain.x, stain.y, stain.radius], index * 3);
+    }
     for (const [index, drop] of bloom.drops.entries()) {
       drops.set([drop.x, drop.y, drop.start, drop.radius], index * 4);
-      kinds.set([drop.pigment, drop.load, drop.wet], index * 3);
+      kinds.set([drop.load, drop.wet], index * 2);
     }
     program
       .set('uSize', [width, height])
       .set('uCount', bloom.drops.length)
       .set('uDrop', drops)
       .set('uKind', kinds)
+      .set('uStains', Math.min(MAX_STAINS, bloom.stains.length))
+      .set('uStain', stains)
       .set('uPace', bloom.pace)
       .set('uReach', bloom.reach)
       .set('uFiber', bloom.fiber)

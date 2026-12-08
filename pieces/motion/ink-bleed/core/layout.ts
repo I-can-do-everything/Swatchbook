@@ -1,4 +1,4 @@
-import { fbm, type NoiseSeed, valueNoise } from '../../../../shared/materials/noise';
+import { type NoiseSeed, valueNoise } from '../../../../shared/materials/noise';
 import { createRandom } from '../../../../shared/runtime/random';
 
 /** A box in CSS pixels, measured from the piece's top left corner. */
@@ -12,21 +12,32 @@ export interface Box {
 /**
  * Where a drop of ink lands (CSS pixels from the piece's top left), when (in view progress, 0 as
  * the piece enters at the bottom of the viewport and 1 as it leaves at the top), how far its
- * bloom spreads before it meets the others, which pigment it carries (0 or 1) and how much.
+ * bloom spreads before it meets the others, and how much pigment it carries.
  */
 export interface Drop {
   x: number;
   y: number;
   start: number;
   radius: number;
-  pigment: number;
   load: number;
   /** 1 for a drop that lands wetter than the paper round it, and runs back into its neighbors. */
   wet: number;
 }
 
+/** A round bloom of the second pigment, in CSS pixels: where it was dropped and how far it ran. */
+export interface Stain {
+  x: number;
+  y: number;
+  radius: number;
+}
+
 export interface Bloom {
   drops: Drop[];
+  /**
+   * The second pigment, dropped into the first while it was wet: a few overlapping blooms that
+   * the shader joins into one irregular patch.
+   */
+  stains: Stain[];
   /** The distance a bloom spreads in `pace`, in CSS pixels. */
   reach: number;
   /** The view progress a bloom takes to spread `reach`. */
@@ -42,6 +53,8 @@ export interface Bloom {
 
 /** The most drops the shader takes. */
 export const MAX_DROPS = 40;
+/** The most blooms of the second pigment the shader takes. */
+export const MAX_STAINS = 8;
 /** A bloom spreads with distance to this power, so it slows as it goes, like water soaking out. */
 export const SPREAD = 1.7;
 /** Where a line is in the viewport when its drop lands: this share of the way down from the top. */
@@ -105,7 +118,6 @@ export function layOut(
         start: 0,
         // Drops on the outside run further out or stop short, so the edge is lobed.
         radius: cell * (edgeX || edgeY ? random.range(0.6, 1.05) : random.range(0.8, 1)),
-        pigment: 0,
         load: random.range(0.85, 1.15),
         wet: random.next() < 0.2 ? 1 : 0,
       });
@@ -120,23 +132,41 @@ export function layOut(
     const lands = (viewport * (1 - LAND + late + random.range(-0.03, 0.03)) + drop.y) / travel;
     drop.start = Math.min(end - pace * 1.2, Math.max(0.01, lands));
   }
-  // One patch of the second pigment, about one drop in four: those nearest a drop picked at
-  // random, by a distance the noise bends so the patch is not round.
-  const centre = drops[Math.floor(random.next() * drops.length)] ?? { x: 0, y: 0 };
-  const ranked = drops
-    .map((drop) => ({
-      drop,
-      value:
-        2 * fbm(drop.x / 380, drop.y / 380, noise, 2) -
-        Math.hypot(drop.x - centre.x, drop.y - centre.y) / cell,
-    }))
-    .sort((a, b) => b.value - a.value);
-  for (const [index, { drop }] of ranked.entries()) {
-    if (index < Math.round(drops.length * 0.25)) drop.pigment = 1;
+  const stains: Stain[] = [];
+  // The second pigment lands on one drop, sometimes two, and runs out from it in a main bloom
+  // and a few smaller lobes at uneven angles and distances, so the patch it leaves is lumpy and
+  // never takes the shape of the grid.
+  // It lands on the text rather than at its sides, where it could run off the piece.
+  const inner = drops.filter(
+    (drop) =>
+      drop.x > text.x + text.width * 0.15 &&
+      drop.x < text.x + text.width * 0.85 &&
+      drop.y > text.y &&
+      drop.y < text.y + text.height,
+  );
+  const landing = inner.length > 0 ? inner : drops;
+  const patches = drops.length > 8 && random.next() < 0.5 ? 2 : 1;
+  for (let patch = 0; patch < patches; patch++) {
+    const centre = landing[Math.floor(random.next() * landing.length)];
+    if (!centre) break;
+    const main = cell * (patch === 0 ? random.range(0.8, 1.05) : random.range(0.4, 0.55));
+    stains.push({ x: centre.x, y: centre.y, radius: main });
+    const lobes = patch === 0 ? 4 : 1;
+    const turn = random.range(0, Math.PI * 2);
+    for (let lobe = 0; lobe < lobes; lobe++) {
+      const angle = turn + ((lobe + random.range(-0.35, 0.35)) * Math.PI * 2) / lobes;
+      const distance = main * random.range(0.6, 1.05);
+      stains.push({
+        x: centre.x + Math.cos(angle) * distance,
+        y: centre.y + Math.sin(angle) * distance,
+        radius: main * random.range(0.3, 0.65),
+      });
+    }
   }
   drops.sort((a, b) => a.start - b.start);
   return {
     drops,
+    stains,
     reach: cell,
     pace,
     fiber: random.range(-0.5, 0.5),

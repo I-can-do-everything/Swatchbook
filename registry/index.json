@@ -269,16 +269,16 @@
           "js"
         ]
       },
-      "coreBytes": 10710,
+      "coreBytes": 10883,
       "mainThread": {
         "driver": "scroll",
-        "frames": 619,
-        "frameMedianMs": 2.1,
-        "frameP95Ms": 4.3,
-        "mountTaskMs": 11.1,
-        "resizeTaskMs": 12.1,
-        "mountTaskSlowCpuMs": 26,
-        "resizeTaskSlowCpuMs": 14.1
+        "frames": 599,
+        "frameMedianMs": 1.5,
+        "frameP95Ms": 4.5,
+        "mountTaskMs": 10.9,
+        "resizeTaskMs": 11.2,
+        "mountTaskSlowCpuMs": 29.8,
+        "resizeTaskSlowCpuMs": 14
       },
       "file": "pieces/ink-bleed.json"
     },
