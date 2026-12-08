@@ -97,13 +97,18 @@ export function fakeResize() {
     get observers() {
       return observers.size;
     },
-    resize(target: Element, width: number, height: number) {
+    /** Reports a new content box; `vertical` lays the element out in a vertical writing mode. */
+    resize(target: Element, width: number, height: number, vertical = false) {
       for (const observer of [...observers]) {
         if (!observer.targets.has(target)) continue;
         const entry = {
           target,
           contentRect: { width, height },
-          contentBoxSize: [{ inlineSize: width, blockSize: height }],
+          contentBoxSize: [
+            vertical
+              ? { inlineSize: height, blockSize: width }
+              : { inlineSize: width, blockSize: height },
+          ],
         } as unknown as ResizeObserverEntry;
         observer.callback([entry], observer as unknown as ResizeObserver);
       }

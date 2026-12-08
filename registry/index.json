@@ -69,7 +69,7 @@
           "js"
         ]
       },
-      "coreBytes": 11757,
+      "coreBytes": 11723,
       "mainThread": {
         "driver": "pointer",
         "frames": 34,
@@ -119,7 +119,7 @@
           "js"
         ]
       },
-      "coreBytes": 9110,
+      "coreBytes": 9075,
       "mainThread": {
         "driver": "pointer",
         "frames": 39,
@@ -169,7 +169,7 @@
           "js"
         ]
       },
-      "coreBytes": 6013,
+      "coreBytes": 5981,
       "mainThread": {
         "driver": "press",
         "frames": 202,
@@ -219,7 +219,7 @@
           "js"
         ]
       },
-      "coreBytes": 10898,
+      "coreBytes": 10856,
       "mainThread": {
         "driver": "pointer",
         "frames": 270,
@@ -269,7 +269,7 @@
           "js"
         ]
       },
-      "coreBytes": 10742,
+      "coreBytes": 10710,
       "mainThread": {
         "driver": "scroll",
         "frames": 603,
@@ -319,7 +319,7 @@
           "js"
         ]
       },
-      "coreBytes": 6372,
+      "coreBytes": 6334,
       "mainThread": {
         "driver": "scroll",
         "frames": 595,

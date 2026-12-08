@@ -85,7 +85,7 @@
   },
   "performance": {
     "notes": "The wash is drawn once, in one WebGL2 pass, when the piece is mounted, resized or restyled. The arrival map is worked out on the CPU at about 40,000 points, in tasks of at most 12 ms each, then drawn up to the page in a 2D canvas before the wash is drawn; nothing is read back from the GPU, and nothing is drawn while scrolling. The reveal is a CSS filter on a scroll-driven animation where the browser has them, which runs off the main thread; elsewhere a passive scroll listener, attached only while the piece is on screen, moves the same animation at most once a frame. The context is released off screen.",
-    "coreBytes": 10742,
+    "coreBytes": 10710,
     "mainThread": {
       "method": "npm run perf: a Chromium trace of the plain HTML version at 1440 by 900 and a pixel ratio of 2. Frame figures are the main thread's own work per frame while the piece is driven, with the CPU slowed 4 times. Mount and resize figures are the own work of the longest single task, at the machine's own speed and slowed 4 times. Own work leaves out time blocked in the compositor commit and in synchronous waits on the GPU process, such as shader compile and link and readbacks.",
       "environment": "Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.10GHz with 4 threads",

@@ -16,10 +16,9 @@ let observer: ResizeObserver | undefined;
 function getObserver(): ResizeObserver {
   observer ??= new ResizeObserver((entries) => {
     for (const entry of entries) {
-      const box = entry.contentBoxSize?.[0];
-      const size = box
-        ? { width: box.inlineSize, height: box.blockSize }
-        : { width: entry.contentRect.width, height: entry.contentRect.height };
+      // contentRect is the content box as width and height; contentBoxSize holds inline and
+      // block sizes, which trade places in a vertical writing mode.
+      const size = { width: entry.contentRect.width, height: entry.contentRect.height };
       lastSize.set(entry.target, size);
       for (const callback of watchers.get(entry.target) ?? []) callback(size);
     }

@@ -25,6 +25,16 @@ describe('observeSize', () => {
     stopB();
     expect(ro.observers).toBe(0);
   });
+
+  it('reports width and height, not the inline and block sizes, in a vertical writing mode', () => {
+    const ro = fakeResize();
+    const element = document.createElement('div');
+    const sizes: Array<{ width: number; height: number }> = [];
+    const stop = observeSize(element, (size) => sizes.push(size));
+    ro.resize(element, 320, 200, true);
+    expect(sizes).toEqual([{ width: 320, height: 200 }]);
+    stop();
+  });
 });
 
 describe('pixelRatio and fitCanvas', () => {
