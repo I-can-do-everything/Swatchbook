@@ -145,18 +145,18 @@
     "notes": "Markup and CSS, with one small canvas in the stub, which is screened with a CSS gradient. The impression is inked once per press, theme or size change; the frame and the type are inked as two plates, and with the CPU slowed four times one press takes 26 to 34 ms of script (the median of seven presses at a pixel ratio of 2, for Approved and Received in full in each theme). The press is a 340 ms Web Animation that reduced motion leaves out.",
     "coreBytes": 5981,
     "mainThread": {
-      "method": "npm run perf: a Chromium trace of the plain HTML version at 1440 by 900 and a pixel ratio of 2. Frame figures are the main thread's own work per frame while the piece is driven, with the CPU slowed 4 times. Mount and resize figures are the own work of the longest single task, at the machine's own speed and slowed 4 times. Own work leaves out time blocked in the compositor commit and in synchronous waits on the GPU process, such as shader compile and link and readbacks.",
-      "environment": "Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.30GHz with 4 threads",
-      "measured": "2026-12-07",
+      "method": "npm run perf: a Chromium trace of the plain HTML version at 1440 by 900 and a pixel ratio of 2. Frame figures are the main thread's own work per frame while the piece is driven, with the CPU slowed 4 times. Mount and resize figures are the own work of the longest single task, at the machine's own speed and slowed 4 times. Own work is the processor time the main thread spent on the task, read from the trace's thread durations, so time blocked on the compositor, the GPU process or anything else is left out, and so is what the CPU throttle spins inside calls Chromium marks as blocking.",
+      "environment": "chrome-headless-shell 158.0.8127.88 headless, compositing and WebGL on SwiftShader, Linux x64, Intel(R) Xeon(R) Processor @ 2.10GHz with 4 threads",
+      "measured": "2026-12-08",
       "values": {
         "driver": "press",
-        "frames": 202,
-        "frameMedianMs": 4.6,
-        "frameP95Ms": 31.5,
-        "mountTaskMs": 3.5,
-        "resizeTaskMs": 0.5,
-        "mountTaskSlowCpuMs": 15.2,
-        "resizeTaskSlowCpuMs": 1.7
+        "frames": 200,
+        "frameMedianMs": 5.3,
+        "frameP95Ms": 35.4,
+        "mountTaskMs": 4.7,
+        "resizeTaskMs": 0.8,
+        "mountTaskSlowCpuMs": 29.5,
+        "resizeTaskSlowCpuMs": 5.3
       }
     }
   },

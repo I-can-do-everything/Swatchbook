@@ -72,13 +72,13 @@
       "coreBytes": 11947,
       "mainThread": {
         "driver": "pointer",
-        "frames": 34,
-        "frameMedianMs": 6.3,
-        "frameP95Ms": 22.7,
-        "mountTaskMs": 23.4,
-        "resizeTaskMs": 2.5,
-        "mountTaskSlowCpuMs": 70.9,
-        "resizeTaskSlowCpuMs": 11.8
+        "frames": 436,
+        "frameMedianMs": 3.2,
+        "frameP95Ms": 11.1,
+        "mountTaskMs": 21.7,
+        "resizeTaskMs": 2,
+        "mountTaskSlowCpuMs": 78.9,
+        "resizeTaskSlowCpuMs": 9.3
       },
       "file": "pieces/clay-field.json"
     },
@@ -122,13 +122,13 @@
       "coreBytes": 9249,
       "mainThread": {
         "driver": "pointer",
-        "frames": 39,
-        "frameMedianMs": 4.6,
-        "frameP95Ms": 24.8,
-        "mountTaskMs": 9.2,
-        "resizeTaskMs": 1.6,
-        "mountTaskSlowCpuMs": 44.9,
-        "resizeTaskSlowCpuMs": 9.6
+        "frames": 558,
+        "frameMedianMs": 4.1,
+        "frameP95Ms": 13.8,
+        "mountTaskMs": 7.8,
+        "resizeTaskMs": 1.1,
+        "mountTaskSlowCpuMs": 49.4,
+        "resizeTaskSlowCpuMs": 23.7
       },
       "file": "pieces/pool-light.json"
     },
@@ -172,13 +172,13 @@
       "coreBytes": 5981,
       "mainThread": {
         "driver": "press",
-        "frames": 202,
-        "frameMedianMs": 4.6,
-        "frameP95Ms": 31.5,
-        "mountTaskMs": 3.5,
-        "resizeTaskMs": 0.5,
-        "mountTaskSlowCpuMs": 15.2,
-        "resizeTaskSlowCpuMs": 1.7
+        "frames": 200,
+        "frameMedianMs": 5.3,
+        "frameP95Ms": 35.4,
+        "mountTaskMs": 4.7,
+        "resizeTaskMs": 0.8,
+        "mountTaskSlowCpuMs": 29.5,
+        "resizeTaskSlowCpuMs": 5.3
       },
       "file": "pieces/stamp.json"
     },
@@ -222,13 +222,13 @@
       "coreBytes": 10893,
       "mainThread": {
         "driver": "pointer",
-        "frames": 270,
-        "frameMedianMs": 5.6,
-        "frameP95Ms": 11.3,
-        "mountTaskMs": 12.6,
-        "resizeTaskMs": 10.9,
-        "mountTaskSlowCpuMs": 30.6,
-        "resizeTaskSlowCpuMs": 33.9
+        "frames": 614,
+        "frameMedianMs": 7.6,
+        "frameP95Ms": 14.2,
+        "mountTaskMs": 6.9,
+        "resizeTaskMs": 8.2,
+        "mountTaskSlowCpuMs": 28.4,
+        "resizeTaskSlowCpuMs": 29.4
       },
       "file": "pieces/diorama.json"
     },
@@ -272,13 +272,13 @@
       "coreBytes": 10710,
       "mainThread": {
         "driver": "scroll",
-        "frames": 603,
-        "frameMedianMs": 1,
-        "frameP95Ms": 3.9,
-        "mountTaskMs": 12.2,
-        "resizeTaskMs": 12.3,
-        "mountTaskSlowCpuMs": 27.8,
-        "resizeTaskSlowCpuMs": 18.8
+        "frames": 619,
+        "frameMedianMs": 2.1,
+        "frameP95Ms": 4.3,
+        "mountTaskMs": 11.1,
+        "resizeTaskMs": 12.1,
+        "mountTaskSlowCpuMs": 26,
+        "resizeTaskSlowCpuMs": 14.1
       },
       "file": "pieces/ink-bleed.json"
     },
@@ -322,13 +322,13 @@
       "coreBytes": 6334,
       "mainThread": {
         "driver": "scroll",
-        "frames": 595,
-        "frameMedianMs": 1.5,
-        "frameP95Ms": 9.8,
-        "mountTaskMs": 15.8,
-        "resizeTaskMs": 16.8,
-        "mountTaskSlowCpuMs": 66.1,
-        "resizeTaskSlowCpuMs": 28.5
+        "frames": 599,
+        "frameMedianMs": 1.7,
+        "frameP95Ms": 3.8,
+        "mountTaskMs": 15.1,
+        "resizeTaskMs": 5.5,
+        "mountTaskSlowCpuMs": 70.5,
+        "resizeTaskSlowCpuMs": 41.8
       },
       "file": "pieces/through-line.json"
     }

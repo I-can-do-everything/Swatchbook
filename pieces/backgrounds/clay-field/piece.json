@@ -124,18 +124,18 @@
     "notes": "One full-surface WebGL2 shader. The surface is cut into at most 192 tiles, and each pixel only looks at the forms whose outline or shadow reaches its tile. The physics of up to 26 forms runs on the main thread in fixed steps of 1/120 s and writes the shader's inputs into arrays made once at mount. Nothing is drawn while the table is at rest, the context is released off screen, and the resolution drops when frames run long.",
     "coreBytes": 11947,
     "mainThread": {
-      "method": "npm run perf: a Chromium trace of the plain HTML version at 1440 by 900 and a pixel ratio of 2. Frame figures are the main thread's own work per frame while the piece is driven, with the CPU slowed 4 times. Mount and resize figures are the own work of the longest single task, at the machine's own speed and slowed 4 times. Own work leaves out time blocked in the compositor commit and in synchronous waits on the GPU process, such as shader compile and link and readbacks.",
-      "environment": "Chromium 158.0.8127.88 headless with SwiftShader software WebGL, Linux x64, Intel(R) Xeon(R) Processor @ 2.30GHz with 4 threads",
-      "measured": "2026-12-07",
+      "method": "npm run perf: a Chromium trace of the plain HTML version at 1440 by 900 and a pixel ratio of 2. Frame figures are the main thread's own work per frame while the piece is driven, with the CPU slowed 4 times. Mount and resize figures are the own work of the longest single task, at the machine's own speed and slowed 4 times. Own work is the processor time the main thread spent on the task, read from the trace's thread durations, so time blocked on the compositor, the GPU process or anything else is left out, and so is what the CPU throttle spins inside calls Chromium marks as blocking.",
+      "environment": "chrome-headless-shell 158.0.8127.88 headless, compositing and WebGL on SwiftShader, Linux x64, Intel(R) Xeon(R) Processor @ 2.10GHz with 4 threads",
+      "measured": "2026-12-08",
       "values": {
         "driver": "pointer",
-        "frames": 34,
-        "frameMedianMs": 6.3,
-        "frameP95Ms": 22.7,
-        "mountTaskMs": 23.4,
-        "resizeTaskMs": 2.5,
-        "mountTaskSlowCpuMs": 70.9,
-        "resizeTaskSlowCpuMs": 11.8
+        "frames": 436,
+        "frameMedianMs": 3.2,
+        "frameP95Ms": 11.1,
+        "mountTaskMs": 21.7,
+        "resizeTaskMs": 2,
+        "mountTaskSlowCpuMs": 78.9,
+        "resizeTaskSlowCpuMs": 9.3
       }
     }
   }
