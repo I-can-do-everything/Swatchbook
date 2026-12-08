@@ -23,47 +23,78 @@ const thread = (pid: number, tid: number, name: string): TraceEvent => ({
 
 // Times in the trace are microseconds; `ms` keeps the fixtures readable.
 const ms = (value: number) => value * 1000;
-const span = (name: string, start: number, length: number, pid = 1): TraceEvent => ({
+const span = (name: string, start: number, length: number, cpu?: number, pid = 1): TraceEvent => ({
   name,
   ph: 'X',
   ts: ms(start),
   dur: ms(length),
+  ...(cpu === undefined ? {} : { tdur: ms(cpu) }),
   pid,
   tid: 1,
 });
 
-const events: TraceEvent[] = [
-  thread(1, 1, 'CrRendererMain'),
-  thread(2, 1, 'CrRendererMain'),
-  thread(1, 2, 'Compositor'),
-  span('ThreadControllerImpl::RunTask', 0, 1, 2),
-  // A 100 ms task: 60 ms of script, 20 of which wait on the GPU process, then a 25 ms commit.
-  span('ThreadControllerImpl::RunTask', 0, 100),
-  span('ThreadControllerImpl::RunTask', 5, 1),
-  span('FunctionCall', 0, 60),
-  span('GpuChannel::WaitForGetOffsetInRange', 10, 20),
-  span('CommandBufferProxyImpl::WaitForGetOffset', 12, 15),
-  span('WebFrameWidgetImpl::BeginMainFrame', 65, 30),
-  span('Commit', 70, 25),
-  span('ThreadControllerImpl::RunTask', 118, 10),
-  span('WebFrameWidgetImpl::BeginMainFrame', 120, 5),
-  span('ThreadControllerImpl::RunTask', 130, 3),
-  span('ThreadControllerImpl::RunTask', 149, 2),
-  span('WebFrameWidgetImpl::BeginMainFrame', 150, 1),
-  { name: 'TimeStamp', ph: 'I', ts: ms(110), pid: 1, tid: 1, args: { data: { message: 'go' } } },
-];
+/**
+ * A 100 ms task that used the processor for 50 ms: 60 ms of script, 20 of which wait on the GPU
+ * process and 2 of which the thread lost to another process, then a 25 ms commit, 3 ms of which
+ * run on the main thread. Thread durations are left out when `cpu` is false.
+ */
+function trace(cpu: boolean): TraceEvent[] {
+  const time = (value: number) => (cpu ? value : undefined);
+  return [
+    thread(1, 1, 'CrRendererMain'),
+    thread(2, 1, 'CrRendererMain'),
+    thread(1, 2, 'Compositor'),
+    span('ThreadControllerImpl::RunTask', 0, 1, time(1), 2),
+    span('ThreadControllerImpl::RunTask', 0, 100, time(50)),
+    span('ThreadControllerImpl::RunTask', 5, 1, time(1)),
+    span('FunctionCall', 0, 60, time(38)),
+    span('v8.callFunction', 2, 40, time(30)),
+    span('GpuChannel::WaitForGetOffsetInRange', 10, 20, time(0)),
+    span('CommandBufferProxyImpl::WaitForGetOffset', 12, 15, time(0)),
+    span('WebFrameWidgetImpl::BeginMainFrame', 65, 30, time(12)),
+    span('Commit', 70, 25, time(3)),
+    span('ThreadControllerImpl::RunTask', 118, 10, time(10)),
+    span('WebFrameWidgetImpl::BeginMainFrame', 120, 5, time(5)),
+    span('ThreadControllerImpl::RunTask', 130, 3, time(3)),
+    span('ThreadControllerImpl::RunTask', 149, 2, time(2)),
+    span('WebFrameWidgetImpl::BeginMainFrame', 150, 1, time(1)),
+    // Chromium tearing down a widget: the main thread waits 1.8 s for the GPU process, on the
+    // compositor thread, in an event the trace does not name as a wait.
+    span('ThreadControllerImpl::RunTask', 300, 1800, time(0.7)),
+    span('LayerTreeHost::~LayerTreeHost', 300, 1800, time(0.7)),
+    span('ProxyMain::Stop', 300, 1800, time(0.6)),
+    { name: 'TimeStamp', ph: 'I', ts: ms(110), pid: 1, tid: 1, args: { data: { message: 'go' } } },
+  ];
+}
+const events = trace(true);
 
 describe('mainThreadTasks', () => {
   const tasks = mainThreadTasks(events);
 
   it('reads the busiest renderer main thread and drops nested tasks', () => {
-    expect(tasks.map((task) => task.totalMs)).toEqual([100, 10, 3, 2]);
+    expect(tasks.map((task) => task.totalMs)).toEqual([100, 10, 3, 2, 1800]);
   });
 
-  it('leaves time blocked in the commit and on the GPU process out of own work', () => {
+  it('counts the processor time of a task as its own work, and the rest as waiting', () => {
     expect(tasks[0]).toMatchObject({
       totalMs: 100,
+      ownMs: 50,
+      waitMs: 50,
+      scriptMs: 38,
+      commitMs: 25,
+      gpuMs: 20,
+    });
+  });
+
+  it('leaves out a wait that the trace does not name', () => {
+    expect(tasks[4]).toMatchObject({ totalMs: 1800, ownMs: 0.7, waitMs: 1799.3 });
+  });
+
+  it('without thread durations, leaves the named waits out of the task length', () => {
+    expect(mainThreadTasks(trace(false))[0]).toMatchObject({
+      totalMs: 100,
       ownMs: 55,
+      waitMs: 45,
       scriptMs: 40,
       commitMs: 25,
       gpuMs: 20,
@@ -81,7 +112,7 @@ describe('frameCosts', () => {
     const tasks = mainThreadTasks(events);
     const starts = frameStarts(events, { start: 0, end: ms(1000) });
     expect(starts).toEqual([ms(65), ms(120), ms(150)]);
-    expect(frameCosts(tasks, starts)).toEqual([55, 13]);
+    expect(frameCosts(tasks, starts)).toEqual([50, 13]);
   });
 });
 

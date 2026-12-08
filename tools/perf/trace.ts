@@ -2,12 +2,14 @@
  * Reads a Chromium performance trace and works out how much of the renderer's main thread a
  * piece used. Pure functions over the trace's events, so they are tested without a browser.
  *
- * A main-thread task's own work is its length less the time the thread spent blocked on work
- * done elsewhere: the compositor commit (where this headless Chromium, with software GL, copies
- * canvases and reads back WebGL pictures to composite them) and synchronous calls that wait for
- * the GPU process (shader compile and link status, readPixels, getError, finish). What remains
- * is the piece's JavaScript, the garbage collection it causes, and the style, layout and paint
- * it asks for.
+ * A main-thread task's own work is the processor time the thread spent running it, which Chromium
+ * records for each task as its thread duration. Time the thread spent blocked is not processor
+ * time, whatever it waited for: the compositor commit, a synchronous call to the GPU process
+ * (shader link status, readPixels, getError, finish), or the compositor thread when Chromium
+ * tears down a widget and waits for the GPU process to drain. Neither is time the thread was
+ * ready but another process had the processor. What remains is the piece's JavaScript, the
+ * garbage collection it causes, and the style, layout and paint it asks for. The CPU throttle
+ * that DevTools uses to slow the page spins on the thread, so it counts, as it should.
  */
 
 export interface TraceEvent {
@@ -16,6 +18,8 @@ export interface TraceEvent {
   ph: string;
   ts: number;
   dur?: number;
+  /** Thread duration: processor time the thread spent inside the event, in microseconds. */
+  tdur?: number;
   pid: number;
   tid: number;
   args?: Record<string, unknown>;
@@ -30,13 +34,15 @@ export interface Span {
 export interface Task extends Span {
   /** Task length in milliseconds. */
   totalMs: number;
-  /** The part that was not spent blocked on the compositor or the GPU process. */
+  /** Processor time the main thread spent on the task. */
   ownMs: number;
-  /** Time blocked in the compositor commit. */
+  /** The rest of the task's length: time the thread was blocked or had no processor. */
+  waitMs: number;
+  /** Of that waiting, time in the compositor commit. */
   commitMs: number;
-  /** Time blocked on synchronous calls to the GPU process outside the commit. */
+  /** Of that waiting, time in synchronous calls to the GPU process outside the commit. */
   gpuMs: number;
-  /** Own JavaScript time, garbage collection included. */
+  /** Processor time in JavaScript, garbage collection included. */
   scriptMs: number;
 }
 
@@ -121,31 +127,54 @@ export function mainThreadTasks(events: TraceEvent[]): Task[] {
   const commits = spansOf(own, COMMIT);
   const waits = spansOf(own, GPU_WAIT);
   const blocked = merge([...commits, ...waits]);
+  const scriptEvents = own
+    .filter((event) => event.ph === 'X' && SCRIPT.test(event.name))
+    .sort((a, b) => a.ts - b.ts || (b.dur ?? 0) - (a.dur ?? 0));
   const scripts = spansOf(own, SCRIPT);
   // Nested run loops put tasks inside tasks; only the outermost one blocks the thread.
   const candidates = own
     .filter((event) => event.ph === 'X' && event.name === TASK)
-    .map((event) => ({ start: event.ts, end: event.ts + (event.dur ?? 0) }))
-    .sort((a, b) => a.start - b.start || b.end - a.end);
+    .sort((a, b) => a.ts - b.ts || (b.dur ?? 0) - (a.dur ?? 0));
   const tasks: Task[] = [];
   let reach = -Infinity;
-  for (const span of candidates) {
+  for (const event of candidates) {
+    const span = { start: event.ts, end: event.ts + (event.dur ?? 0) };
     if (span.end <= reach) continue;
     reach = span.end;
     const total = span.end - span.start;
     const blockedTime = overlap(blocked, span);
     const commitTime = overlap(commits, span);
-    const scriptTime = Math.max(0, overlap(scripts, span) - overlapWithin(scripts, blocked, span));
+    // A trace without thread durations (a platform that cannot read thread time) falls back to
+    // the task's length less the waits the trace names.
+    const cpu = event.tdur ?? total - blockedTime;
+    const scriptTime =
+      event.tdur === undefined
+        ? Math.max(0, overlap(scripts, span) - overlapWithin(scripts, blocked, span))
+        : outermostCpu(scriptEvents, span);
     tasks.push({
       ...span,
       totalMs: ms(total),
-      ownMs: ms(total - blockedTime),
+      ownMs: ms(Math.min(cpu, total)),
+      waitMs: ms(Math.max(0, total - cpu)),
       commitMs: ms(commitTime),
       gpuMs: ms(blockedTime - commitTime),
-      scriptMs: ms(scriptTime),
+      scriptMs: ms(Math.min(scriptTime, cpu)),
     });
   }
   return tasks;
+}
+
+/** Processor time of the outermost of `events` inside `within`; nested events are not added twice. */
+function outermostCpu(events: TraceEvent[], within: Span): number {
+  let total = 0;
+  let reach = -Infinity;
+  for (const event of events) {
+    const end = event.ts + (event.dur ?? 0);
+    if (event.ts < within.start || end > within.end || end <= reach) continue;
+    reach = end;
+    total += event.tdur ?? 0;
+  }
+  return total;
 }
 
 /** Microseconds where spans `a` and `b` (both merged) overlap inside `within`. */

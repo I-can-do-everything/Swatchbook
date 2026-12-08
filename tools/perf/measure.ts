@@ -32,10 +32,11 @@ export type Driver = 'pointer' | 'scroll' | 'press';
 export interface PhaseResult {
   /** The piece's own work in its longest main-thread task, in milliseconds. */
   ownMs: number;
-  /** That task's whole length, blocked time included. */
+  /** That task's whole length, waiting included. */
   totalMs: number;
-  /** Of that task: own JavaScript, time blocked in the compositor commit, and GPU waits. */
+  /** Of that task: own JavaScript, all waiting, and the waits in the commit and on the GPU. */
   scriptMs: number;
+  waitMs: number;
   commitMs: number;
   gpuMs: number;
 }
@@ -112,6 +113,7 @@ function phase(task: Task | undefined): PhaseResult {
     ownMs: round(task?.ownMs ?? 0),
     totalMs: round(task?.totalMs ?? 0),
     scriptMs: round(task?.scriptMs ?? 0),
+    waitMs: round(task?.waitMs ?? 0),
     commitMs: round(task?.commitMs ?? 0),
     gpuMs: round(task?.gpuMs ?? 0),
   };
@@ -147,6 +149,8 @@ export interface TaskOptions {
   quietMs?: number;
   /** The longest a phase may take. */
   limitMs?: number;
+  /** A script to run in the page before the harness, as the contract's self-check does. */
+  initScript?: () => void;
 }
 
 /**
@@ -169,6 +173,7 @@ export async function measureTasks(
   try {
     const page = await context.newPage();
     await page.addInitScript(watchLongTasks);
+    if (options.initScript) await page.addInitScript(options.initScript);
     await page.goto(address(base, piece, { idle: '1' }));
     await page.locator('html[data-sb-ready]').waitFor({ state: 'attached' });
     await slowDown(page, options.throttle);
@@ -311,4 +316,4 @@ export async function describeEnvironment(browser: Browser, base: string): Promi
 }
 
 /** What `npm run perf -- --write` records as the method, so the numbers can be compared. */
-export const METHOD = `npm run perf: a Chromium trace of the plain HTML version at ${VIEWPORT.width} by ${VIEWPORT.height} and a pixel ratio of ${PIXEL_RATIO}. Frame figures are the main thread's own work per frame while the piece is driven, with the CPU slowed ${SLOW_CPU} times. Mount and resize figures are the own work of the longest single task, at the machine's own speed and slowed ${SLOW_CPU} times. Own work leaves out time blocked in the compositor commit and in synchronous waits on the GPU process, such as shader compile and link and readbacks.`;
+export const METHOD = `npm run perf: a Chromium trace of the plain HTML version at ${VIEWPORT.width} by ${VIEWPORT.height} and a pixel ratio of ${PIXEL_RATIO}. Frame figures are the main thread's own work per frame while the piece is driven, with the CPU slowed ${SLOW_CPU} times. Mount and resize figures are the own work of the longest single task, at the machine's own speed and slowed ${SLOW_CPU} times. Own work is the processor time the main thread spent on the task, read from the trace's thread durations, so time blocked on the compositor, the GPU process or anything else is left out.`;

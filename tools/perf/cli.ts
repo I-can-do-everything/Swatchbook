@@ -45,12 +45,16 @@ const DRIVERS: Record<FrameResult['driver'], string> = {
 };
 
 function describe(name: string, result: PhaseResult): string {
-  const blocked = [
-    result.commitMs > 0 ? `${result.commitMs} ms blocked in the commit` : '',
-    result.gpuMs > 0 ? `${result.gpuMs} ms waiting on the GPU process` : '',
+  const named = [
+    result.commitMs > 0 ? `${result.commitMs} ms in the commit` : '',
+    result.gpuMs > 0 ? `${result.gpuMs} ms on the GPU process` : '',
   ].filter(Boolean);
+  const waiting =
+    result.waitMs > 0
+      ? `; it lasted ${result.totalMs} ms, ${result.waitMs} ms of it waiting${named.length ? ` (${named.join(' and ')})` : ''}`
+      : '';
   const verdict = result.ownMs > TASK_BUDGET_MS ? `, over the ${TASK_BUDGET_MS} ms budget` : '';
-  return `${name}: longest task ${result.ownMs} ms of own work (${result.scriptMs} ms of it JavaScript)${blocked.length ? `; with ${blocked.join(' and ')}, ${result.totalMs} ms in all` : ''}${verdict}`;
+  return `${name}: longest task ${result.ownMs} ms of own work (${result.scriptMs} ms of it JavaScript)${waiting}${verdict}`;
 }
 
 const server = await serveHarnesses(0);
