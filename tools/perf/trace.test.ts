@@ -63,6 +63,11 @@ function trace(cpu: boolean): TraceEvent[] {
     span('ThreadControllerImpl::RunTask', 300, 1800, time(0.7)),
     span('LayerTreeHost::~LayerTreeHost', 300, 1800, time(0.7)),
     span('ProxyMain::Stop', 300, 1800, time(0.6)),
+    // The same with the CPU slowed: the throttle spins on the thread while it is blocked.
+    span('ThreadControllerImpl::RunTask', 2200, 4000, time(1510)),
+    span('LayerTreeHost::~LayerTreeHost', 2200, 4000, time(1510)),
+    span('ScopedBlockingCallWithBaseSyncPrimitives', 2205, 3990, time(1500)),
+    span('ScopedBlockingCallWithBaseSyncPrimitives', 2206, 3980, time(1499)),
     { name: 'TimeStamp', ph: 'I', ts: ms(110), pid: 1, tid: 1, args: { data: { message: 'go' } } },
   ];
 }
@@ -72,7 +77,7 @@ describe('mainThreadTasks', () => {
   const tasks = mainThreadTasks(events);
 
   it('reads the busiest renderer main thread and drops nested tasks', () => {
-    expect(tasks.map((task) => task.totalMs)).toEqual([100, 10, 3, 2, 1800]);
+    expect(tasks.map((task) => task.totalMs)).toEqual([100, 10, 3, 2, 1800, 4000]);
   });
 
   it('counts the processor time of a task as its own work, and the rest as waiting', () => {
@@ -88,6 +93,10 @@ describe('mainThreadTasks', () => {
 
   it('leaves out a wait that the trace does not name', () => {
     expect(tasks[4]).toMatchObject({ totalMs: 1800, ownMs: 0.7, waitMs: 1799.3 });
+  });
+
+  it('leaves out the processor time the CPU throttle spins while the thread is blocked', () => {
+    expect(tasks[5]).toMatchObject({ totalMs: 4000, ownMs: 10, waitMs: 3990 });
   });
 
   it('without thread durations, leaves the named waits out of the task length', () => {

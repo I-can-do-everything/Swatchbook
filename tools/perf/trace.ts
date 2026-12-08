@@ -9,7 +9,11 @@
  * tears down a widget and waits for the GPU process to drain. Neither is time the thread was
  * ready but another process had the processor. What remains is the piece's JavaScript, the
  * garbage collection it causes, and the style, layout and paint it asks for. The CPU throttle
- * that DevTools uses to slow the page spins on the thread, so it counts, as it should.
+ * that DevTools uses to slow the page spins on the thread, so it counts, as it should, with one
+ * exception: the throttle interrupts the thread to spin even while it is blocked, so a blocked
+ * thread shows processor time it did not spend on the page. Chromium marks a call that blocks the
+ * thread with a ScopedBlockingCall event, and the synchronous GPU calls are named, so the
+ * processor time inside those is taken out. Without the throttle it is close to nothing.
  */
 
 export interface TraceEvent {
@@ -51,12 +55,16 @@ const FRAME = 'WebFrameWidgetImpl::BeginMainFrame';
 const COMMIT = /^(Commit|ProxyMain::BeginMainFrame::commit)$/;
 const GPU_WAIT =
   /^(GpuChannel::WaitFor|CommandBufferProxyImpl::WaitFor|ImplementationBase::WaitForCmd$|CommandBufferHelper::Finish$|.*EstablishGpuChannelSync$)/;
+// Chromium's own mark for a call that blocks the thread, whatever it waits for.
+const BLOCKING = /^ScopedBlockingCall/;
 const SCRIPT =
   /^(FunctionCall|EvaluateScript|v8\.compile|v8\.callFunction|v8\.run|RunMicrotasks|MinorGC|MajorGC|V8\.GC_SCAVENGER|V8\.GC_MARK_COMPACTOR)$/;
 
 /** The category list to trace with. */
 export const TRACE_CATEGORIES = [
   'toplevel',
+  // ScopedBlockingCall events.
+  'base',
   'blink',
   'gpu',
   'mojom',
@@ -127,6 +135,9 @@ export function mainThreadTasks(events: TraceEvent[]): Task[] {
   const commits = spansOf(own, COMMIT);
   const waits = spansOf(own, GPU_WAIT);
   const blocked = merge([...commits, ...waits]);
+  const blockingEvents = own
+    .filter((event) => event.ph === 'X' && (BLOCKING.test(event.name) || GPU_WAIT.test(event.name)))
+    .sort((a, b) => a.ts - b.ts || (b.dur ?? 0) - (a.dur ?? 0));
   const scriptEvents = own
     .filter((event) => event.ph === 'X' && SCRIPT.test(event.name))
     .sort((a, b) => a.ts - b.ts || (b.dur ?? 0) - (a.dur ?? 0));
@@ -146,7 +157,10 @@ export function mainThreadTasks(events: TraceEvent[]): Task[] {
     const commitTime = overlap(commits, span);
     // A trace without thread durations (a platform that cannot read thread time) falls back to
     // the task's length less the waits the trace names.
-    const cpu = event.tdur ?? total - blockedTime;
+    const cpu =
+      event.tdur === undefined
+        ? total - blockedTime
+        : Math.max(0, event.tdur - outermostCpu(blockingEvents, span));
     const scriptTime =
       event.tdur === undefined
         ? Math.max(0, overlap(scripts, span) - overlapWithin(scripts, blocked, span))

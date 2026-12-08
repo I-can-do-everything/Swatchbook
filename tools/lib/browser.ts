@@ -36,7 +36,8 @@ export async function checkGraphics(browser: Browser): Promise<string> {
     const info = (await session.send('SystemInfo.getInfo')) as unknown as SystemInfo;
     const status = info.gpu.featureStatus;
     const device = info.gpu.devices[0]?.deviceString ?? 'no GPU device';
-    const program = path.basename(info.commandLine.trim().split(/\s+/)[0] ?? 'chromium');
+    // The program's name without an extension, such as .exe.
+    const program = path.parse(info.commandLine.trim().split(/\s+/)[0] ?? 'chromium').name;
     const name = `${program} ${browser.version()}`;
     if (
       status.gpu_compositing !== 'enabled' ||
