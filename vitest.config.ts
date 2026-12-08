@@ -2,10 +2,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import vue from '@vitejs/plugin-vue';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
-
-// CI uses the browser that Playwright installs. A machine with its own Chromium build can point
-// PW_CHROMIUM_PATH at it instead.
-const executablePath = process.env.PW_CHROMIUM_PATH;
+import { LAUNCH_OPTIONS } from './tools/lib/browser.ts';
 
 export default defineConfig({
   test: {
@@ -26,12 +23,7 @@ export default defineConfig({
             enabled: true,
             headless: true,
             screenshotFailures: false,
-            provider: playwright({
-              launchOptions: {
-                ...(executablePath ? { executablePath } : {}),
-                args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
-              },
-            }),
+            provider: playwright({ launchOptions: LAUNCH_OPTIONS }),
             instances: [{ browser: 'chromium' }],
           },
         },

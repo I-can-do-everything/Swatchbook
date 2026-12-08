@@ -3,11 +3,11 @@ import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
+import { LAUNCH_OPTIONS } from '../lib/browser.ts';
 import { formatText } from '../lib/format.ts';
 import { loadPieces, type MainThreadRecord, ROOT } from '../lib/piece.ts';
 import { HARNESS_DIST, serveHarnesses } from '../lib/serve.ts';
 import {
-  BROWSER_ARGS,
   describeEnvironment,
   type FrameResult,
   METHOD,
@@ -59,14 +59,10 @@ function describe(name: string, result: PhaseResult): string {
 
 const server = await serveHarnesses(0);
 const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-const executablePath = process.env.PW_CHROMIUM_PATH;
-const browser = await chromium.launch({
-  ...(executablePath ? { executablePath } : {}),
-  args: BROWSER_ARGS,
-});
+const browser = await chromium.launch(LAUNCH_OPTIONS);
 let over = 0;
 try {
-  const environment = await describeEnvironment(browser, base);
+  const environment = await describeEnvironment(browser);
   console.log(environment);
   for (const piece of pieces) {
     const full = await measureTasks(browser, base, piece, { throttle: 1 });

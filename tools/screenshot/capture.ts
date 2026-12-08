@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
+import { checkGraphics, LAUNCH_OPTIONS } from '../lib/browser.ts';
 import type { Piece } from '../lib/piece.ts';
 import { ROOT } from '../lib/piece.ts';
 import { HARNESS_DIST, serveHarnesses } from '../lib/serve.ts';
@@ -29,13 +30,10 @@ export async function capture(pieces: Piece[], quality = 82): Promise<Shot[]> {
   }
   const server = await serveHarnesses(0);
   const { port } = server.address() as AddressInfo;
-  const executablePath = process.env.PW_CHROMIUM_PATH;
-  const browser = await chromium.launch({
-    ...(executablePath ? { executablePath } : {}),
-    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
-  });
+  const browser = await chromium.launch(LAUNCH_OPTIONS);
   const shots: Shot[] = [];
   try {
+    await checkGraphics(browser);
     const context = await browser.newContext({
       viewport: { width: WIDTH, height: HEIGHT },
       deviceScaleFactor: 1,

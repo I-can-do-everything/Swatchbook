@@ -340,6 +340,8 @@ The contract test fails a piece whose own work in any one task at mount or at a 
 
 `npm run test:contract` runs two suites against every piece. With no pieces they pass with nothing to check. CI runs the browser suite in ten parallel shards against harness apps built once (`npx playwright test --shard=1/10` runs the first shard), so a hundred pieces fit in its time limit.
 
+The browser suite, the browser unit tests, `npm run perf` and `npm run screenshots` all launch the same browser in the same way, from `tools/lib/browser.ts`: the chrome-headless-shell that `npx playwright install chromium` puts in place, which is what CI runs, with `--use-angle=swiftshader` so that WebGL, rasterizing and compositing all run on SwiftShader in Chromium's GPU process. A machine that cannot download that browser points `PW_CHROMIUM_PATH` at one of its own, ideally a chrome-headless-shell of the same version. Before the browser suite, the perf tool and the screenshots start, they ask the browser how it draws, and stop if compositing or WebGL is not on SwiftShader. That check exists because a launch script on a development machine once dropped the switch: there everything was composited in software, the suite passed, and CI, drawing on SwiftShader, failed on the same code. Full Chromium in its headless mode draws the same way when it keeps the switch, and the suite passes in it too, but the figures recorded in piece.json name the browser they came from, and they come from the headless shell.
+
 Static checks (`tools/contract/static.test.ts`, Vitest):
 
 - piece.json is valid and the folder has every file.

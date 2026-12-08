@@ -1,5 +1,6 @@
 import os from 'node:os';
 import type { Browser, Page } from 'playwright';
+import { checkGraphics } from '../lib/browser.ts';
 import type { Piece } from '../lib/piece.ts';
 import {
   frameCosts,
@@ -23,9 +24,6 @@ export const PIXEL_RATIO = 2;
 export const RESIZED = { width: 1180, height: 820 };
 /** How much the frame measurement slows the CPU, to stand in for a mid-range phone. */
 export const SLOW_CPU = 4;
-
-/** Chromium flags for software WebGL, the same as the contract tests and screenshots use. */
-export const BROWSER_ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 
 export type Driver = 'pointer' | 'scroll' | 'press';
 
@@ -293,26 +291,12 @@ export async function measureFrames(
   }
 }
 
-/** Where the numbers came from: browser, GL renderer, operating system and processor. */
-export async function describeEnvironment(browser: Browser, base: string): Promise<string> {
-  const context = await browser.newContext();
-  try {
-    const page = await context.newPage();
-    await page.goto(`${base}/vanilla/index.html?idle=1`);
-    const renderer = await page.evaluate(() => {
-      const gl = document.createElement('canvas').getContext('webgl2');
-      const info = gl?.getExtension('WEBGL_debug_renderer_info');
-      const name = info && gl ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : 'no WebGL2';
-      gl?.getExtension('WEBGL_lose_context')?.loseContext();
-      return name;
-    });
-    const gl = /SwiftShader/i.test(renderer) ? 'SwiftShader software WebGL' : renderer;
-    const cpus = os.cpus();
-    const cpu = cpus[0]?.model.replace(/\s+/g, ' ').trim() ?? 'an unknown processor';
-    return `Chromium ${browser.version()} headless with ${gl}, ${os.type()} ${os.arch()}, ${cpu} with ${cpus.length} threads`;
-  } finally {
-    await context.close();
-  }
+/** Where the numbers came from: browser, graphics, operating system and processor. */
+export async function describeEnvironment(browser: Browser): Promise<string> {
+  const graphics = await checkGraphics(browser);
+  const cpus = os.cpus();
+  const cpu = cpus[0]?.model.replace(/\s+/g, ' ').trim() ?? 'an unknown processor';
+  return `${graphics}, ${os.type()} ${os.arch()}, ${cpu} with ${cpus.length} threads`;
 }
 
 /** What `npm run perf -- --write` records as the method, so the numbers can be compared. */
